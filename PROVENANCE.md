@@ -6,7 +6,7 @@ How every result in this repository was produced, and from what.
 
 | Used | Not used / not available |
 |---|---|
-| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author. The PDF is not redistributed here. | The Supplementary Information (Fourier coefficients, extra tables) |
+| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author (`paper/`; © Springer-Verlag 2007, not covered by this repository's license). | The Supplementary Information (Fourier coefficients, extra tables) |
 | Physical constants: CODATA values in `src/hr1d/constants.py` | The original codes Calctherm and Calck |
 | Scott & Radom scale factors as quoted in the paper | Gaussian 03 and any original input/output files or geometries |
 | Standard basis-set definitions shipped with Psi4 | East & Radom (1997), cited for Fig. 8; only the numbers quoted in the 2007 paper were used |

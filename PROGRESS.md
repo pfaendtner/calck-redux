@@ -13,8 +13,8 @@ the paper. "Finding" marks something learned about the paper itself.
 ## Session 1 — 2026-11-29
 
 ### 11:27 Scoping
-- Read the 18-page paper (text extracted with `pypdf`; the PDF itself is not
-  redistributed in this repository).
+- Read the 18-page paper (text extracted with `pypdf`; the PDF was added to
+  `paper/` later at the first author's request).
 - Reproduction targets identified: Tables 1–3, Figs. 4–8, plus the numerical
   claims in the text (grid convergence, I(2,3) values, low frequencies).
 - Not available: the original Calctherm/Calck codes, the Supplementary
