@@ -1,0 +1,5 @@
+salt: ee9afc7747130d367e8d74c36a6efdf4
+committed: 2026-11-29 (local), before any calculation for this experiment
+paper: A. L. L. East and L. Radom, "Ab initio statistical thermodynamical models for the computation of third-law entropies", J. Chem. Phys. 106, 6655-6674 (1997). doi:10.1063/1.473958
+why: pre-2010; gas-phase third-law entropies S(298) of small molecules from HF and MP2 with 6-31G(d)-class basis sets (laptop scale); uses the same I(2,n) reduced moments and 1-D hindered-rotor treatment as the 2007 paper, which cites it; results are checkable against experimental entropies.
+known limitation at commitment time: chosen from memory of the paper; Claude does not have the PDF. Details of the protocol (the E1/E2/E3 model definitions, molecule list, tabulated values) must be confirmed from the paper before a quantitative comparison with its tables.
