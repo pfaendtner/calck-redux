@@ -1,0 +1,2 @@
+{"job": "C_conf_b180_c90", "kind": "opt", "method": "b3lyp", "basis": "cbsb7", "nbf": 176, "natom": 13, "n_opt_steps": 38, "wall_s": 278.68, "cpu_s": 986.35, "threads": 4, "host": "arm", "timestamp": "2026-11-29T11:52:23"}
+{"job": "C_conf_b180_c270", "kind": "opt", "method": "b3lyp", "basis": "cbsb7", "nbf": 176, "natom": 13, "n_opt_steps": 10, "wall_s": 135.13, "cpu_s": 361.29, "threads": 3, "host": "arm", "timestamp": "2026-11-29T11:55:36"}
