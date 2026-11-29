@@ -1,0 +1,107 @@
+# hr1d — an open, laptop-scale reproduction of "The 1-D hindered rotor approximation"
+
+This repository independently reproduces
+
+> J. Pfaendtner, X. Yu, L. J. Broadbelt, *The 1-D hindered rotor approximation*,
+> Theor. Chem. Acc. **118**, 881–898 (2007). doi:[10.1007/s00214-007-0376-5](https://doi.org/10.1007/s00214-007-0376-5)
+
+and packages the method as a small, tested Python library and command-line
+tool (`hr1d`). Everything here was rebuilt from the text of the paper: the
+original codes (Calctherm, Calck), the Gaussian 03 outputs and the
+Supplementary Information were not used. All electronic-structure data were
+regenerated with open-source software (Psi4) on one laptop.
+
+| Document | What it is |
+|---|---|
+| [MANUSCRIPT.md](MANUSCRIPT.md) | The write-up: what was reproduced, what was not, what was found in the paper, and example uses of the product |
+| [PROVENANCE.md](PROVENANCE.md) | Where every number and figure comes from: script → data file → calculation |
+| [PROGRESS.md](PROGRESS.md) | Chronological lab notebook, including dead ends |
+| [RESOURCES.md](RESOURCES.md) | What the reproduction cost: CPU core-hours, wall time, model tokens |
+
+## Install
+
+```bash
+conda env create -f environment.yml
+```
+
+```bash
+conda activate hr1d
+```
+
+```bash
+pytest -q
+```
+
+The library itself needs only NumPy and SciPy (`pip install -e .`). Psi4 and
+geomeTRIC are needed only to regenerate the quantum-chemistry data in `data/`.
+
+## Use
+
+One rotor, from a scan of energy against dihedral angle (two-column CSV):
+
+```bash
+hr1d rotor examples/data/C_rotor_23.csv -I 14.07 -T 298.15 600 1000 --frequency 49.96
+```
+
+Reduced moments of inertia I(2,1), I(2,2), I(2,3) for a bond:
+
+```bash
+hr1d inertia examples/data/C.xyz --axis 3 2
+```
+
+Whole-species thermochemistry, rigid-rotor/harmonic-oscillator against
+1-DHR-corrected:
+
+```bash
+hr1d species examples/data/species_C.json -T 298.15 600 1000
+```
+
+From Python:
+
+```python
+import numpy as np
+from hr1d.fourier import fit_fourier
+from hr1d.solver import solve_levels
+from hr1d.thermo import hindered_rotor
+
+theta, V = np.loadtxt("examples/data/C_rotor_23.csv", delimiter=",", unpack=True)
+pot = fit_fourier(theta, V)                 # Eq. 3 of the paper; kcal/mol
+levels = solve_levels(pot, inertia=14.07)   # Eq. 1; cm^-1
+print(hindered_rotor(levels, T=298.15, sigma=1))
+```
+
+More in [examples/](examples/).
+
+## Reproduce the paper
+
+The analysis runs in seconds from the data shipped in `data/`:
+
+```bash
+bash reproduce/run_all.sh
+```
+
+Outputs go to `results/figures` and `results/tables`. To regenerate the
+electronic-structure data as well (about a day of laptop time; see
+RESOURCES.md), follow the "Regenerating the data" section of PROVENANCE.md.
+
+## Layout
+
+```
+src/hr1d/      library: fourier.py, solver.py, thermo.py, inertia.py, species.py, cli.py
+tests/         unit tests (analytic limits, exact Mathieu eigenvalues, numbers printed in the paper)
+qm/            Psi4 drivers that produced data/ (optimisations, frequencies, relaxed scans, TS searches)
+data/          structures, frequencies, Hessians and scans as JSON (the inputs to every result)
+reproduce/     one script per table/figure of the paper
+results/       generated figures and tables
+examples/      worked examples of the CLI and the Python API
+resources/     compute ledger (one line per quantum-chemistry job) and token accounting
+```
+
+## Status
+
+See the summary table at the top of [MANUSCRIPT.md](MANUSCRIPT.md).
+
+## License and citation
+
+Code: MIT (see LICENSE). If you use it, cite the 2007 paper above and this
+repository (CITATION.cff). The paper itself is not redistributed here.

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the original paper and this repository."
+title: "hr1d: an independent, open reproduction of 'The 1-D hindered rotor approximation'"
+type: software
+authors:
+  - family-names: Pfaendtner
+    given-names: Jim
+version: 0.1.0
+date-released: 2026-11-29
+preferred-citation:
+  type: article
+  title: "The 1-D hindered rotor approximation"
+  authors:
+    - family-names: Pfaendtner
+      given-names: Jim
+    - family-names: Yu
+      given-names: Xinrui
+    - family-names: Broadbelt
+      given-names: Linda J.
+  journal: "Theoretical Chemistry Accounts"
+  volume: 118
+  start: 881
+  end: 898
+  year: 2007
+  doi: 10.1007/s00214-007-0376-5

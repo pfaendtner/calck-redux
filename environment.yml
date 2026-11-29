@@ -1,0 +1,17 @@
+# Minimal environment.  `environment.lock.yml` is the exact export used for
+# the published numbers (macOS arm64, 2026-11-29).
+name: hr1d
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pytest
+  # only needed to regenerate the electronic-structure data in data/:
+  - psi4=1.11
+  - geometric=1.1.1
+  - pip
+  - pip:
+      - -e . --no-deps

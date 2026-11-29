@@ -105,7 +105,7 @@ def optimize(name, symbols, coords, charge=0, mult=1, method="b3lyp",
              basis="cbsb7", frozen_dihedrals=(), frozen_distances=(),
              frozen_bends=(), ts=False, threads=4, memory="4 GB",
              full_hess_every=None, extra=None, outdir=None, ledger_tag=None,
-             optimizer_keywords=None):
+             optimizer_keywords=None, hessian_file=None):
     """Optimise a geometry; atom indices in constraints are 1-based (Psi4)."""
     import psi4
     outdir = Path(outdir or ROOT / "qm" / "runs" / name)
@@ -119,7 +119,10 @@ def optimize(name, symbols, coords, charge=0, mult=1, method="b3lyp",
     if freeze:
         okw["constraints"] = {"freeze": freeze}
     if ts:
-        okw.update({"transition": True, "hessian": "first" if full_hess_every in (None, 0) else "each"})
+        # the Psi4 wrapper cannot compute Hessians itself: supply one from frequencies()
+        if hessian_file is None:
+            raise ValueError("TS optimisation needs hessian_file (see frequencies())")
+        okw.update({"transition": True, "hessian": f"file:{hessian_file}", "frequency": False})
     if optimizer_keywords:
         okw.update(optimizer_keywords)
     mol = _molecule(psi4, symbols, coords, charge, mult, basis)
@@ -158,6 +161,9 @@ def frequencies(name, symbols, coords, charge=0, mult=1, method="b3lyp",
         e, wfn = psi4.frequency(method, molecule=mol, return_wfn=True)
     freqs = np.array(wfn.frequencies().to_array())
     modes = wfn.frequency_analysis["x"].data  # Cartesian displacements (unweighted)
+    hfile = ROOT / "data" / "hessians" / f"{name}.txt"
+    hfile.parent.mkdir(parents=True, exist_ok=True)
+    np.savetxt(hfile, np.array(wfn.hessian().to_array()))   # Eh/bohr^2, Cartesian
     psi4.core.clean()
     _ledger({"job": name, "kind": "freq", "method": method, "basis": basis,
              "natom": len(symbols), "wall_s": round(tm.wall, 2),
@@ -166,13 +172,14 @@ def frequencies(name, symbols, coords, charge=0, mult=1, method="b3lyp",
             "energy_hartree": float(e), "symbols": list(symbols),
             "coords": np.asarray(coords).tolist(), "frequencies_cm": freqs.tolist(),
             "normal_modes_cart": np.asarray(modes).T.tolist(),
+            "hessian_file": str(hfile.relative_to(ROOT)), "charge": charge, "mult": mult,
             "wall_s": tm.wall, "cpu_s": tm.cpu}
 
 
 def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
          method=None, basis=None, frozen_distances=(), frozen_bends=(),
          extra_frozen_dihedrals=(), ts=False, threads=4, memory="4 GB",
-         extra=None, top=None):
+         extra=None, top=None, hessian_file=None):
     """Relaxed scan of dihedral ``dihedral_atoms`` (1-based a-b-c-d).
 
     Starts from the optimised structure ``start`` (theta = 0), rotates the top
@@ -213,6 +220,7 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
                        frozen_dihedrals=[dihedral_atoms, *extra_frozen_dihedrals],
                        frozen_distances=frozen_distances, frozen_bends=frozen_bends,
                        ts=ts, threads=threads, memory=memory, extra=extra,
+                       hessian_file=hessian_file,
                        ledger_tag=f"{name}@{k * step_deg:g}")
         coords = np.array(res["coords"])
         rec["points"].append({
@@ -252,6 +260,7 @@ def main(argv=None):
     s.add_argument("--freeze-bend", type=int, nargs=3, action="append", default=[])
     s.add_argument("--freeze-dihedral", type=int, nargs=4, action="append", default=[])
     s.add_argument("--ts", action="store_true")
+    s.add_argument("--hessian", help="Cartesian Hessian file (required with --ts)")
     s.add_argument("--threads", type=int, default=4)
     o = sub.add_parser("opt", help="optimise the geometry in a JSON/xyz record")
     o.add_argument("name")
@@ -259,11 +268,15 @@ def main(argv=None):
     o.add_argument("--method", default="b3lyp")
     o.add_argument("--basis", default="cbsb7")
     o.add_argument("--ts", action="store_true")
+    o.add_argument("--hessian")
+    o.add_argument("--freeze-distance", type=int, nargs=2, action="append", default=[])
     o.add_argument("--threads", type=int, default=4)
     o.add_argument("--out")
     f = sub.add_parser("freq", help="harmonic frequencies")
     f.add_argument("name")
     f.add_argument("start")
+    f.add_argument("--method", default="b3lyp")
+    f.add_argument("--basis", default="cbsb7")
     f.add_argument("--threads", type=int, default=4)
     f.add_argument("--out")
     a = p.parse_args(argv)
@@ -271,15 +284,17 @@ def main(argv=None):
     if a.cmd == "scan":
         scan(a.name, st, a.dihedral, a.step, method=a.method, basis=a.basis,
              frozen_distances=a.freeze_distance, frozen_bends=a.freeze_bend,
-             extra_frozen_dihedrals=a.freeze_dihedral, ts=a.ts, threads=a.threads)
+             extra_frozen_dihedrals=a.freeze_dihedral, ts=a.ts, threads=a.threads,
+             hessian_file=a.hessian)
     elif a.cmd == "opt":
         r = optimize(a.name, st["symbols"], st["coords"], st.get("charge", 0),
                      st.get("mult", 1), a.method, a.basis, ts=a.ts, threads=a.threads,
-                     full_hess_every=0 if a.ts else None)
+                     frozen_distances=a.freeze_distance, hessian_file=a.hessian)
         save(r, a.out or ROOT / "data" / "structures" / f"{a.name}.json")
     elif a.cmd == "freq":
         r = frequencies(a.name, st["symbols"], st["coords"], st.get("charge", 0),
-                        st.get("mult", 1), st["method"], st["basis"], threads=a.threads)
+                        st.get("mult", 1), st.get("method", a.method), st.get("basis", a.basis),
+                        threads=a.threads)
         save(r, a.out or ROOT / "data" / "freqs" / f"{a.name}.json")
 
 
