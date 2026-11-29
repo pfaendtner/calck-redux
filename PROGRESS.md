@@ -138,3 +138,81 @@ the paper. "Finding" marks something learned about the paper itself.
 - Queued in `qm/chain_after_steps.sh`: nine method/basis levels, TS B, 5° scans.
 - Written meanwhile: README, PROVENANCE, LICENSE (MIT, to be confirmed by
   the owner), examples, `resources/token_usage.py`.
+
+### 13:21–13:36 Repository, paper PDF, reaction module
+- Repository created by the owner as `pfaendtner/calck-redux` (private);
+  commits use his GitHub no-reply address at his request.
+- **Mistake, corrected:** a commit claimed to add the paper PDF when the copy
+  had failed (file no longer in Downloads). The claim was reverted in the
+  next commit; the PDF was added properly once the file was back (0034bbd).
+  Lesson applied since: check that a step succeeded before committing a
+  description of it.
+- Owner's request: per-species thermochemistry, reaction ΔH/ΔS/ΔG,
+  equilibrium constants and rate coefficients, thermodynamically consistent.
+  Added `src/hr1d/reaction.py` and `hr1d reaction`. **Decision:** every
+  quantity derives from one G(T) per species, and rates use the
+  free-energy form of TST, because the paper's property-specific scale
+  factors (different for ZPE, H, S) make a partition-function rate
+  inconsistent with the tabulated thermochemistry. Five new tests (detailed
+  balance, van 't Hoff, Gibbs–Helmholtz, Arrhenius); 24 pass.
+- Bug found by those tests: a single atom had zero rotational partition
+  function. Fixed in `species.py`.
+
+### 14:23–16:27 Paper-pair experiment
+- Recorded in `experiments/paper-pair/` (prompt verbatim, rules, sealed
+  hashes, decisions). Summary in MANUSCRIPT.md Sect. 6.
+- Mistakes worth keeping: the first sensitivity script used a 600-function
+  basis on three cores for 30 minutes before being stopped (fixed: 200
+  functions, single-threaded BLAS); "Part A complete" was written in the
+  provenance file before it was true and then corrected; a results table
+  used the paper's level codes ("I,n", "IV,n") as headers, which the owner
+  read as moments of inertia. Tables now name the level of theory.
+
+### 15:35 Step-size study and TS A
+- 15° and 40° scans of the 4–3 and 2–3 rotors finished. Entropies at
+  200–1000 K differ from the 15° result by at most 0.014 (4–3) and 0.031
+  (2–3) cal/mol K. `results/tables/table2_step_size.md`, Fig. 6.
+- TS A (1,3-H shift, 2-propylperoxy): constrained pre-optimisation, Hessian,
+  saddle-point search; one imaginary mode, 1788i cm⁻¹.
+- Reactants of reaction B optimised (CH3C•HCl, CH2=CHCl) with frequencies;
+  methyl rotor of the radical scanned (barrier 0.74 kcal/mol).
+
+### 18:29 Method/basis study (Table 1, Fig. 5)
+- Nine levels finished (200 jobs, 2197 gradients, 10.4 core-h). Entropies
+  within 0.08 cal/mol K of the paper at 200 K and 1000 K for eight levels;
+  partition functions within 4 %.
+- **Caught on inspecting Fig. 5:** the HF/3-21G scan of the 4–3 rotor does
+  not close (1.96 kcal/mol at 360°). A reverse scan (12 points, 5 min) shows
+  the same hysteresis, so the potential has two branches at this level. The
+  table now gives both the lower envelope (S = 3.59, 8.53) and the forward
+  scan (3.24, 8.29); the paper prints 3.34, 8.27. My first draft of the
+  manuscript claimed 0.10 agreement for this row and called the paper's
+  q = 3.02 a misprint; that was premature and has been rewritten.
+- **Finding (Table 1):** the paper's HF/3-21G q(200 K) = 3.02 does not match
+  the entropy in the same row (about 1.6 would).
+- MP2 here is density-fitted and frozen-core.
+
+### 18:35 TS A scans; Fig. 4 blocked
+- Frozen-TS scan of the methyl rotor in TS A finished: three-fold, barrier
+  2.47 kcal/mol, 12 constrained optimisations, 3.95 core-h.
+- **Dead end:** the re-optimised-TS scan failed at its first point.
+  geomeTRIC refuses a saddle-point search with constraints ("Rational
+  function optimization does not support constraints"). The stage had been
+  written but never tested.
+- Fallback: `qm/reopt_ts_point.py` uses Psi4's native optimiser (RS-I-RFO,
+  frozen dihedral, full Hessian at the start) for single angles. A test at
+  HF/3-21G from the B3LYP geometry ran 11 steps downhill and then failed in
+  the SCF; that test is not informative (HF is a poor model for this TS).
+  Three B3LYP/CBSB7 attempts (60°, 30°, 90°) are queued behind TS B.
+
+### 18:35–18:50 Paper-pair: all 20 rotors of the Červinka subset
+- Butane's largest-basis step ran out of memory at 2 GB; rerun with 6 GB.
+- Comparison script and table: `experiments/paper-pair/jim/`. Details and
+  the three diagnostics (ethanol conformer, dichloroethane and butane with
+  dispersion) are in `experiments/paper-pair/PROVENANCE.md`.
+
+### 18:50 Documents
+- MANUSCRIPT.md and RESOURCES.md written. Pending items are marked as such
+  in both.
+- Still running: TS B (Hessian → saddle point → frequencies → frozen scan),
+  then 5° scans, then the Fig. 4 fallback.

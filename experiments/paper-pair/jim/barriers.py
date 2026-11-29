@@ -16,6 +16,7 @@ script can be re-run after an interruption.
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -41,6 +42,8 @@ MOLECULES = {
     "ethane": ("[CH3:1][CH3:2]", 120),
     "propane": ("C[CH2:1][CH3:2]", 120),
     "ethanol_CH3": ("O[CH2:1][CH3:2]", 120),
+    # trans (anti) hydroxyl: H-O-C-C preset to 180 degrees (H on map 4, then maps 4-1-2)
+    "ethanol_CH3_trans": ("[OH:4][CH2:1][CH3:2]", 120, ((4, 1, 2), 180.0)),
     "fluoroethane": ("F[CH2:1][CH3:2]", 120),
     "chloroethane": ("Cl[CH2:1][CH3:2]", 120),
     "trifluoroethane": ("FC(F)(F)[C:1][CH3:2]".replace("FC(F)(F)[C:1]", "F[C:1](F)(F)"), 120),
@@ -53,6 +56,8 @@ MOLECULES = {
     "aceticacid": ("O[C:1](=O)[CH3:2]", 120),
     "ethanol_OH": ("C[CH2:1][OH:2]", 360),
     "butane": ("C[CH2:1][CH2:2]C", 360),
+    # diagnostic: the methyl top of butane (not a rotor listed in the paper)
+    "butane_CH3": ("CC[CH2:1][CH3:2]", 120),
     "dichloroethane": ("Cl[CH2:1][CH2:2]Cl", 360),
     "hydrazine": ("[NH2:1][NH2:2]", 360),
     "butadiene": ("C=[CH:1][CH:2]=C", 360),
@@ -62,12 +67,17 @@ MOLECULES = {
 STEP = 15.0
 
 
-def build(smiles):
+def build(smiles, preset=None):
     from rdkit import Chem
-    from rdkit.Chem import AllChem
+    from rdkit.Chem import AllChem, rdMolTransforms
     m = Chem.AddHs(Chem.MolFromSmiles(smiles))
     AllChem.EmbedMolecule(m, randomSeed=1)
     AllChem.MMFFOptimizeMolecule(m)
+    if preset:   # set the dihedral H-x-y-z (x, y, z by map number) after the force-field step
+        by_map = {a.GetAtomMapNum(): a.GetIdx() for a in m.GetAtoms() if a.GetAtomMapNum()}
+        x, y, z = [by_map[k] for k in preset[0]]
+        h = min(n.GetIdx() for n in m.GetAtomWithIdx(x).GetNeighbors() if n.GetSymbol() == "H")
+        rdMolTransforms.SetDihedralDeg(m.GetConformer(), h, x, y, z, preset[1])
     sym = [a.GetSymbol() for a in m.GetAtoms()]
     xyz = m.GetConformer().GetPositions().tolist()
     idx = {a.GetAtomMapNum(): a.GetIdx() for a in m.GetAtoms() if a.GetAtomMapNum()}
@@ -117,7 +127,7 @@ def maxima(theta, e):
 
 
 def run(name, threads):
-    smiles, span = MOLECULES[name]
+    smiles, span, *preset = MOLECULES[name]
     out = HERE / "data" / f"{name}.json"
     out.parent.mkdir(exist_ok=True)
     rec = json.loads(out.read_text()) if out.exists() else {"name": name, "smiles": smiles}
@@ -131,11 +141,11 @@ def run(name, threads):
             save()
         return rec[key]
 
-    sym, xyz0, dih = build(smiles)
+    sym, xyz0, dih = build(smiles, preset[0] if preset else None)
     rec.update(symbols=sym, dihedral_1based=dih)
     a, b, c, d = [i - 1 for i in dih]
     mI, bI = LEVELS["I"]
-    kw = dict(threads=threads, memory="2 GB")
+    kw = dict(threads=threads, memory=os.environ.get("HR1D_MEMORY", "2 GB"))
 
     mn = step("min_I", lambda: driver.optimize(f"J_{name}_min_I", sym, xyz0, 0, 1, mI, bI, **kw))
     start = dict(mn, charge=0, mult=1)

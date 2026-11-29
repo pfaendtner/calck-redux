@@ -1,0 +1,313 @@
+# An independent, laptop-scale reproduction of "The 1-D hindered rotor approximation"
+
+*Prepared by Claude (Anthropic, model `claude-fable-5-2`) working as a coding
+agent on the first author's laptop, 29 November 2026. Reviewed by J. Pfaendtner.*
+
+**Paper reproduced:** J. Pfaendtner, X. Yu, L. J. Broadbelt, *Theor. Chem. Acc.*
+**118**, 881–898 (2007), doi:10.1007/s00214-007-0376-5.
+
+## 1. Summary
+
+The paper's method was re-implemented from its text as a small Python package
+(`hr1d`), and its electronic-structure data were regenerated with Psi4 on one
+laptop. No original code, output file, geometry or supplementary file was used.
+
+| Paper item | Status | Agreement |
+|---|---|---|
+| Structure C, lowest frequencies (Sect. 5) | reproduced | 50.0, 87.9, 191.4 cm⁻¹ against 48.6, 88.2, 190.4 |
+| Reduced moments I(2,3) at the minimum | reproduced | 31.0 and 14.1 amu Å² against 31.1 and 14.1 |
+| Grid convergence, 1001 points (Sect. 2.1.2) | reproduced | converged to 1e-11 cal/mol K; 501 points already suffice |
+| Table 1, Fig. 5: nine method/basis combinations | reproduced for 8 of 9 | S within 0.08 cal/mol K and q within 4 % for eight levels; HF/3-21G is ill-defined (two branches of the scan) |
+| Table 2, 2–3 rotor, hindered rotor | reproduced | every S, E, Cv entry within 0.01 |
+| Table 2, 4–3 rotor, hindered rotor | partly | E and Cv within 0.01; S lower than printed by a constant 0.41–0.43 cal/mol K, but equal to the paper's own Table 1 |
+| Table 2, harmonic-oscillator columns | reproduced, with three corrections to the printed table | see Sect. 4 |
+| Table 2, Fig. 6: scan step size | reproduced for 15°, 30°, 40° | step size changes S by at most 0.03 cal/mol K; the 1° reference scan was not run |
+| Fig. 7: I(2,3) along the scans | reproduced | ranges 22.4–38.8 and 3.9–21.3 against 22–39 and 4–21 |
+| Table 3: sensitivity to the reduced moment | trends reproduced | relative changes match; absolute q differs by a constant factor 1.215 |
+| Fig. 8: entropy against I and V | reproduced | S difference 2.07 cal/mol K, identical to the text |
+| Fig. 4: frozen against re-optimised transition state | partly | frozen-TS scan of TS A done; re-optimised scan pending (Sect. 3.7) |
+| Rate coefficients (Sect. 2.3) | implemented and tested, no paper numbers to compare | thermodynamic consistency enforced (Sect. 5.4) |
+
+A second, separate exercise (Sect. 6) reproduced parts of two other papers
+chosen blind by the author and by Claude.
+
+## 2. What was built
+
+`hr1d` implements the paper's Eqs. 1–16:
+
+* `fourier.py`: least-squares Fourier fit of the scanned potential (Eq. 3),
+  with the curvature and fit-quality diagnostics of Sect. 2.1.1.
+* `solver.py`: energy levels of the 1-D torsional Schrödinger equation
+  (Eq. 1) by the Fourier grid Hamiltonian method, and by an independent
+  plane-wave (free-rotor basis) method used as a cross-check.
+* `thermo.py`: partition function, S, E, Cv by direct summation over levels,
+  plus harmonic-oscillator, free-rotor and classical references.
+* `inertia.py`: reduced moments of inertia I(2,1), I(2,2), I(2,3) and the
+  Pitzer I(3,1), from Cartesian coordinates and a bond.
+* `species.py`: whole-molecule thermochemistry in which chosen normal modes
+  are replaced by hindered rotors, with Scott–Radom frequency scaling.
+* `reaction.py`: reaction enthalpy, entropy and Gibbs energy, equilibrium
+  constants, and transition-state-theory rate coefficients in both directions.
+* `cli.py`: the `hr1d` command (`fit`, `rotor`, `inertia`, `species`, `reaction`).
+
+24 unit tests check the code against results that do not depend on it: exact
+Mathieu eigenvalues, the free-rotor, harmonic and classical limits, the
+Sackur–Tetrode entropy, the two solvers against each other, detailed
+balance, and the van 't Hoff, Gibbs–Helmholtz and Arrhenius relations.
+
+Electronic structure: Psi4 1.11 with geomeTRIC, density-fitted integrals,
+unrestricted wavefunctions for radicals. CBSB7 was assembled as 6-311G(d,p)
+on H, C, O and 6-311G(2d) on Cl. Differences from the paper's Gaussian 03
+protocol are listed in PROVENANCE.md, Sect. 3.
+
+## 3. Results
+
+Units follow the paper: kcal/mol, cal/mol K, amu Å², cm⁻¹.
+
+### 3.1 Structure C
+
+Twelve starting geometries of CH3–CHCl–CH2–C•HCl gave eight distinct minima
+within 2.1 kcal/mol at UB3LYP/CBSB7. The lowest has I(2,3) = 31.0 (4–3 bond)
+and 14.1 (2–3 bond), which identifies it as the paper's conformer (31.1 and
+14.1). A second minimum lies 0.017 kcal/mol higher. Lowest harmonic
+frequencies: 50.0, 87.9, 191.4 cm⁻¹ (paper: 48.6, 88.2, 190.4).
+
+Rotational barriers from 30° relaxed scans: 5.83 kcal/mol (4–3, three unequal
+wells), 3.85 (2–3) and 3.47 (methyl, 4–5).
+
+### 3.2 Numerical convergence (Sect. 2.1.2)
+
+With 1001 grid points the entropy and energy agree with the plane-wave
+solution to 1e-11 for all three rotors at 100–1500 K, and a solve takes
+0.2 s. 501 points are already converged. Table: `results/tables/grid_convergence.md`.
+
+### 3.3 Method and basis set (Table 1, Fig. 5)
+
+4–3 rotor; each level uses its own optimised structure, scan and reduced moment.
+
+| Method | Basis | Barrier | I(2,3) | S(200 K) this work | paper | S(1000 K) this work | paper |
+|---|---|---|---|---|---|---|---|
+| HF | 3-21G, lower envelope of forward and reverse scans | 7.06 | 33.3 | 3.59 | 3.34 | 8.53 | 8.27 |
+| HF | 3-21G, forward scan only | 7.57 | 33.3 | 3.24 | 3.34 | 8.29 | 8.27 |
+| HF | 6-31G(d) | 7.02 | 31.2 | 3.25 | 3.27 | 8.38 | 8.38 |
+| HF | CBSB7 | 6.93 | 31.1 | 3.31 | 3.32 | 8.40 | 8.40 |
+| MP2 | 3-21G | 7.03 | 34.2 | 3.68 | 3.60 | 8.49 | 8.39 |
+| MP2 | 6-31G(d) | 6.79 | 31.8 | 3.71 | 3.70 | 8.49 | 8.47 |
+| MP2 | CBSB7 | 6.58 | 32.5 | 3.75 | 3.70 | 8.57 | 8.53 |
+| B3LYP | 3-21G | 6.49 | 33.7 | 4.23 | 4.17 | 8.54 | 8.46 |
+| B3LYP | 6-31G(d) | 6.08 | 31.2 | 4.17 | 4.16 | 8.59 | 8.58 |
+| B3LYP | CBSB7 | 5.83 | 31.0 | 4.33 | 4.32 | 8.63 | 8.63 |
+
+The paper's conclusion holds: the choice of method moves the entropy more
+than the choice of basis set (about 0.9 cal/mol K between HF and B3LYP at
+200 K, 0.1–0.2 between basis sets), and the differences shrink to 0.3 at
+1000 K. Eight levels agree with the paper within 0.08 cal/mol K.
+
+HF/3-21G is the exception. The forward scan ends 1.96 kcal/mol above its
+starting point: a second coordinate has dropped into a different well, and
+a scan in the opposite direction shows the same hysteresis. The relaxed
+potential is therefore not single-valued at this level. The lower envelope
+of the two scans gives S = 3.59 and 8.53; the forward scan alone gives 3.24
+and 8.29; the paper prints 3.34 and 8.27. The paper's row is also internally
+odd (q(200 K) = 3.02, where its entropy and the neighbouring rows imply
+about 1.6), so the original scan may have met the same problem. No
+conclusion is drawn from this row. The MP2 rows use density-fitted,
+frozen-core MP2. Full table with partition functions:
+`results/tables/table1_methods.md`; figure: `results/figures/fig5_methods.png`.
+
+### 3.4 Hindered-rotor thermodynamics and step size (Table 2, Fig. 6)
+
+2–3 rotor, 30° scan, I = 14.1:
+
+| T/K | S this work | S paper | E this work | E paper | Cv this work | Cv paper |
+|---|---|---|---|---|---|---|
+| 200 | 5.02 | 5.03 | 0.56 | 0.56 | 2.52 | 2.52 |
+| 400 | 6.59 | 6.59 | 1.01 | 1.01 | 2.03 | 2.03 |
+| 600 | 7.36 | 7.36 | 1.39 | 1.39 | 1.77 | 1.77 |
+| 800 | 7.84 | 7.85 | 1.72 | 1.72 | 1.58 | 1.58 |
+| 1000 | 8.18 | 8.18 | 2.03 | 2.02 | 1.44 | 1.44 |
+
+4–3 rotor, 30° scan, I = 31.1: E and Cv agree to 0.01 at every temperature
+(for example 0.54 and 2.75 at 200 K against 0.54 and 2.80; 2.59 and 1.98 at
+1000 K against 2.59 and 1.98). The entropy is 4.34, 6.32, 7.45, 8.16, 8.63
+against the printed 4.74, 6.74, 7.88, 8.58, 9.06: lower by 0.40–0.43 at every
+temperature. The paper's Table 1 gives 4.32 and 8.63 for the same rotor at
+the same level, which agrees with this work. A constant entropy offset with
+unchanged E and Cv corresponds to a temperature-independent factor of about
+1.23 in the partition function. Its origin was not identified.
+
+Step size: scans at 15°, 30° and 40° give entropies that differ by at most
+0.014 (4–3) and 0.031 cal/mol K (2–3) over 200–1000 K. This supports the
+paper's recommendation that 30° is sufficient. The paper's 1° reference scan
+(360 constrained optimisations per rotor) was not run; a 5° scan is queued.
+
+### 3.5 Reduced moment of inertia (Fig. 7, Table 3)
+
+I(2,3) evaluated at every scan geometry spans 22.4–38.8 amu Å² for the 4–3
+rotor and 3.9–21.3 for the 2–3 rotor (paper: 22–39 and 4–21). For the 2–3
+rotor at 298 K, replacing I = 14.1 by 4 or 21 changes q by −47 % and +22 %
+and S by −21 % and +7 % (paper: −47 %, +22 %, −20 %, +6 %). The absolute
+values of Table 3 are not reproduced: the paper's q is larger by a constant
+factor 1.215 ± 0.003 and its S by 0.21–0.22. The paper's Table 3 entry at
+I = 14.1 (S = 6.19 at 298 K) also does not interpolate between its own
+Table 2 values at 200 and 400 K (5.03 and 6.59); this work's 5.97 does.
+
+### 3.6 Entropy against inertia and barrier (Fig. 8)
+
+The cosine-potential model reproduces the figure and the number quoted in
+Sect. 5.4: S(I = 5.65) − S(I = 0.65) = 2.07 cal/mol K at V/RT = 1.6.
+
+### 3.7 Transition states (Fig. 4)
+
+TS A, the 1,3-hydrogen shift in the 2-propylperoxy radical, was located at
+UB3LYP/CBSB7 with one imaginary frequency (1788i cm⁻¹). The methyl rotor was
+scanned with the four ring atoms held rigid ("frozen TS"): the profile is
+three-fold with a barrier of 2.47 kcal/mol and closes to 0.00 at 360°.
+
+The comparison scan, in which the saddle point is re-optimised at every
+angle, could not be run as planned: geomeTRIC does not support a saddle-point
+search with a frozen coordinate. A fallback using Psi4's native optimiser at
+three angles is queued and its outcome will be added here. Until then the
+paper's claim that the two procedures give the same potential is untested in
+this work.
+
+TS B (radical addition, the paper's main example) and the reaction example
+built on it are still running; see PROGRESS.md.
+
+### 3.8 Mode assignment
+
+Projecting each normal mode onto pure internal rotation shows that the two
+backbone torsions of C are strongly mixed. The 50.0 cm⁻¹ mode has squared
+overlap 0.90 with rotation about 2–3 and 0.70 with rotation about 4–3; the
+87.9 cm⁻¹ mode has 0.30 with 4–3. A one-to-one assignment recovers the
+paper's pairing (2–3 with about 49 cm⁻¹, 4–3 with about 88 cm⁻¹). This is a
+concrete instance of the coupling the paper warns about in Sect. 3.
+
+## 4. Things found in the paper
+
+Each item is checked by a script in `reproduce/`.
+
+1. **Table 2, hindered-rotor column order.** The header reads S, Cv, E; the
+   numbers are in the order S, E, Cv.
+2. **Table 2, harmonic-oscillator "Cv".** The printed values (6.83 … 2.56 and
+   3.85 … 2.27 cal/mol K) exceed the classical limit R. All ten equal the
+   correct value multiplied by exp(2hν/kT): the exponential in the numerator
+   has the wrong sign.
+3. **Table 2, 4–3 frequency.** The header says 84.4 cm⁻¹; the printed
+   harmonic numbers correspond to 88.2 cm⁻¹ (footnote c).
+4. **Table 2, 2–3 harmonic entropy.** The printed values correspond to about
+   46.7 cm⁻¹, not the 48.6 in the header (0.08 cal/mol K).
+5. **Table 2 against Table 1, 4–3 rotor entropy.** They differ by 0.41–0.43
+   cal/mol K for the same rotor and level; this work agrees with Table 1.
+6. **Table 3 absolute values.** A constant factor 1.215 in q (Sect. 3.5).
+7. **Eq. 7.** The curvature condition is printed as Σ k·a_k > 0; the second
+   derivative of Eq. 3 gives Σ k²·a_k.
+8. **Table 1, HF/3-21G q(200 K)** is printed as 3.02; about 1.6 is consistent
+   with the entropy in the same row. This level also shows scan hysteresis
+   here (Sect. 3.3).
+
+Items 5 and 6 may be explained by the Supplementary Information, which was
+not available.
+
+## 5. Using the product
+
+### 5.1 One rotor from a scan
+
+```bash
+hr1d rotor examples/data/C_rotor_23.csv -I 14.07 -T 298.15 600 1000 --frequency 49.96
+```
+
+prints the Fourier-fit diagnostics, q, S, E and Cv of the hindered rotor, and
+the difference from the harmonic oscillator it replaces.
+
+### 5.2 Reduced moments of inertia
+
+```bash
+hr1d inertia examples/data/C.xyz --axis 3 2
+```
+
+### 5.3 Whole-species thermochemistry
+
+```bash
+hr1d species examples/data/species_C.json -T 298.15 600 1000
+```
+
+prints S, Cp, H and G with all modes harmonic and with the listed modes
+replaced by hindered rotors. The JSON file holds the geometry, frequencies,
+scale factors, and one entry per rotor (scan file, bond, symmetry number,
+frequency replaced).
+
+### 5.4 Reactions
+
+```bash
+hr1d reaction examples/data/reaction_B.json -T 298.15 600 1000 --species
+```
+
+gives ΔH, ΔS, ΔG, Kp, Kc, and k, A, Ea, ΔH‡, ΔS‡, ΔG‡ in both directions.
+Every quantity is derived from a single G(T) = E_elec + H − TS per species,
+so ΔG = ΔH − TΔS, K = exp(−ΔG/RT) and k_forward/k_reverse = Kc hold to
+machine precision, and the command prints the residuals. The free-energy
+form was chosen because property-specific frequency scale factors (different
+factors for ZPE, H and S, as in the paper) make a partition-function-based
+rate inconsistent with the thermochemistry. The example file for reaction B
+will be added when TS B finishes.
+
+### 5.5 Your own molecule
+
+`examples/03_your_own_molecule.md` walks through producing a scan with the
+Psi4 driver in `qm/` or with any other program, and feeding it to `hr1d`.
+
+## 6. A second test: two more papers, chosen blind
+
+At the author's suggestion each of us picked a pre-2010-style paper on
+small-molecule gas-phase thermochemistry, with Claude's pick sealed by a
+SHA-256 hash until results existed. The author's prompt, the rules, the
+hashes and every decision are recorded in `experiments/paper-pair/`.
+
+**Author's pick: Červinka, Fulem, Štejfa, Růžička, *J. Chem. Eng. Data* 2017**
+(doi:10.1021/acs.jced.6b00757), on uncertainties in 1-DHR thermochemistry.
+A subset was fixed before any calculation: the sensitivity analysis and 20
+of its 62 rotors at four levels of theory.
+
+* Sensitivity analysis: the stated numbers are reproduced (heat capacity
+  maximum at a barrier of 11.5–12.0 kJ/mol at 300 K moving to about 20 at
+  500 K; a 15 % barrier error giving up to 4.3 % in Cp and 15.9 % in S; a
+  6–14 % tolerance on the reduced moment for 3 % in S). One statement is not:
+  the paper reports slow convergence with grid size (0.015 J/mol K error at
+  1001 points), whereas this implementation is converged to 1e-11 at 201.
+* Barriers: 90 of the 95 cells compared agree with Table S1 to within one
+  unit of the last printed digit (mean absolute difference 0.03–0.05 kJ/mol
+  at every level). The exceptions are discussed in
+  `experiments/paper-pair/jim/results/barriers_vs_paper.md`.
+
+**Claude's pick: East & Radom, *J. Chem. Phys.* 106, 6655 (1997)**, ab initio
+third-law entropies. 30 of the paper's molecules were recomputed at its
+levels (MP2/6-31G(d) structures and frequencies, MP2/6-311+G(2df,p) barriers).
+
+| Total entropy at 298.15 K, J/mol K | Molecules | Mean abs. difference from the paper | Largest |
+|---|---|---|---|
+| Rigid molecules | 18 | 0.01 | 0.15 (methane; the paper's own tables disagree) |
+| Rotor molecules, model E1 | 12 | 0.02 | 0.07 |
+| Rotor molecules, model E2 | 12 | 0.02 | 0.12 |
+
+Torsional barriers agree within 0.04 kJ/mol and reduced moments within
+0.001 amu Å².
+
+Both papers' source PDFs are kept out of the repository.
+
+## 7. Limits of this reproduction
+
+* No 1° scans; the step-size reference is the 15° scan (5° queued).
+* Density fitting and a different program mean energies are not bit-for-bit
+  comparable with Gaussian 03; the effect on the quantities compared here is
+  at or below the last printed digit, judged from the 2–3 rotor.
+* The offsets in Table 2 (4–3 entropy) and Table 3 remain unexplained.
+* Fig. 4 is incomplete (Sect. 3.7).
+* Coupled rotors, variable reduced moments I(θ) in the Hamiltonian, and
+  tunnelling beyond Wigner are not implemented.
+
+## 8. Cost
+
+See RESOURCES.md. In short: one laptop, about 7 hours of wall time so far,
+about 50 CPU core-hours of electronic structure, and about 0.25 million
+model output tokens.

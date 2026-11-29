@@ -1,4 +1,4 @@
-"""Aggregate resources/compute_ledger.jsonl into results/tables/resources.md."""
+"""Aggregate the compute ledgers into results/tables/resources.md."""
 from common import *
 from collections import defaultdict
 
@@ -13,9 +13,15 @@ def category(job):
             if s in job: return f"B3LYP/CBSB7 scans, {s[1:-1]} deg"
         return "structure C optimisation / frequencies"
     if job.startswith("C_"): return "method/basis study (Table 1)"
+    if job.startswith("J_"): return "paper-pair: Cervinka et al. barriers"
+    if job.startswith("K_"): return "paper-pair: East & Radom entropies"
+    if job.startswith(("chloroethyl", "vinyl")): return "reactants of reaction B"
     return "tests and other"
 
-rows = [json.loads(l) for l in (ROOT / "resources" / "compute_ledger.jsonl").read_text().splitlines() if l.strip()]
+LEDGERS = [ROOT / "resources" / "compute_ledger.jsonl",
+           ROOT / "experiments" / "paper-pair" / "claude" / "compute_ledger.jsonl"]
+rows = [json.loads(l) for f in LEDGERS if f.exists() for l in f.read_text().splitlines() if l.strip()]
+rows.sort(key=lambda r: r["timestamp"])
 agg = defaultdict(lambda: [0, 0.0, 0.0, 0])
 for r in rows:
     a = agg[category(r["job"])]

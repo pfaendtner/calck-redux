@@ -16,7 +16,7 @@ md = ["| method | basis | min. shifts? | barrier 4-3 | barrier 4-5 | I(2,3) | q(
       "| paper q(200) | S(200) | q(1000) | S(1000) | S(200), I=I_B3LYP/CBSB7 |",
       "|" + "---|" * 15]
 I_ref = None
-rows = {}
+rows, closure, merged = {}, {}, {}
 for ax, (m, M) in zip(axes, METHODS):
     for b, B, mk, ls in BASES:
         name = f"C_{m}_{b}"
@@ -25,6 +25,21 @@ for ax, (m, M) in zip(axes, METHODS):
             th5, v5, _ = load_scan(f"{name}_r45_s30")
         except FileNotFoundError:
             continue
+        closure[(M, B)] = v[-1] - v[0]
+        raw_pot = fit_fourier(th, v)
+        try:
+            # A scan that does not return to its starting energy has slipped into another
+            # well of a second coordinate.  Where a scan in the opposite direction exists,
+            # use the lower of the two energies at each angle (the relaxed potential).
+            thr, vr, _ = load_scan(f"{name}_r43_s30rev")
+            lo = {round(t % 360): e for t, e in zip(th, v)}
+            for t, e in zip(thr, vr):
+                k = round(t % 360)
+                lo[k] = min(lo.get(k, e), e)
+            th = np.array(sorted(lo) + [360.0]); v = np.array([lo[k] for k in sorted(lo)] + [lo[0]])
+            merged[(M, B)] = raw_pot
+        except FileNotFoundError:
+            pass
         pot = fit_fourier(th, v)
         ax.plot(th, v, mk, color="k", ms=4)
         ax.plot(grid, pot(np.radians(grid)), ls, color="k", lw=0.8, label=B)
@@ -46,4 +61,14 @@ for (M, B), (pot, I, v, v5) in rows.items():
     md.append(f"| {M} | {B} | {'yes: min V = %.2f' % v.min() if v.min() < -0.02 else 'no'} | {v.max():.2f} | {v5.max():.2f} | {I:.1f} | "
               f"{t2.q:.2f} | {t2.S:.2f} | {t10.q:.2f} | {t10.S:.2f} | "
               f"{p[200][0]:.2f} | {p[200][1]:.2f} | {p[1000][0]:.2f} | {p[1000][1]:.2f} | {sref:.2f} |")
+for (M, B), rp in merged.items():
+    I = rows[(M, B)][1]
+    t2, t10 = (hindered_rotor(fgh_levels(rp, I), T) for T in (200, 1000))
+    md.append(f"| {M} | {B}, forward scan only | – | – | – | {I:.1f} | {t2.q:.2f} | {t2.S:.2f} | {t10.q:.2f} | {t10.S:.2f} | | | | | |")
+for (M, B), c in closure.items():
+    if abs(c) > 0.02:
+        md.append(f"\n{M}/{B}: the forward 30° scan of the 4-3 rotor ends {c:.2f} kcal/mol above its start "
+                  "(hysteresis in a second coordinate)."
+                  + (" The main row uses the lower envelope of the forward and reverse scans; the extra row uses the forward scan as it stands."
+                     if (M, B) in merged else ""))
 write_table("table1_methods.md", "\n".join(md) + "\n")
