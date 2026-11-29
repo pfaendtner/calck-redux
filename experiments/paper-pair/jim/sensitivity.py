@@ -24,7 +24,7 @@ def cs(I_kgm2, Vb_kJ, T=300.0, n_grid=None):
     """(Cp_ir, S_ir) in J/mol/K."""
     pot = FourierPotential.cosine(Vb_kJ, 3, unit="kJ/mol")
     I = I_kgm2 * KGM2
-    lev = planewave_levels(pot, I, m_max=600) if n_grid is None else fgh_levels(pot, I, n_grid=n_grid)
+    lev = planewave_levels(pot, I, m_max=200) if n_grid is None else fgh_levels(pot, I, n_grid=n_grid)
     t = hindered_rotor(lev, T, 3)
     return t.Cv * J, t.S * J
 
@@ -85,7 +85,7 @@ fig.tight_layout(); fig.savefig(OUT / "fig6_cp_vs_T.png", dpi=150)
 
 # ---- Sect. 3.2: convergence with Hamiltonian size ------------------------------
 md += ["\n## Convergence with Fourier-grid size (Sect. 3.2); methyl rotor, Vb = 16 kJ/mol, Ir = 5.2e-47 kg m2\n",
-       "Reference: plane-wave (free-rotor basis) solution, 1201 functions. Largest absolute "
+       "Reference: plane-wave (free-rotor basis) solution, 401 functions. Largest absolute "
        "difference over 100–1000 K.\n",
        "| HN | max dCp (J/mol/K) this work | paper (vs HN = 10001) | max dS (J/mol/K) this work | paper |",
        "|---|---|---|---|---|"]
