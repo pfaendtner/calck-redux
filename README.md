@@ -104,6 +104,4 @@ See the summary table at the top of [MANUSCRIPT.md](MANUSCRIPT.md).
 ## License and citation
 
 Code: MIT (see LICENSE). If you use it, cite the 2007 paper above and this
-repository (CITATION.cff). The publisher's PDF of the paper is in `paper/` at the
-first author's request; it is © Springer-Verlag 2007 and is not covered by the
-MIT license.
+repository (CITATION.cff). The paper itself is not redistributed here.
