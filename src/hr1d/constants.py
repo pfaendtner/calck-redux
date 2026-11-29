@@ -10,6 +10,7 @@ import math
 H = 6.62607015e-34          # J s
 HBAR = H / (2.0 * math.pi)
 KB = 1.380649e-23           # J/K
+N_A = 6.02214076e23         # 1/mol
 NA = 6.02214076e23          # 1/mol
 C_CM = 2.99792458e10        # cm/s
 AMU = 1.66053906660e-27     # kg

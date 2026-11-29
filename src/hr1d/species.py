@@ -17,7 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .constants import (AMU, ANGSTROM, H, KB, KB_CM, KCAL_TO_CM, R_CAL)
+from .constants import (AMU, ANGSTROM, H, HARTREE_KCAL, KB, KB_CM, KCAL_TO_CM,
+                        R_CAL)
 from .fourier import FourierPotential, fit_fourier
 from .inertia import find_top, masses_of, reduced_moment
 from .solver import solve_levels
@@ -89,7 +90,8 @@ class Species:
     rotors: list[Rotor] = field(default_factory=list)
     sigma_ext: int = 1
     multiplicity: int = 1
-    energy: float = 0.0                # electronic energy, kcal/mol (any reference)
+    energy: float = 0.0                # electronic energy, kcal/mol (any common reference;
+                                       # JSON may give "energy_hartree" instead)
     scale: dict = field(default_factory=dict)
     pressure: float = 1.0e5            # Pa
     label: str = ""
@@ -108,6 +110,8 @@ class Species:
         return np.log(q), R_CAL * (np.log(q) + 2.5), 1.5 * R_CAL, 1.5 * R_CAL * T / 1000
 
     def _rotation(self, T):
+        if len(self.symbols) == 1:   # atom: no rotation
+            return 0.0, 0.0, 0.0, 0.0
         I = principal_moments(self.symbols, self.coords) * AMU * ANGSTROM ** 2
         if I[0] < 1e-3 * I[2]:   # linear
             q = 8 * np.pi ** 2 * I[2] * KB * T / (self.sigma_ext * H ** 2)
@@ -157,7 +161,9 @@ class Species:
         return cls(symbols=d["symbols"], coords=d["coords"],
                    frequencies=[f for f in d["frequencies"] if f > 0],
                    rotors=rotors, sigma_ext=d.get("sigma_ext", 1),
-                   multiplicity=d.get("multiplicity", 1), energy=d.get("energy", 0.0),
+                   multiplicity=d.get("multiplicity", 1),
+                   energy=(d["energy_hartree"] * HARTREE_KCAL if "energy_hartree" in d
+                           else d.get("energy", 0.0)),
                    scale=d.get("scale", {}), label=d.get("label", ""))
 
     @classmethod

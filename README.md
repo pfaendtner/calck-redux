@@ -56,6 +56,24 @@ Whole-species thermochemistry, rigid-rotor/harmonic-oscillator against
 hr1d species examples/data/species_C.json -T 298.15 600 1000
 ```
 
+Add `--absolute` to include the electronic energy in H and G.
+
+Reaction thermochemistry, equilibrium constants and transition-state-theory
+rate coefficients (forward and reverse), from a small JSON file naming the
+reactant, product and transition-state species files:
+
+```bash
+hr1d reaction examples/data/reaction_B.json -T 298.15 600 1000 --species
+```
+
+prints ΔH, ΔS, ΔG, Kp, Kc, then k, A, Ea, ΔH‡, ΔS‡, ΔG‡ in both directions.
+`--species` adds H, S, G, Cp of every species; `--rrho` switches the rotors
+back to harmonic oscillators; `--tunneling wigner` adds a Wigner correction.
+All quantities derive from one G(T) per species, so ΔG = ΔH − TΔS,
+K = exp(−ΔG/RT) and k_f/k_r = Kc hold to machine precision; the command
+prints the residuals, and `tests/` checks them together with the van 't Hoff,
+Gibbs–Helmholtz and Arrhenius derivative relations.
+
 From Python:
 
 ```python
@@ -87,7 +105,7 @@ RESOURCES.md), follow the "Regenerating the data" section of PROVENANCE.md.
 ## Layout
 
 ```
-src/hr1d/      library: fourier.py, solver.py, thermo.py, inertia.py, species.py, cli.py
+src/hr1d/      library: fourier.py, solver.py, thermo.py, inertia.py, species.py, reaction.py, cli.py
 tests/         unit tests (analytic limits, exact Mathieu eigenvalues, numbers printed in the paper)
 qm/            Psi4 drivers that produced data/ (optimisations, frequencies, relaxed scans, TS searches)
 data/          structures, frequencies, Hessians and scans as JSON (the inputs to every result)

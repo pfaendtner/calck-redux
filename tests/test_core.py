@@ -174,3 +174,68 @@ def test_species_correction_is_additive():
     # Sackur-Tetrode check through the translational term: He, 1 bar, 298.15 K
     he = Species(symbols=["He"], coords=[[0, 0, 0]], frequencies=[])
     assert he._translation(T)[1] * 4.184 == pytest.approx(126.15, abs=0.02)
+
+
+# ---------------------------------------------------------------- reactions
+def _toy_reaction(scale=None):
+    """A + B -> [TS] -> P with made-up but physically shaped species."""
+    from hr1d.reaction import Reaction
+    scale = scale or {}
+    ethane_like = [[0, 0, 0], [1.53, 0, 0], [-0.4, 1.0, 0], [-0.4, -0.5, 0.87],
+                   [-0.4, -0.5, -0.87], [1.93, -1.0, 0], [1.93, 0.5, 0.87], [1.93, 0.5, -0.87]]
+    sym = ["C", "C", "H", "H", "H", "H", "H", "H"]
+    pot = FourierPotential.cosine(2.9, 3)
+    a = Species(symbols=["H"], coords=[[0, 0, 0]], frequencies=[], multiplicity=2,
+                energy=0.0, label="A")
+    b = Species(symbols=sym[:-1], coords=ethane_like[:-1], multiplicity=2, energy=0.0,
+                frequencies=[150, 800, 900, 1000, 1200, 1400, 1450, 2900, 3000, 3000, 3050,
+                             3100, 480, 1100, 1380], scale=scale, label="B",
+                rotors=[Rotor(axis=(1, 2), sigma=3, potential=pot, frequency=150.0)])
+    p = Species(symbols=sym, coords=ethane_like, energy=-95.0, scale=scale, label="P",
+                frequencies=[300, 820, 820, 995, 1200, 1200, 1380, 1390, 1470, 1470, 1470,
+                             1470, 2900, 2950, 2950, 2970, 3000, 3000], sigma_ext=6,
+                rotors=[Rotor(axis=(1, 2), sigma=3, potential=pot, frequency=300.0)])
+    ts_xyz = [r[:] for r in ethane_like]; ts_xyz[-1] = [3.2, 1.2, 2.0]
+    ts = Species(symbols=sym, coords=ts_xyz, energy=2.5, multiplicity=1, scale=scale, label="TS",
+                 frequencies=[120, 200, 320, 800, 900, 1000, 1200, 1400, 1450, 2900, 3000,
+                              3000, 3050, 3100, 480, 1100, 1380],
+                 rotors=[Rotor(axis=(1, 2), sigma=3, potential=pot, frequency=120.0)])
+    return Reaction([a, b], [p], ts, imaginary_frequency=600.0, tunneling="wigner")
+
+
+@pytest.mark.parametrize("T", [250.0, 298.15, 700.0, 1500.0])
+def test_reaction_thermodynamic_consistency(T):
+    from hr1d.species import SCOTT_RADOM_B3LYP_CBSB7, tst_rate
+    from hr1d.constants import R_CAL
+    rx = _toy_reaction()
+    th, kin = rx.thermo(T), rx.kinetics(T)
+    # dG = dH - T dS and K = exp(-dG/RT)
+    assert th["dG"] == pytest.approx(th["dH"] - T * th["dS"] / 1000, abs=1e-10)
+    assert np.log(th["Kp"]) == pytest.approx(-th["dG"] * 1000 / (R_CAL * T), rel=1e-12)
+    # detailed balance
+    assert kin["forward"]["k"] / kin["reverse"]["k"] == pytest.approx(th["Kc"], rel=1e-9)
+    # free-energy form == partition-function form of TST when nothing is scaled
+    c = rx.consistency(T)
+    assert c["lnK_vs_q"] < 1e-9
+    k_q = tst_rate(rx.ts, rx.reactants, T, kappa=kin["kappa"])
+    assert kin["forward"]["k"] == pytest.approx(k_q, rel=1e-9)
+    # with Scott-Radom scale factors detailed balance must still hold exactly
+    rs = _toy_reaction(SCOTT_RADOM_B3LYP_CBSB7)
+    ks, ts_ = rs.kinetics(T), rs.thermo(T)
+    assert ks["forward"]["k"] / ks["reverse"]["k"] == pytest.approx(ts_["Kc"], rel=1e-9)
+
+
+def test_reaction_temperature_derivatives():
+    """van 't Hoff, Gibbs-Helmholtz and Arrhenius relations by finite differences."""
+    from hr1d.constants import R_CAL
+    rx, T, h = _toy_reaction(), 600.0, 0.05
+    lo, hi = rx.thermo(T - h), rx.thermo(T + h)
+    mid = rx.thermo(T)
+    dlnK_dT = (hi["lnKp"] - lo["lnKp"]) / (2 * h)
+    assert dlnK_dT == pytest.approx(mid["dH"] * 1000 / (R_CAL * T ** 2), rel=1e-5)   # van 't Hoff
+    assert (hi["dG"] - lo["dG"]) / (2 * h) * 1000 == pytest.approx(-mid["dS"], rel=1e-5)
+    assert (hi["dH"] - lo["dH"]) / (2 * h) * 1000 == pytest.approx(mid["dCp"], rel=1e-4)
+    assert (hi["dS"] - lo["dS"]) / (2 * h) * T == pytest.approx(mid["dCp"], rel=1e-4)
+    for side in ("forward", "reverse"):
+        dlnk = (rx.kinetics(T + h)[side]["lnk"] - rx.kinetics(T - h)[side]["lnk"]) / (2 * h)
+        assert R_CAL * T ** 2 * dlnk / 1000 == pytest.approx(rx.kinetics(T)[side]["Ea"], rel=1e-5)
