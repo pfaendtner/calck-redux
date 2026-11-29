@@ -1,0 +1,10 @@
+Protocol for Claude's pick, fixed 2026-11-29 15:30 local, after the water test only.
+Quantity: ideal-gas third-law entropies S(298.15 K, 1 bar; converted as needed) of 19 small molecules.
+Molecules: water, ammonia, methane, ethene, formaldehyde, chloromethane, fluoromethane (rigid controls);
+ethane, methanol, methylamine, methanethiol, acetaldehyde, propene, chloroethane, hydrogen peroxide (one rotor);
+propane, dimethyl ether, acetone, ethanol (two rotors).
+Levels: HF/6-31G(d) and MP2(fc)/6-31G(d) geometries and harmonic frequencies; MP2(fc)/6-31G(d) relaxed torsional scans, 30 deg.
+Models to report: (a) all modes harmonic; (b) torsions as free rotors; (c) torsions as 1-D hindered rotors with I(2,3) and the scanned potential.
+Comparison: experimental third-law entropies. The molecule list and model definitions are from memory of the paper and may differ
+from it; the paper's own tables will be compared once the PDF is available. Experimental values typed from memory are to be
+flagged as such and replaced by values from the paper.

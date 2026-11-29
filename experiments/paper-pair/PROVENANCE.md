@@ -90,3 +90,24 @@ identification is a judgement and is flagged as such.
 | 2026-11-29 | Prompt recorded verbatim; Claude's pick sealed (hash above). No calculations yet. |
 | 2026-11-29 | Jim's paper received; subset and protocol fixed (above) before any barrier calculation. |
 | 2026-11-29 | Claude's protocol sealed (second hash); calculations for Claude's pick started. |
+| 2026-11-29 | Claude's 19 molecules finished. Reveal: the two sealed files are committed unchanged in `claude/sealed/` (their SHA-256 values match the hashes above); working files moved from `.sealed/work/` to `claude/` with path edits only. |
+
+## Claude's pick, revealed
+
+A. L. L. East and L. Radom, "Ab initio statistical thermodynamical models for
+the computation of third-law entropies", J. Chem. Phys. 106, 6655–6674 (1997),
+doi:10.1063/1.473958. The paper was not changed after sealing.
+
+State at reveal (results in `claude/entropy_results.md`):
+
+* Computed: S(298.15 K) of 19 molecules with harmonic, free-rotor and 1-D
+  hindered-rotor treatments of the torsions, from HF/6-31G(d) and
+  MP2(fc)/6-31G(d) data generated here.
+* Compared so far only with experimental entropies **typed from Claude's
+  memory**. These are provisional and must be replaced by the values in the
+  paper (or another citable source) before the comparison is quoted.
+* Not yet compared with the paper's own tables: Claude has not read the PDF.
+  The molecule list, the level of theory and the model definitions were
+  reconstructed from memory and may differ from the paper's E1/E2/E3 models.
+  Until that comparison is made this is a reproduction of the paper's
+  approach and headline conclusion, not of its numbers.
