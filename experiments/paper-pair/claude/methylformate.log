@@ -1,0 +1,7 @@
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['166.7181' '325.9453' '348.0369']
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['153.9714' '311.8764' '350.6573']
+K_methylformate_mp2_r1_s30 theta=  30.00 dE=  0.5788 kcal/mol steps=7 wall=32.4s
+K_methylformate_mp2_r1_s30 theta=  60.00 dE=  1.0822 kcal/mol steps=8 wall=33.0s
+K_methylformate_mp2_r1_s30 theta=  90.00 dE=  0.5920 kcal/mol steps=6 wall=22.9s
+K_methylformate_mp2_r1_s30 theta= 120.00 dE=  0.0002 kcal/mol steps=7 wall=27.4s
+methylformate done
