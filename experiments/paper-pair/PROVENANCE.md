@@ -26,10 +26,57 @@ experiment and before Jim's paper was received.
 
 ## Jim's pick
 
-Not yet received.
+C. Červinka, M. Fulem, V. Štejfa, K. Růžička, "Analysis of Uncertainty in the
+Calculation of Ideal-Gas Thermodynamic Properties Using the One-Dimensional
+Hindered Rotor (1-DHR) Model", J. Chem. Eng. Data 62, 445–455 (2017),
+doi:10.1021/acs.jced.6b00757, with its Supporting Information. Received as
+two PDFs on 2026-11-29 with the instruction: "here is my paper. It is a lot
+of calculations, so pick a few reasonable choices." (The paper is from 2016,
+later than the "pre 2010" in the original prompt; it is Jim's choice.)
+The PDFs are not committed (© American Chemical Society).
+
+Excluded by rule 2: the NIST CCCBDB database, Johnson's FGH-1D program and
+Diky's StatTD code, all named in the paper. None is used. Experimental
+barriers are taken only from the paper's own Table 1 / Table S1.
+
+### Subset chosen (fixed before any calculation)
+
+**Part A, no electronic structure (complete):** the sensitivity analysis of
+Sect. 3.1 (Figs. 2–6 and the quantitative statements drawn from them) and the
+grid-convergence test of Sect. 3.2. Script: `jim/sensitivity.py`.
+
+**Part B, barriers to internal rotation (subset):** 20 of the paper's 62
+rotors, chosen to be small (at most 14 atoms) and to span its categories:
+
+| Category | Rotors |
+|---|---|
+| methyl on saturated carbon | ethane, propane, ethanol (CH3), 1-fluoroethane, 1-chloroethane, 1,1,1-trifluoroethane |
+| methyl on a heteroatom | methanol, methyl amine, dimethyl ether |
+| methyl next to a double bond or carbonyl | propene, acetaldehyde, acetone, acetic acid |
+| hydroxyl | ethanol (OH) |
+| heavy or asymmetric tops | butane (C2H5), 1,2-dichloroethane (CClH2), hydrazine (NH2) |
+| conjugated tops | buta-1,3-diene, glyoxal, acrolein |
+
+Levels of theory (4 of the paper's 8, those tabulated per molecule in its
+Table S1): B3LYP/6-31G(d) without and with ZPVE ("I,n", "I,z");
+B3LYP/6-311+G(d,p) ("IV,n"); B3LYP-D3/6-31G(d) ("ID,n");
+B3LYP-D3/6-311+G(2df,p) ("VD,n"). The ZPVE-corrected columns for IV, ID and
+VD are left out to save frequency calculations.
+
+Not attempted: the other 42 rotors (including all aromatic molecules,
+ferrocene, biphenyl); basis sets II, III, VI; Fig. 1 (butane Ir(φ) scaling);
+Fig. S1 (comparison with StatTD and FGH-1D, which may not be used).
+
+Protocol decided in advance: D3 means Grimme's D3 with zero damping (what
+Gaussian 09's `EmpiricalDispersion=GD3` selects; the paper does not say which
+damping). Barrier = E(saddle point) − E(lowest conformer). Where a rotor has
+more than one distinct barrier, all are computed and reported, and the one
+that corresponds to the paper's number is identified afterwards; that
+identification is a judgement and is flagged as such.
 
 ## Change log
 
 | Date | Event |
 |---|---|
 | 2026-11-29 | Prompt recorded verbatim; Claude's pick sealed (hash above). No calculations yet. |
+| 2026-11-29 | Jim's paper received; subset and protocol fixed (above) before any barrier calculation. |
