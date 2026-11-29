@@ -1,0 +1,11 @@
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['194.8180' '202.0153' '286.1642']
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['186.2716' '193.3411' '279.2141']
+K_dimethylsulfide_mp2_r1_s30 theta=  30.00 dE=  1.0072 kcal/mol steps=4 wall=12.9s
+K_dimethylsulfide_mp2_r1_s30 theta=  60.00 dE=  2.1124 kcal/mol steps=4 wall=12.3s
+K_dimethylsulfide_mp2_r1_s30 theta=  90.00 dE=  1.1318 kcal/mol steps=4 wall=12.0s
+K_dimethylsulfide_mp2_r1_s30 theta= 120.00 dE=  0.0071 kcal/mol steps=4 wall=12.5s
+K_dimethylsulfide_mp2_r2_s30 theta=  30.00 dE=  1.0399 kcal/mol steps=4 wall=12.3s
+K_dimethylsulfide_mp2_r2_s30 theta=  60.00 dE=  2.1102 kcal/mol steps=5 wall=15.4s
+K_dimethylsulfide_mp2_r2_s30 theta=  90.00 dE=  0.9045 kcal/mol steps=4 wall=11.6s
+K_dimethylsulfide_mp2_r2_s30 theta= 120.00 dE=  0.0016 kcal/mol steps=4 wall=12.1s
+dimethylsulfide done

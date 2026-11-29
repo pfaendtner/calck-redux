@@ -1,0 +1,7 @@
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['234.4573' '239.8149' '434.8615' '597.2885']
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['206.3547' '230.1204' '379.2016' '536.5774']
+K_ethylcyanide_mp2_r1_s30 theta=  30.00 dE=  1.5922 kcal/mol steps=5 wall=21.9s
+K_ethylcyanide_mp2_r1_s30 theta=  60.00 dE=  3.3181 kcal/mol steps=5 wall=21.5s
+K_ethylcyanide_mp2_r1_s30 theta=  90.00 dE=  1.6161 kcal/mol steps=5 wall=21.6s
+K_ethylcyanide_mp2_r1_s30 theta= 120.00 dE=  0.0002 kcal/mol steps=5 wall=19.3s
+ethylcyanide done
