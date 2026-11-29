@@ -111,3 +111,34 @@ State at reveal (results in `claude/entropy_results.md`):
   reconstructed from memory and may differ from the paper's E1/E2/E3 models.
   Until that comparison is made this is a reproduction of the paper's
   approach and headline conclusion, not of its numbers.
+
+### After reading the paper (2026-11-29)
+
+Jim supplied the article and its supplementary PDF (kept local, not
+committed; © AIP). What changed, and what did not:
+
+* **Paper unchanged.** Still East & Radom (1997).
+* **Protocol realigned to the paper** (this departs from the sealed protocol,
+  which was written from memory): the comparison is now with the paper's E1
+  and E2 models as defined in its Sect. V, at 1 atm, with its own tabulated
+  values. E1 = MP2(fc)/6-31G(d) geometry + HF/6-31G(d) frequencies × 0.8929.
+  E2 = E1 with torsions as hindered rotors in a single cosine potential,
+  barrier from MP2(fc)/6-311+G(2df,p)//MP2/6-31G(d), reduced moment I(3,1).
+  Added calculations: MP2/6-311+G(2df,p) single points at the minimum and at
+  the top of each torsional scan.
+* **Molecule set realigned.** 12 of the sealed 19 molecules are in the
+  paper's test set. 18 more from the paper's Table XVIII were added (13 rigid,
+  5 with rotors). The 7 sealed molecules that are not in the paper (ethane,
+  propane, ethanol, chloroethane, hydrogen peroxide, chloromethane,
+  fluoromethane) stay in `entropy_results.md` but are not part of the
+  comparison. Not attempted from the paper: toluene, ethylamine,
+  trimethylamine, HBr, the cations, the E3 model (two-dimensional coupled
+  potentials) and the method studies of its Sect. III.
+* **Experimental values.** The from-memory values in `entropy_results.md` are
+  superseded by the literature values the paper itself quotes; the from-memory
+  table is kept as the record of what was shown at the reveal.
+* **Differences from the paper's procedure:** Psi4 with density fitting
+  instead of Gaussian/MOLPRO; the cosine-potential rotor is solved
+  numerically instead of interpolating the Pitzer tables; I(4,1) for two-top
+  molecules is approximated by I(3,1); barrier tops are the 60° points of a
+  30° relaxed scan, not optimised saddle points.
