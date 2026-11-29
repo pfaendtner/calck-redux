@@ -37,6 +37,7 @@ BASIS_BLOCKS = {
     "6-31g(d)": "assign 6-31G*\n",
     "3-21g": "assign 3-21G\n",
 }
+# Any other basis is passed to Psi4 by its library name (e.g. "6-311+G(2df,p)").
 
 
 def _setup(psi4, outfile: Path, method: str, basis: str, mult: int,
@@ -55,8 +56,10 @@ def _setup(psi4, outfile: Path, method: str, basis: str, mult: int,
         "maxiter": 200,
         "geom_maxiter": 150,
     }
-    if method.lower() == "b3lyp":
+    if method.lower().startswith("b3lyp"):      # also b3lyp-d3zero etc.
         opts["reference"] = "uks" if mult > 1 else "rks"
+    if basis.lower() not in BASIS_BLOCKS:
+        opts["basis"] = basis
     if method.lower() == "mp2":
         opts["mp2_type"] = "df"
         opts["freeze_core"] = True
@@ -70,8 +73,9 @@ def _molecule(psi4, symbols, coords, charge, mult, basis):
     lines += [f"{s} {x:.10f} {y:.10f} {z:.10f}" for s, (x, y, z) in zip(symbols, coords)]
     lines += ["symmetry c1", "no_reorient", "no_com", "units angstrom"]
     mol = psi4.geometry("\n".join(lines))
-    psi4.basis_helper(BASIS_BLOCKS[basis.lower()],
-                      name=basis.lower().replace("(", "_").replace(")", "_").replace("-", ""))
+    if basis.lower() in BASIS_BLOCKS:
+        psi4.basis_helper(BASIS_BLOCKS[basis.lower()],
+                          name=basis.lower().replace("(", "_").replace(")", "_").replace("-", ""))
     return mol
 
 
