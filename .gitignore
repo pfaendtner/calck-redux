@@ -8,3 +8,5 @@ timer.dat
 *.clean
 psi.*
 .sealed/
+data/scans/K_*
+data/hessians/K_*

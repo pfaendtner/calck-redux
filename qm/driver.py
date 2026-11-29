@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from hr1d.constants import HARTREE_KCAL  # noqa: E402
 from hr1d.inertia import dihedral, find_top, rotate_top  # noqa: E402
 
-LEDGER = ROOT / "resources" / "compute_ledger.jsonl"
+LEDGER = Path(os.environ.get("HR1D_LEDGER", ROOT / "resources" / "compute_ledger.jsonl"))
 
 # CBSB7 = 6-311G(2d,d,p): 2d on second-row atoms, d on first-row atoms, p on H.
 BASIS_BLOCKS = {
