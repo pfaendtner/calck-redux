@@ -24,6 +24,15 @@ At reveal, the file is committed unchanged; `shasum -a 256` on it must give
 the value above. Committed 2026-11-29, before any calculation for this
 experiment and before Jim's paper was received.
 
+A second sealed file, `.sealed/claude_protocol.txt` (molecule list, levels of
+theory, models and comparison plan for Claude's pick), was fixed on 2026-11-29
+after a single test calculation; its SHA-256 is
+
+    07f7bbc79d3c1eb8158bfcd19c327758fbe1a617c7a3da73bd76be2b9a2d2bc5
+
+Claude's working files and compute ledger for its pick stay in `.sealed/work/`
+(git-ignored) until the reveal, when they are committed.
+
 ## Jim's pick
 
 C. Červinka, M. Fulem, V. Štejfa, K. Růžička, "Analysis of Uncertainty in the
@@ -41,7 +50,7 @@ barriers are taken only from the paper's own Table 1 / Table S1.
 
 ### Subset chosen (fixed before any calculation)
 
-**Part A, no electronic structure (complete):** the sensitivity analysis of
+**Part A, no electronic structure:** the sensitivity analysis of
 Sect. 3.1 (Figs. 2–6 and the quantitative statements drawn from them) and the
 grid-convergence test of Sect. 3.2. Script: `jim/sensitivity.py`.
 
@@ -80,3 +89,4 @@ identification is a judgement and is flagged as such.
 |---|---|
 | 2026-11-29 | Prompt recorded verbatim; Claude's pick sealed (hash above). No calculations yet. |
 | 2026-11-29 | Jim's paper received; subset and protocol fixed (above) before any barrier calculation. |
+| 2026-11-29 | Claude's protocol sealed (second hash); calculations for Claude's pick started. |
