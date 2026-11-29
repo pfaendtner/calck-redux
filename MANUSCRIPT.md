@@ -275,10 +275,15 @@ of its 62 rotors at four levels of theory.
   6–14 % tolerance on the reduced moment for 3 % in S). One statement is not:
   the paper reports slow convergence with grid size (0.015 J/mol K error at
   1001 points), whereas this implementation is converged to 1e-11 at 201.
-* Barriers: 90 of the 95 cells compared agree with Table S1 to within one
-  unit of the last printed digit (mean absolute difference 0.03–0.05 kJ/mol
-  at every level). The exceptions are discussed in
-  `experiments/paper-pair/jim/results/barriers_vs_paper.md`.
+* Barriers: of 100 table cells (20 rotors, 5 levels), 93 agree with Table S1
+  to within one unit of its last printed digit (mean absolute difference
+  0.03–0.04 kJ/mol at every level). The other seven were traced as far as
+  possible: for 1,2-dichloroethane and ethanol the paper's dispersion-corrected
+  values turn out to be measured from a different conformer than its other
+  columns, which we could reproduce to 0.1–0.2 kJ/mol; one hydrazine entry is
+  inconsistent with its neighbours; two butane entries remain unexplained.
+  Table: `experiments/paper-pair/jim/results/barriers_vs_paper.md`; reasoning:
+  `experiments/paper-pair/PROVENANCE.md`.
 
 **Claude's pick: East & Radom, *J. Chem. Phys.* 106, 6655 (1997)**, ab initio
 third-law entropies. 30 of the paper's molecules were recomputed at its
