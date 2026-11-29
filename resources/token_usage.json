@@ -1,0 +1,12 @@
+{
+ "assistant_messages": 176,
+ "models": {
+  "claude-fable-5-2": 176
+ },
+ "first_timestamp": "2026-11-29T16:32:14.462Z",
+ "last_timestamp": "2026-11-29T23:46:06.123Z",
+ "input_tokens": 384,
+ "output_tokens": 244181,
+ "cache_creation_input_tokens": 561668,
+ "cache_read_input_tokens": 30177257
+}
