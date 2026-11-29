@@ -75,7 +75,12 @@ the paper. "Finding" marks something learned about the paper itself.
 
 ### 11:52 Conformer search for structure C (CH3–CHCl–CH2–C•HCl)
 - 12 hand-built starting geometries (3 backbone × 4 CHCl orientations),
-  each fully optimised at UB3LYP/CBSB7.
+  each fully optimised at UB3LYP/CBSB7 (12 jobs, 253 gradients, 2.8 core-h).
+- Result (12:14): eight distinct minima within 2.1 kcal/mol. The lowest
+  (`C_conf_b180_c0`, E = −1077.0902909 Eh; C5–C4–C3–C2 = 175.1°,
+  C4–C3–C2–Cl1 = −74.5°) has I(2,3) = 31.0 (4–3) and 14.1 (2–3) amu Å².
+  The paper quotes 31.1 and 14.1, so this is the paper's conformer.
+  A second minimum lies only 0.017 kcal/mol higher.
 
 ### 12:05 Transition-state machinery
 - The Psi4→geomeTRIC wrapper cannot compute Hessians (no scratch directory)
@@ -84,3 +89,52 @@ the paper. "Finding" marks something learned about the paper itself.
   it as `hessian=file:…` with `frequency=False`.
 - A UHF/3-21G test of the 1,3-H-shift TS failed in the SCF; SOSCF is switched
   on for all TS work.
+
+### 12:14–13:16 Base data for structure C
+- Frequencies (finite differences of gradients, 31 min): lowest modes
+  50.0, 87.9, 191.4 cm⁻¹. Paper: 48.6, 88.2, 190.4.
+- 30° relaxed scans of the 4–3, 2–3 and 4–5 rotors (3 × 12 constrained
+  optimisations, 421 gradients, ~1 h wall with three scans in parallel).
+  No point on any scan lies below the starting structure, and each scan
+  returns to its starting energy at 360° (largest closure error 0.001 kcal/mol).
+- Barriers: 4–3 rotor 5.83 kcal/mol (three unequal wells); 2–3 rotor
+  3.85 kcal/mol; methyl 3.47 kcal/mol (three-fold, as it should be).
+
+### 13:16 First comparisons with the paper's Tables 2 and 3
+- **2–3 rotor, Table 2:** S, Cv and E at 200–1000 K agree with the paper's
+  30° column to 0.01 in every entry (S 5.02/6.59/7.36/7.84/8.18 against
+  5.03/6.59/7.36/7.85/8.18).
+- **Finding (Table 2 column order):** confirmed. The hindered-rotor columns
+  are printed in the order S, E, Cv although the header reads S, Cv, E.
+- **4–3 rotor, Table 2:** E and Cv agree to 0.01 at every temperature; S is
+  lower than the paper's by a constant 0.40–0.43 cal/mol K (4.34 against
+  4.74 at 200 K). The same quantity in the paper's Table 1 (B3LYP/CBSB7,
+  4.32 at 200 K, 8.63 at 1000 K) agrees with this work (4.34, 8.63). So the
+  paper's Tables 1 and 2 disagree with each other for this rotor, and this
+  work sides with Table 1. A constant entropy offset with unchanged E and
+  Cv means the partition function differs by a temperature-independent
+  factor of about 1.23. Cause not identified (a reduced moment about 1.5
+  times larger would do it; so would a different energy zero in q only).
+- **Fig. 7:** I(2,3) varies over 22.4–38.8 (4–3) and 3.9–21.3 (2–3) amu Å²
+  along the scans. Paper: 22–39 and 4–21.
+- **Table 3:** relative trends reproduced (q −47 % … +22 %, S −21 % … +7 %
+  against the paper's −47 % … +22 %, −20 % … +6 %; S(20) − S(4) = 1.58
+  against 1.6). Absolute values differ: the paper's q is larger by a
+  constant factor 1.215 ± 0.003 and its S by 0.21–0.22 cal/mol K, and its
+  entry for I = 14.1 (S = 6.19 at 298 K) does not interpolate between its own
+  Table 2 values at 200 and 400 K (5.03, 6.59), whereas this work's 5.97
+  does. Cause not identified.
+- **Mode assignment:** projecting the normal modes on the internal rotations
+  shows the two backbone torsions are strongly mixed: the 50.0 cm⁻¹ mode has
+  overlap² 0.90 with the 2–3 rotation and 0.70 with the 4–3 rotation; the
+  87.9 cm⁻¹ mode has 0.30 with 4–3. A one-to-one assignment gives the
+  paper's pairing (2–3 ↔ ~49, 4–3 ↔ ~88 cm⁻¹); methyl ↔ 242.9 cm⁻¹.
+- **Grid convergence (Sect. 2.1.2):** with 1001 grid points S and E agree
+  with an independent plane-wave solution to better than 1e-10; 501 points
+  are already converged; a solve takes 0.2 s.
+
+### 13:17 Queue
+- Running: 15° and 40° scans (4 jobs × 2 threads), TS A Hessian.
+- Queued in `qm/chain_after_steps.sh`: nine method/basis levels, TS B, 5° scans.
+- Written meanwhile: README, PROVENANCE, LICENSE (MIT, to be confirmed by
+  the owner), examples, `resources/token_usage.py`.
