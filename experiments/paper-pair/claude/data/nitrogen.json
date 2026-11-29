@@ -1,0 +1,41 @@
+{
+ "name": "nitrogen",
+ "smiles": "N#N",
+ "sigma_ext": 2,
+ "symbols": [
+  "N",
+  "N"
+ ],
+ "dihedrals_1based": [],
+ "rotors": [],
+ "hf_min": {
+  "name": "K_nitrogen_hf",
+  "method": "hf",
+  "basis": "6-31G*",
+  "charge": 0,
+  "mult": 1,
+  "energy_hartree": -108.94365191195526,
+  "symbols": [
+   "N",
+   "N"
+  ],
+  "coords": [
+   [
+    0.5391622440945413,
+    2.6997523680074402e-14,
+    3.946021134024205e-14
+   ],
+   [
+    -0.5391622440973832,
+    -2.699752364552483e-14,
+    -3.875516232838833e-14
+   ]
+  ],
+  "n_opt_steps": 8,
+  "wall_s": 6.770299196243286,
+  "cpu_s": 2.9299999999999997,
+  "threads": 1,
+  "nbf": 30,
+  "ts": false
+ }
+}
