@@ -7,3 +7,4 @@ qm/runs/
 timer.dat
 *.clean
 psi.*
+.sealed/
