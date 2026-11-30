@@ -1,0 +1,13 @@
+{
+ "label": "B: CH3C.HCl + CH2=CHCl -> CH3-CHCl-CH2-C.HCl, UB3LYP/CBSB7 (this work)",
+ "reactants": [
+  "species_chloroethyl.json",
+  "species_vinyl_chloride.json"
+ ],
+ "products": [
+  "species_C.json"
+ ],
+ "ts": "species_TSB.json",
+ "imaginary_frequency": 415.5,
+ "path_degeneracy": 1
+}
