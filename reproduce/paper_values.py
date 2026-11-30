@@ -54,7 +54,7 @@ LOW_FREQS_C = [48.6, 88.2, 190.4]
 
 SCOTT_RADOM = dict(scale_S=1.0015, scale_E=0.9989, scale_Cv=0.9989, scale_zpe=0.9806)
 
-# Supplementary Information, Table 1 (file 214_2007_376_MOESM1_ESM.pdf): Fourier
+# Supplementary Information, Table 1 (paper/Pfaendtner_Yu_Broadbelt_TCA_2007_SI.pdf): Fourier
 # coefficients in hartree, V = V0 + sum_k [a_k (1 - cos k theta) + b_k sin k theta],
 # V0 = -1077.09027 hartree.  Keys: rotor -> step (deg) -> (a_k, b_k).
 SI_V0_HARTREE = -1077.09027

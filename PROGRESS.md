@@ -283,3 +283,9 @@ the paper. "Finding" marks something learned about the paper itself.
   the rotamer; recorded in MANUSCRIPT.md Sect. 3.7 as a sensitivity of the
   1-D treatment to the reference geometry.
 - `run_all.sh` and tests pass; RESOURCES.md refreshed (94 CPU core-hours).
+
+### 08:15 Licence and paper files
+- First author confirmed the MIT licence and explicitly authorised keeping
+  the Springer article PDF and the SI PDF in the repository. SI moved from
+  the git-ignored `paper/local/` to `paper/Pfaendtner_Yu_Broadbelt_TCA_2007_SI.pdf`.
+- The East & Radom and Červinka PDFs remain outside the repository.
