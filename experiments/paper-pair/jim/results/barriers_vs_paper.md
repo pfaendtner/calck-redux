@@ -91,3 +91,16 @@ reports it over its full set of 62 rotors, so the numbers are not expected to co
 | B3LYP/6-311+G(d,p) | 0.2 | 14.5 | 13.2 | 13.0 | 13.2 |
 | B3LYP-D3/6-31G(d) | -1.6 | 15.4 | 14.8 | 16.4 | 16.3 |
 | B3LYP-D3/6-311+G(2df,p) | 0.1 | 14.3 | 13.4 | 13.3 | 13.4 |
+
+## Butane: methyl top (diagnostic)
+
+The paper's butane row is labelled C2H5. Its two dispersion-corrected entries equal
+the methyl barrier computed here, not the ethyl-top barrier.
+
+| Level of theory | Methyl barrier, this work | Paper, butane C2H5 row |
+|---|---|---|
+| B3LYP/6-31G(d) | 12.4 | 23.8 |
+| B3LYP/6-31G(d) + ZPVE | 13.0 | 25.1 |
+| B3LYP/6-311+G(d,p) | 11.9 | 23.8 |
+| B3LYP-D3/6-31G(d) | 12.9 | 12.9 |
+| B3LYP-D3/6-311+G(2df,p) | 12.4 | 12.4 |

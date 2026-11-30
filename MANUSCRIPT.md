@@ -277,11 +277,12 @@ of its 62 rotors at four levels of theory.
   1001 points), whereas this implementation is converged to 1e-11 at 201.
 * Barriers: of 100 table cells (20 rotors, 5 levels), 93 agree with Table S1
   to within one unit of its last printed digit (mean absolute difference
-  0.03–0.04 kJ/mol at every level). The other seven were traced as far as
-  possible: for 1,2-dichloroethane and ethanol the paper's dispersion-corrected
-  values turn out to be measured from a different conformer than its other
-  columns, which we could reproduce to 0.1–0.2 kJ/mol; one hydrazine entry is
-  inconsistent with its neighbours; two butane entries remain unexplained.
+  0.03–0.04 kJ/mol at every level). Six of the other seven were traced: for
+  1,2-dichloroethane and ethanol the paper's dispersion-corrected values are
+  measured from a different conformer than its other columns, and for butane
+  they are the methyl-rotor barrier rather than the ethyl-top barrier; all
+  six are reproduced to 0.1–0.2 kJ/mol once that is allowed for. One
+  hydrazine entry is inconsistent with its neighbours and stays unexplained.
   Table: `experiments/paper-pair/jim/results/barriers_vs_paper.md`; reasoning:
   `experiments/paper-pair/PROVENANCE.md`.
 
