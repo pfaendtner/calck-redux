@@ -7,8 +7,9 @@ This repository independently reproduces
 
 and packages the method as a small, tested Python library and command-line
 tool (`hr1d`). Everything here was rebuilt from the text of the paper: the
-original codes (Calctherm, Calck), the Gaussian 03 outputs and the
-Supplementary Information were not used. All electronic-structure data were
+original codes (Calctherm, Calck) and the Gaussian 03 outputs were not used.
+The Supplementary Information was obtained only after the results existed
+and is used for one after-the-fact check (see PROVENANCE.md). All electronic-structure data were
 regenerated with open-source software (Psi4) on one laptop.
 
 | Document | What it is |

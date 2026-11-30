@@ -6,7 +6,7 @@ How every result in this repository was produced, and from what.
 
 | Used | Not used / not available |
 |---|---|
-| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author (`paper/`; © Springer-Verlag 2007, not covered by this repository's license). | The Supplementary Information (Fourier coefficients, extra tables) |
+| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author (`paper/`; © Springer-Verlag 2007, not covered by this repository's license). | The Supplementary Information was not available while the reproduction was done and none of the results depend on it. It was supplied by the first author on 2026-11-30, after all tables and figures existed, and is used in one place only: `reproduce/si_fourier_check.py`, which compares its Fourier coefficients with this work's (values typed into `reproduce/paper_values.py`). The PDF is kept local in `paper/local/` (git-ignored). |
 | Physical constants: CODATA values in `src/hr1d/constants.py` | The original codes Calctherm and Calck |
 | Scott & Radom scale factors as quoted in the paper | Gaussian 03 and any original input/output files or geometries |
 | Standard basis-set definitions shipped with Psi4 | East & Radom (1997), cited for Fig. 8: for the reproduction of the 2007 paper only the numbers quoted in the 2007 paper were used. (That paper was later reproduced separately; see section 8.) |
@@ -75,6 +75,7 @@ Atom numbering follows Fig. 3 of the paper.
 | Paper item | Script in `reproduce/` | Inputs | Output in `results/` |
 |---|---|---|---|
 | Sect. 2.1.2, grid convergence | `grid_convergence.py` | 30° scans | `tables/grid_convergence.md` |
+| Check against the SI's Fourier coefficients | `si_fourier_check.py` | `paper_values.py`, `tables/fourier_coefficients_stepsize.csv` | `tables/si_fourier_check.md` |
 | Fig. 4, frozen vs re-optimised TS | `fig4_frozen_ts.py` | TS scans, ledger | `figures/fig4_frozen_ts.png`, `tables/fig4_frozen_ts.md` |
 | Table 1, Fig. 5, method and basis | `table1_fig5_methods.py` | level scans | `figures/fig5_methods.png`, `tables/table1_methods.md` |
 | Table 2 (hindered rotor), Fig. 6, step size | `table2_fig6_step_size.py` | step-size scans | `figures/fig6_step_size.png`, `tables/table2_step_size.md`, `tables/fourier_coefficients_stepsize.csv` |

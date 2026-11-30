@@ -8,3 +8,4 @@ timer.dat
 *.clean
 psi.*
 .sealed/
+paper/local/

@@ -19,11 +19,11 @@ laptop. No original code, output file, geometry or supplementary file was used.
 | Grid convergence, 1001 points (Sect. 2.1.2) | reproduced | converged to 1e-11 cal/mol K; 501 points already suffice |
 | Table 1, Fig. 5: nine method/basis combinations | reproduced for 8 of 9 | S within 0.08 cal/mol K and q within 4 % for eight levels; HF/3-21G is ill-defined (two branches of the scan) |
 | Table 2, 2–3 rotor, hindered rotor | reproduced | every S, E, Cv entry within 0.01 |
-| Table 2, 4–3 rotor, hindered rotor | partly | E and Cv within 0.01; S lower than printed by a constant 0.41–0.43 cal/mol K, but equal to the paper's own Table 1 |
+| Table 2, 4–3 rotor, hindered rotor | partly | E and Cv within 0.01; S lower than printed by a constant 0.41–0.43 cal/mol K, but equal to the paper's own Table 1; the printed values correspond to a reduced moment near 48, not the stated 31.1 |
 | Table 2, harmonic-oscillator columns | reproduced, with three corrections to the printed table | see Sect. 4 |
-| Table 2, Fig. 6: scan step size | reproduced for 5°, 15°, 30°, 40° | step size changes S by at most 0.03 cal/mol K; the 1° reference scan was not run |
+| Table 2, Fig. 6: scan step size | reproduced for 5°, 15°, 30°, 40° | step size changes S by at most 0.03 cal/mol K; the 1° reference scan was not run, but the paper's 1° potential (from its SI) matches the 5° scan within 0.06 kcal/mol |
 | Fig. 7: I(2,3) along the scans | reproduced | ranges 22.4–38.8 and 3.9–21.3 against 22–39 and 4–21 |
-| Table 3: sensitivity to the reduced moment | trends reproduced | relative changes match; absolute q differs by a constant factor 1.215 |
+| Table 3: sensitivity to the reduced moment | trends reproduced | relative changes match; absolute q differs by a constant factor 1.215, also with the paper's own Fourier coefficients |
 | Fig. 8: entropy against I and V | reproduced | S difference 2.07 cal/mol K, identical to the text |
 | Fig. 4: frozen against re-optimised transition state | partly | TS A: the two procedures agree within 0.02 kcal/mol at the three angles tested; TS B: frozen scan only (Sect. 3.7) |
 | Rate coefficients (Sect. 2.3) | implemented and tested, no paper numbers to compare | thermodynamic consistency enforced (Sect. 5.4) |
@@ -134,7 +134,27 @@ against the printed 4.74, 6.74, 7.88, 8.58, 9.06: lower by 0.40–0.43 at every
 temperature. The paper's Table 1 gives 4.32 and 8.63 for the same rotor at
 the same level, which agrees with this work. A constant entropy offset with
 unchanged E and Cv corresponds to a temperature-independent factor of about
-1.23 in the partition function. Its origin was not identified.
+1.23 in the partition function.
+
+The paper's Supplementary Information, obtained after the rest of this work
+was complete, prints the Fourier coefficients behind Table 2. They settle
+where the offset comes from (`reproduce/si_fourier_check.py`):
+
+* The paper's potentials and this work's are the same curves: they differ by
+  at most 0.04 (4–3) and 0.06 kcal/mol (2–3) anywhere on the circle, at every
+  step size, including the paper's 1° scan against this work's 5° scan.
+* Feeding the paper's own 30° coefficients and its stated I = 31.1 to this
+  work's solver gives the same entropies as this work's scan (4.31 … 8.63),
+  still 0.43 below the printed 4–3 column. The 2–3 column is reproduced to
+  0.01 the same way.
+* The printed 4–3 entropies are reproduced to 0.003 cal/mol K, with E and Cv
+  unchanged, if the reduced moment is 48.1 amu Å² instead of 31.1.
+
+So the 4–3 block of Table 2 is not consistent with the potential and reduced
+moment the paper states for it; it corresponds to a reduced moment near 48,
+or equivalently a factor 1.24 in q. Where 48 would come from is not known:
+it is none of I(2,1) = 94.0, I(2,2) = 75.2 or I(2,3) = 31.0 for this top,
+and it lies outside the 22–39 range of I(2,3) along the scan.
 
 Step size: scans at 5°, 15°, 30° and 40° were run. Taking the 5° scan as the
 reference, the entropies from the coarser scans differ from it by at most
@@ -151,7 +171,12 @@ rotor and 3.9–21.3 for the 2–3 rotor (paper: 22–39 and 4–21). For the 2�
 rotor at 298 K, replacing I = 14.1 by 4 or 21 changes q by −47 % and +22 %
 and S by −21 % and +7 % (paper: −47 %, +22 %, −20 %, +6 %). The absolute
 values of Table 3 are not reproduced: the paper's q is larger by a constant
-factor 1.215 ± 0.003 and its S by 0.21–0.22. The paper's Table 3 entry at
+factor 1.215 ± 0.003 and its S by 0.21–0.22. The same offsets appear when
+the paper's own Fourier coefficients from the Supplementary Information are
+used (factor 1.216–1.219 in q, 0.20–0.22 in S), so the potential is not the
+cause. No single change of reduced moment, temperature or barrier height
+that was tried reproduces both printed columns: a factor 1.217 in q alone
+would raise S by 0.39, not 0.21. The paper's Table 3 entry at
 I = 14.1 (S = 6.19 at 298 K) also does not interpolate between its own
 Table 2 values at 200 and 400 K (5.03 and 6.59); this work's 5.97 does.
 
@@ -220,15 +245,21 @@ Each item is checked by a script in `reproduce/`.
    46.7 cm⁻¹, not the 48.6 in the header (0.08 cal/mol K).
 5. **Table 2 against Table 1, 4–3 rotor entropy.** They differ by 0.41–0.43
    cal/mol K for the same rotor and level; this work agrees with Table 1.
-6. **Table 3 absolute values.** A constant factor 1.215 in q (Sect. 3.5).
+   The printed Table 2 values correspond to a reduced moment of about 48
+   amu Å², not the stated 31.1 (Sect. 3.4).
+6. **Table 3 absolute values.** A constant factor 1.215 in q, and q and S
+   that are not consistent with each other (Sect. 3.5).
 7. **Eq. 7.** The curvature condition is printed as Σ k·a_k > 0; the second
    derivative of Eq. 3 gives Σ k²·a_k.
 8. **Table 1, HF/3-21G q(200 K)** is printed as 3.02; about 1.6 is consistent
    with the entropy in the same row. This level also shows scan hysteresis
    here (Sect. 3.3).
 
-Items 5 and 6 may be explained by the Supplementary Information, which was
-not available.
+Items 5 and 6 were re-examined with the Fourier coefficients in the
+Supplementary Information. The potentials agree, so both items are
+properties of the printed thermodynamic values, not of the scans. Item 5 is
+narrowed to the reduced moment or an equivalent constant factor; item 6
+remains unexplained.
 
 ## 5. Using the product
 
@@ -341,7 +372,9 @@ Both papers' source PDFs are kept out of the repository.
 * Density fitting and a different program mean energies are not bit-for-bit
   comparable with Gaussian 03; the effect on the quantities compared here is
   at or below the last printed digit, judged from the 2–3 rotor.
-* The offsets in Table 2 (4–3 entropy) and Table 3 remain unexplained.
+* The offset in Table 2 (4–3 entropy) is traced to the reduced moment or an
+  equivalent factor, but not to its cause; the Table 3 offsets remain
+  unexplained.
 * Fig. 4 is partial: three re-optimised points for TS A, none for TS B
   (Sect. 3.7).
 * Coupled rotors, variable reduced moments I(θ) in the Hamiltonian, and

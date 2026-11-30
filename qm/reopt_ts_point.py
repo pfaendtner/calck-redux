@@ -16,7 +16,7 @@ from driver import ROOT
 from hr1d.inertia import dihedral
 
 ap = argparse.ArgumentParser()
-ap.add_argument("which")
+ap.add_argument("which", help="A, B or B2 (scan file prefix TS<which>)")
 ap.add_argument("angle", type=float)
 ap.add_argument("--method", default="b3lyp")
 ap.add_argument("--basis", default="cbsb7")

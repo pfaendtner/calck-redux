@@ -251,3 +251,23 @@ the paper. "Finding" marks something learned about the paper itself.
 - Open: licence confirmation, repository visibility given the Springer PDF,
   the 2007 paper's Supplementary Information (Table 2 and 3 offsets), a
   full re-optimised scan and the lowest rotamer for TS B.
+
+## 2026-11-30
+
+### 05:02 TS B, lower rotamer
+- Started on request: `qm/queue_tsb2.sh` (Hessian at the 240° point of the
+  first frozen scan, saddle search, frequencies, frozen scan, then
+  re-optimised points at 90°, 180°, 270°). Tag TSB2. Running.
+
+### 05:10 Supplementary Information of the 2007 paper
+- Supplied by the first author; copied to `paper/local/` (git-ignored).
+  Two pages: Fourier coefficients of both rotors of C at 1°, 15°, 30°, 40°.
+- `reproduce/si_fourier_check.py`: the paper's potentials equal this work's
+  within 0.04 (4–3) and 0.06 kcal/mol (2–3). With the paper's own
+  coefficients the 2–3 column of Table 2 is reproduced and the 4–3 entropy
+  offset (0.43) and the Table 3 factor (1.217) persist. So neither offset
+  comes from the scans.
+- The printed 4–3 entropies are reproduced to 0.003 with I = 48.1 instead
+  of 31.1. Origin of 48 unknown (not I(2,1), I(2,2) or I(2,3)).
+- Table 3: tried temperature, reduced moment and barrier scaling; none
+  reproduces both q and S. Left as unexplained.
