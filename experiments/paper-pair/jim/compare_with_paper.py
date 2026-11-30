@@ -49,10 +49,10 @@ EXCLUDE = {
     ("ethanol_CH3", None): "different conformer from the paper",
     ("ethanol_CH3_trans", "Vb_I_z"): "paper value mixes conformers (see notes)",
     ("ethanol_CH3_trans", "Vb_ID_n"): "paper value mixes conformers (see notes)",
-    ("butane", "Vb_ID_n"): "paper value not reproduced",
-    ("butane", "Vb_VD_n"): "paper value not reproduced",
-    ("dichloroethane", "Vb_ID_n"): "paper value not reproduced",
-    ("dichloroethane", "Vb_VD_n"): "paper value not reproduced",
+    ("butane", "Vb_ID_n"): "paper value is the methyl barrier (see diagnostic)",
+    ("butane", "Vb_VD_n"): "paper value is the methyl barrier (see diagnostic)",
+    ("dichloroethane", "Vb_ID_n"): "paper value is referenced to gauche (see diagnostic)",
+    ("dichloroethane", "Vb_VD_n"): "paper value is referenced to gauche (see diagnostic)",
     ("hydrazine", "Vb_I_z"): "paper value inconsistent with its own D3 column",
 }
 
@@ -158,6 +158,15 @@ def main():
             d = (g[f"min_{lev}"]["energy_hartree"] - t[f"min_{lev}"]["energy_hartree"]) * 2625.499639
             L.append(f"| {lab} | {d:.1f} | {g['saddles']['ts60'][k]:.1f} | {t['saddles']['ts60'][k]:.1f} | "
                      f"{t['saddles']['ts60'][k] - d:.1f} | {pv:.1f} |")
+    bm = load("butane_CH3")
+    if bm:
+        s = bm["saddles"]["ts60"]
+        L += ["", "## Butane: methyl top (diagnostic)", "",
+              "The paper's butane row is labelled C2H5. Its two dispersion-corrected entries equal",
+              "the methyl barrier computed here, not the ethyl-top barrier.", "",
+              "| Level of theory | Methyl barrier, this work | Paper, butane C2H5 row |", "|---|---|---|"]
+        for (k, lab), pv in zip(COLS, PAPER["butane"][4]):
+            L.append(f"| {lab} | {s[k]:.1f} | {pv:.1f} |")
     out = HERE / "results" / "barriers_vs_paper.md"
     out.parent.mkdir(exist_ok=True)
     out.write_text("\n".join(L) + "\n")
