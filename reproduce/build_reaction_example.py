@@ -90,8 +90,11 @@ def main():
     if not (ROOT / "data" / "freqs" / f"TSB_{lvl}.json").exists():
         print("TS B not available yet: reaction file not written")
         return
-    ts, f = species(f"TSB_{lvl}", "TS B: CH3C.HCl + CH2=CHCl addition, UB3LYP/CBSB7", 2,
-                    [(f"TSB_{lvl}_frozenTS_s30", "forming bond 4-3 (frozen-TS scan)", 1)])
+    # TSB2 is the lower rotamer of the saddle point (0.52 kcal/mol below the first one
+    # located, TSB); use it when present.
+    tsb = "TSB2" if (ROOT / "data" / "freqs" / f"TSB2_{lvl}.json").exists() else "TSB"
+    ts, f = species(f"{tsb}_{lvl}", "TS B: CH3C.HCl + CH2=CHCl addition, UB3LYP/CBSB7", 2,
+                    [(f"{tsb}_{lvl}_frozenTS_s30", "forming bond 4-3 (frozen-TS scan)", 1)])
     imag = f[f < 0]
     if len(imag) != 1:
         sys.exit(f"TS B has {len(imag)} imaginary modes: {imag}")

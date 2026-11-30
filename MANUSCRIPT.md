@@ -25,7 +25,7 @@ laptop. No original code, output file, geometry or supplementary file was used.
 | Fig. 7: I(2,3) along the scans | reproduced | ranges 22.4–38.8 and 3.9–21.3 against 22–39 and 4–21 |
 | Table 3: sensitivity to the reduced moment | trends reproduced | relative changes match; absolute q differs by a constant factor 1.215, also with the paper's own Fourier coefficients |
 | Fig. 8: entropy against I and V | reproduced | S difference 2.07 cal/mol K, identical to the text |
-| Fig. 4: frozen against re-optimised transition state | partly | TS A: the two procedures agree within 0.02 kcal/mol at the three angles tested; TS B: frozen scan only (Sect. 3.7) |
+| Fig. 4: frozen against re-optimised transition state | reproduced at selected angles | TS A and TS B: the two procedures agree within 0.02 kcal/mol at the three angles tested for each (Sect. 3.7) |
 | Rate coefficients (Sect. 2.3) | implemented and tested, no paper numbers to compare | thermodynamic consistency enforced (Sect. 5.4) |
 
 A second, separate exercise (Sect. 6) reproduced parts of two other papers
@@ -212,13 +212,33 @@ paper's claim that the two procedures give the same potential holds. It was
 tested at three of twelve angles and for TS A only.
 
 TS B, the addition of the 1-chloroethyl radical to vinyl chloride (the
-paper's main example), was located at UB3LYP/CBSB7 with one imaginary
-frequency (416i cm⁻¹). The frozen-TS scan about the forming 4–3 bond gives
-an asymmetric profile with a range of 1.90 kcal/mol. It dips to
-−0.45 kcal/mol at 240°: the saddle point found is not the lowest rotamer of
-the transition state. The hindered-rotor treatment includes the lower well,
-so the rate constants in Sect. 5.4 account for it. No
-re-optimised points were computed for TS B.
+paper's main example), was located at UB3LYP/CBSB7. The first saddle point
+found (416i cm⁻¹) was not the lowest rotamer: its frozen-TS scan about the
+forming 4–3 bond dipped 0.45 kcal/mol below it at 240°. A second search
+started from that point gave a saddle 0.52 kcal/mol lower (one imaginary
+frequency, 406i cm⁻¹), and its frozen-TS scan has no point below zero. This
+second saddle is the one used from here on. The profile is asymmetric with
+a highest point of 1.96 kcal/mol.
+
+| Angle | Frozen TS (kcal/mol) | Saddle re-optimised (kcal/mol) | Difference |
+|---|---|---|---|
+| 90° | 0.626 | 0.627 | 0.001 |
+| 180° (top) | 1.956 | 1.969 | 0.013 |
+| 270° | 1.101 | 1.113 | 0.012 |
+
+Each re-optimised point kept the reaction-coordinate imaginary mode
+(411i–420i cm⁻¹); the 180° point has a second one (32i), the torsion at its
+maximum. The re-optimised points cost 7.6 times the CPU time of the frozen
+ones. For both transition states, at three of twelve angles each, the
+frozen-TS potential equals the re-optimised one within 0.02 kcal/mol, as the
+paper states.
+
+The choice of rotamer matters more than the choice of scan procedure. The
+1-D treatment about either saddle covers the same rotation, yet the rate
+constant of reaction B at 298 K is 2.1 × 10⁴ cm³ mol⁻¹ s⁻¹ built on the
+first saddle and 1.3 × 10⁴ built on the lower one (Sect. 5.4), a factor of
+1.6. The harmonic frequencies and the reduced moment (31.9 against
+27.7 amu Å²) are taken at one geometry, and they differ between rotamers.
 
 ### 3.8 Mode assignment
 
@@ -308,14 +328,14 @@ hindered rotor in each of the radical, the transition state and the product.
 
 | T/K | ΔH (kcal/mol) | ΔS (cal/mol K) | ΔG (kcal/mol) | Ea, forward (kcal/mol) | k forward (cm³ mol⁻¹ s⁻¹) | k reverse (s⁻¹) |
 |---|---|---|---|---|---|---|
-| 298.15 | −18.63 | −39.07 | −6.99 | 7.68 | 2.11 × 10⁴ | 6.46 × 10⁻⁶ |
-| 600 | −17.70 | −36.96 | 4.48 | 9.39 | 2.47 × 10⁷ | 2.12 × 10⁴ |
-| 1000 | −16.33 | −35.21 | 18.88 | 11.77 | 8.02 × 10⁸ | 1.29 × 10⁸ |
+| 298.15 | −18.63 | −39.07 | −6.99 | 7.73 | 1.34 × 10⁴ | 4.11 × 10⁻⁶ |
+| 600 | −17.70 | −36.96 | 4.48 | 9.43 | 1.64 × 10⁷ | 1.40 × 10⁴ |
+| 1000 | −16.33 | −35.21 | 18.88 | 11.81 | 5.39 × 10⁸ | 8.66 × 10⁷ |
 
 These are B3LYP numbers without tunnelling and with only one rotor per
 species treated as hindered; they demonstrate the tool and are not a
 recommended rate. The printed residuals are 1 × 10⁻¹⁰ kcal/mol for
-ΔG − (ΔH − TΔS) and zero for ln(k_f/k_r) − ln Kc.
+ΔG − (ΔH − TΔS) and 7 × 10⁻¹⁵ for ln(k_f/k_r) − ln Kc.
 
 ### 5.5 Your own molecule
 
@@ -375,13 +395,13 @@ Both papers' source PDFs are kept out of the repository.
 * The offset in Table 2 (4–3 entropy) is traced to the reduced moment or an
   equivalent factor, but not to its cause; the Table 3 offsets remain
   unexplained.
-* Fig. 4 is partial: three re-optimised points for TS A, none for TS B
-  (Sect. 3.7).
+* Fig. 4 is checked at three of twelve angles per transition state, not as
+  full re-optimised scans (Sect. 3.7).
 * Coupled rotors, variable reduced moments I(θ) in the Hamiltonian, and
   tunnelling beyond Wigner are not implemented.
 
 ## 8. Cost
 
-See RESOURCES.md. In short: one laptop, 12 hours of elapsed time, 74 CPU
-core-hours of electronic structure (63 for the 2007 paper, 11 for the
-paper-pair experiment), and about 0.28 million model output tokens.
+See RESOURCES.md. In short: one laptop, about 14.5 hours with jobs running,
+94 CPU core-hours of electronic structure (83 for the 2007 paper, 11 for the
+paper-pair experiment), and about 0.31 million model output tokens.
