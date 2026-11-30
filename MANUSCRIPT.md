@@ -21,11 +21,11 @@ laptop. No original code, output file, geometry or supplementary file was used.
 | Table 2, 2–3 rotor, hindered rotor | reproduced | every S, E, Cv entry within 0.01 |
 | Table 2, 4–3 rotor, hindered rotor | partly | E and Cv within 0.01; S lower than printed by a constant 0.41–0.43 cal/mol K, but equal to the paper's own Table 1 |
 | Table 2, harmonic-oscillator columns | reproduced, with three corrections to the printed table | see Sect. 4 |
-| Table 2, Fig. 6: scan step size | reproduced for 15°, 30°, 40° | step size changes S by at most 0.03 cal/mol K; the 1° reference scan was not run |
+| Table 2, Fig. 6: scan step size | reproduced for 5°, 15°, 30°, 40° | step size changes S by at most 0.03 cal/mol K; the 1° reference scan was not run |
 | Fig. 7: I(2,3) along the scans | reproduced | ranges 22.4–38.8 and 3.9–21.3 against 22–39 and 4–21 |
 | Table 3: sensitivity to the reduced moment | trends reproduced | relative changes match; absolute q differs by a constant factor 1.215 |
 | Fig. 8: entropy against I and V | reproduced | S difference 2.07 cal/mol K, identical to the text |
-| Fig. 4: frozen against re-optimised transition state | partly | frozen-TS scan of TS A done; re-optimised scan pending (Sect. 3.7) |
+| Fig. 4: frozen against re-optimised transition state | partly | TS A: the two procedures agree within 0.02 kcal/mol at the three angles tested; TS B: frozen scan only (Sect. 3.7) |
 | Rate coefficients (Sect. 2.3) | implemented and tested, no paper numbers to compare | thermodynamic consistency enforced (Sect. 5.4) |
 
 A second, separate exercise (Sect. 6) reproduced parts of two other papers
@@ -136,10 +136,13 @@ the same level, which agrees with this work. A constant entropy offset with
 unchanged E and Cv corresponds to a temperature-independent factor of about
 1.23 in the partition function. Its origin was not identified.
 
-Step size: scans at 15°, 30° and 40° give entropies that differ by at most
-0.014 (4–3) and 0.031 cal/mol K (2–3) over 200–1000 K. This supports the
-paper's recommendation that 30° is sufficient. The paper's 1° reference scan
-(360 constrained optimisations per rotor) was not run; a 5° scan is queued.
+Step size: scans at 5°, 15°, 30° and 40° were run. Taking the 5° scan as the
+reference, the entropies from the coarser scans differ from it by at most
+0.014 (4–3) and 0.029 cal/mol K (2–3) over 200–1000 K. The 5° scan finds a
+higher maximum for the 4–3 rotor (6.14 kcal/mol against 5.83 at 30°) without
+a visible effect on the thermodynamic functions. This supports the paper's
+recommendation that 30° is sufficient. The paper's 1° reference scan (360
+constrained optimisations per rotor) was not run.
 
 ### 3.5 Reduced moment of inertia (Fig. 7, Table 3)
 
@@ -164,15 +167,33 @@ UB3LYP/CBSB7 with one imaginary frequency (1788i cm⁻¹). The methyl rotor was
 scanned with the four ring atoms held rigid ("frozen TS"): the profile is
 three-fold with a barrier of 2.47 kcal/mol and closes to 0.00 at 360°.
 
-The comparison scan, in which the saddle point is re-optimised at every
-angle, could not be run as planned: geomeTRIC does not support a saddle-point
-search with a frozen coordinate. A fallback using Psi4's native optimiser at
-three angles is queued and its outcome will be added here. Until then the
-paper's claim that the two procedures give the same potential is untested in
-this work.
+The comparison, in which the saddle point is re-optimised at each angle,
+could not be run as a full scan: geomeTRIC does not support a saddle-point
+search with a frozen coordinate. Psi4's native optimiser (RS-I-RFO, dihedral
+frozen, full Hessian at the start) was used instead at three angles covering
+one side of the three-fold barrier.
 
-TS B (radical addition, the paper's main example) and the reaction example
-built on it are still running; see PROGRESS.md.
+| Angle | Frozen TS (kcal/mol) | Saddle re-optimised (kcal/mol) | Difference |
+|---|---|---|---|
+| 30° | 1.204 | 1.187 | 0.016 |
+| 60° (top) | 2.472 | 2.466 | 0.006 |
+| 90° | 1.111 | 1.109 | 0.002 |
+
+Each re-optimised point kept the reaction-coordinate imaginary mode
+(1778i–1801i cm⁻¹); the 60° point has a second imaginary mode (206i), the
+methyl torsion at its maximum, as it should. The re-optimised points cost
+3.1 times the CPU time of the frozen ones. For this transition state the
+paper's claim that the two procedures give the same potential holds. It was
+tested at three of twelve angles and for TS A only.
+
+TS B, the addition of the 1-chloroethyl radical to vinyl chloride (the
+paper's main example), was located at UB3LYP/CBSB7 with one imaginary
+frequency (416i cm⁻¹). The frozen-TS scan about the forming 4–3 bond gives
+an asymmetric profile with a range of 1.90 kcal/mol. It dips to
+−0.45 kcal/mol at 240°: the saddle point found is not the lowest rotamer of
+the transition state. The hindered-rotor treatment includes the lower well,
+so the rate constants in Sect. 5.4 account for it. No
+re-optimised points were computed for TS B.
 
 ### 3.8 Mode assignment
 
@@ -249,8 +270,21 @@ so ΔG = ΔH − TΔS, K = exp(−ΔG/RT) and k_forward/k_reverse = Kc hold to
 machine precision, and the command prints the residuals. The free-energy
 form was chosen because property-specific frequency scale factors (different
 factors for ZPE, H and S, as in the paper) make a partition-function-based
-rate inconsistent with the thermochemistry. The example file for reaction B
-will be added when TS B finishes.
+rate inconsistent with the thermochemistry.
+
+The example is reaction B computed in this work at UB3LYP/CBSB7, with one
+hindered rotor in each of the radical, the transition state and the product.
+
+| T/K | ΔH (kcal/mol) | ΔS (cal/mol K) | ΔG (kcal/mol) | Ea, forward (kcal/mol) | k forward (cm³ mol⁻¹ s⁻¹) | k reverse (s⁻¹) |
+|---|---|---|---|---|---|---|
+| 298.15 | −18.63 | −39.07 | −6.99 | 7.68 | 2.11 × 10⁴ | 6.46 × 10⁻⁶ |
+| 600 | −17.70 | −36.96 | 4.48 | 9.39 | 2.47 × 10⁷ | 2.12 × 10⁴ |
+| 1000 | −16.33 | −35.21 | 18.88 | 11.77 | 8.02 × 10⁸ | 1.29 × 10⁸ |
+
+These are B3LYP numbers without tunnelling and with only one rotor per
+species treated as hindered; they demonstrate the tool and are not a
+recommended rate. The printed residuals are 1 × 10⁻¹⁰ kcal/mol for
+ΔG − (ΔH − TΔS) and zero for ln(k_f/k_r) − ln Kc.
 
 ### 5.5 Your own molecule
 
@@ -303,17 +337,18 @@ Both papers' source PDFs are kept out of the repository.
 
 ## 7. Limits of this reproduction
 
-* No 1° scans; the step-size reference is the 15° scan (5° queued).
+* No 1° scans; the step-size reference is the 5° scan.
 * Density fitting and a different program mean energies are not bit-for-bit
   comparable with Gaussian 03; the effect on the quantities compared here is
   at or below the last printed digit, judged from the 2–3 rotor.
 * The offsets in Table 2 (4–3 entropy) and Table 3 remain unexplained.
-* Fig. 4 is incomplete (Sect. 3.7).
+* Fig. 4 is partial: three re-optimised points for TS A, none for TS B
+  (Sect. 3.7).
 * Coupled rotors, variable reduced moments I(θ) in the Hamiltonian, and
   tunnelling beyond Wigner are not implemented.
 
 ## 8. Cost
 
-See RESOURCES.md. In short: one laptop, about 7 hours of wall time so far,
-about 50 CPU core-hours of electronic structure, and about 0.25 million
-model output tokens.
+See RESOURCES.md. In short: one laptop, 12 hours of elapsed time, 74 CPU
+core-hours of electronic structure (63 for the 2007 paper, 11 for the
+paper-pair experiment), and about 0.28 million model output tokens.

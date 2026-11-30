@@ -68,7 +68,7 @@ def species(tag, label, mult, scans=()):
         for r, o, k in zip(rot, ov, cols):
             r["frequency"] = round(float(freqs[real][k]), 2)
             print(f"  {tag}: rotor {r['label']} replaces {r['frequency']} cm-1 (overlap^2 {o[k]:.2f}), "
-                  f"I = {r['inertia']}, barrier {max(r['energy']):.2f} kcal/mol")
+                  f"I = {r['inertia']}, barrier {max(r['energy']) - min(r['energy']):.2f} kcal/mol")
     d = {"label": label, "symbols": sym, "coords": xyz.round(6).tolist(),
          "frequencies": freqs.round(2).tolist(), "multiplicity": mult, "sigma_ext": 1,
          "energy_hartree": st["energy_hartree"], "scale": SCOTT_RADOM_B3LYP_CBSB7, "rotors": rot}

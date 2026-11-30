@@ -216,3 +216,38 @@ the paper. "Finding" marks something learned about the paper itself.
   in both.
 - Still running: TS B (Hessian → saddle point → frequencies → frozen scan),
   then 5° scans, then the Fig. 4 fallback.
+
+### 19:10 Paper-pair: butane
+- Butane methyl barrier computed as a diagnostic. The paper's two
+  dispersion-corrected entries in its butane C2H5 row (12.9, 12.4 kJ/mol)
+  equal the methyl barrier (12.9, 12.4 here). Six of the seven
+  non-matching cells are now traced; hydrazine B3LYP/6-31G(d)+ZPVE is not.
+
+### 20:31 TS B
+- Saddle point located, one imaginary frequency (415.5i cm⁻¹). Frozen-TS
+  scan about the forming 4–3 bond done: range 1.90 kcal/mol, with a point
+  0.45 kcal/mol below the located saddle at 240°, so the located saddle is
+  not the lowest rotamer. Not re-located; recorded as a limit.
+- The chain's "reopt" stage failed as expected (geomeTRIC, no constrained
+  saddle search).
+
+### 22:24 5° scans
+- Both rotors of C done (72 points each). Entropy differences from the 5°
+  scan: at most 0.014 (4–3) and 0.029 cal/mol K (2–3).
+
+### 22:45–23:23 Fig. 4, TS A re-optimised points
+- Psi4 optking, RS-I-RFO, dihedral frozen, at 30°, 60°, 90°: all converged.
+  Frozen minus re-optimised: 0.016, 0.006, 0.002 kcal/mol. The 60° point
+  has two imaginary modes (reaction coordinate and the methyl torsion at
+  its maximum), as expected.
+- `reproduce/fig4_frozen_ts.py` adapted to plot these points.
+
+### 23:30 Close-out
+- `reproduce/build_reaction_example.py` run: `examples/data/reaction_B.json`
+  and `species_TSB.json` written; `hr1d reaction` output checked
+  (residuals 1e-10 kcal/mol and 0).
+- `bash reproduce/run_all.sh` and the 24 tests pass.
+- MANUSCRIPT.md, RESOURCES.md updated to final numbers. No jobs running.
+- Open: licence confirmation, repository visibility given the Springer PDF,
+  the 2007 paper's Supplementary Information (Table 2 and 3 offsets), a
+  full re-optimised scan and the lowest rotamer for TS B.
