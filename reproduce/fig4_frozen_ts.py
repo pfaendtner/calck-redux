@@ -5,7 +5,8 @@ plt = mpl()
 fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.4))
 md = ["| Transition state | Angles re-optimised | Largest difference, frozen vs re-optimised (kcal/mol) | Highest point, frozen (kcal/mol) | Highest point, re-optimised (kcal/mol) | CPU core-hours per angle, frozen | CPU core-hours per angle, re-optimised | Cost ratio |",
       "|---|---|---|---|---|---|---|---|"]
-for ax, (w, title) in zip(axes, (("B", "(a) addition TS, rotation about 4–3"),
+NAME = {"B2": "B (addition), lowest rotamer", "A": "A (1,3-H shift)"}
+for ax, (w, title) in zip(axes, (("B2", "(a) addition TS (lowest rotamer), rotation about 4–3"),
                                  ("A", "(b) 1,3-H-shift TS, methyl about 1–5"))):
     try:
         thf, vf, rf = load_scan(f"TS{w}_b3lyp_cbsb7_frozenTS_s30")
@@ -23,9 +24,9 @@ for ax, (w, title) in zip(axes, (("B", "(a) addition TS, rotation about 4–3"),
         ax.plot(th, vr, "D", color="C3", mfc="none", ms=7, label="saddle re-optimised")
         fro = [p for p in rf["points"] if p["theta_deg"] in th]
         cf = np.mean([p.get("cpu_s", 0) for p in fro]); cr = np.mean([rp[str(int(t))]["cpu_s"] for t in th])
-        md.append(f"| {w} | {len(th)} of {len(vf) - 1} | {np.abs(vfa - vr).max():.3f} | {vf.max():.2f} | {vr.max():.2f} | {cf / 3600:.2f} | {cr / 3600:.2f} | {cr / cf:.1f} |")
+        md.append(f"| {NAME[w]} | {len(th)} of {len(vf) - 1} | {np.abs(vfa - vr).max():.3f} | {vf.max():.2f} | {vr.max():.2f} | {cf / 3600:.2f} | {cr / 3600:.2f} | {cr / cf:.1f} |")
     else:
-        md.append(f"| {w} | 0 of {len(vf) - 1} | (not computed) | {vf.max():.2f} | – | – | – | – |")
+        md.append(f"| {NAME[w]} | 0 of {len(vf) - 1} | (not computed) | {vf.max():.2f} | – | – | – | – |")
     ax.set(title=title, xlabel=r"$\theta$ (degrees)", ylabel="Energy relative to 0° (kcal/mol)",
            xlim=(0, 360), xticks=range(0, 361, 60))
     ax.set_ylim(top=ax.get_ylim()[1] + 0.22 * np.ptp(ax.get_ylim()))

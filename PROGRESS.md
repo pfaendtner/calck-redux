@@ -271,3 +271,15 @@ the paper. "Finding" marks something learned about the paper itself.
   of 31.1. Origin of 48 unknown (not I(2,1), I(2,2) or I(2,3)).
 - Table 3: tried temperature, reduced moment and barrier scaling; none
   reproduces both q and S. Left as unexplained.
+
+### 06:31–07:49 TS B, lower rotamer: results
+- New saddle (tag TSB2): one imaginary frequency, 406.2i cm⁻¹, 0.52 kcal/mol
+  below the first. Frozen-TS scan: no point below zero, highest 1.96.
+- Re-optimised points at 90°, 180°, 270° all converged; frozen minus
+  re-optimised −0.001, −0.013, −0.012 kcal/mol.
+- `examples/data/species_TSB.json` and `reaction_B.json` now use TSB2;
+  Fig. 4 panel (a) uses TSB2. The first saddle's data stay in `data/`.
+- k(298 K) of reaction B changed from 2.1e4 to 1.3e4 cm³ mol⁻¹ s⁻¹ with
+  the rotamer; recorded in MANUSCRIPT.md Sect. 3.7 as a sensitivity of the
+  1-D treatment to the reference geometry.
+- `run_all.sh` and tests pass; RESOURCES.md refreshed (94 CPU core-hours).
