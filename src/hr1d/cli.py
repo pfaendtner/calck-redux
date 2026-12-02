@@ -5,6 +5,9 @@
     hr1d inertia  mol.xyz --axis 2 3             I(2,1), I(2,2), I(2,3)
     hr1d species  species.json -T 300 600 1000   RRHO vs 1-DHR-corrected thermo
     hr1d reaction reaction.json -T 300 600 1000  dH, dS, dG, K, and TST k_f, k_r
+    hr1d g16      freq.log --scan s1.log ...     species.json from your own Gaussian logs
+    hr1d smiles   prepare|collect|show ...       SMILES -> Gaussian inputs -> species.json
+    hr1d rxn      "CC.[H]>>C[CH2].[H][H]" --lib L  reaction thermochemistry from SMILES
 
 scan.csv has two columns: angle (degrees from the starting structure) and
 energy relative to the first point (kcal/mol unless --unit is given).
@@ -170,6 +173,126 @@ def cmd_reaction(args):
     print(f"#   ln Kp - ln Kp(partition fn): {worst['lnK_vs_q']:.1e}{note}")
 
 
+def _report(msgs):
+    for m in msgs:
+        print("# note:", m, file=sys.stderr)
+
+
+def cmd_g16(args):
+    from .assign import build_species
+    from .gaussian import parse_log, parse_scan
+    from .species import SCOTT_RADOM_B3LYP_CBSB7
+    freq = parse_log(args.log)
+    msgs = []
+    if freq["error_termination"] or not freq["normal_termination"]:
+        msgs.append(f"{args.log} did not terminate normally")
+    if len(freq["frequencies"]) == 0:
+        sys.exit(f"{args.log}: no frequencies found (need a Freq job)")
+    sig = args.sigma or []
+    scans = []
+    for k, path in enumerate(args.scan or []):
+        s = parse_scan(path)
+        if not s["complete"]:
+            msgs.append(f"{path}: only {len(s['theta_deg'])} of {s['n_steps_requested'] + 1} points")
+        if list(s["symbols"]) != list(freq["symbols"]):
+            sys.exit(f"{path}: atoms differ from {args.log}")
+        scans.append({"dihedral": s["dihedral"], "theta_deg": s["theta_deg"],
+                      "energy_hartree": s["energy_hartree"], "sigma": sig[k] if k < len(sig) else 1})
+    e = parse_log(args.energy_log)["energy_hartree"] if args.energy_log else None
+    sp = build_species(freq, scans, label=args.label or f"{args.log} ({freq['route']})",
+                       scale=SCOTT_RADOM_B3LYP_CBSB7 if args.scale == "b3lyp-cbsb7" else {},
+                       sigma_ext=args.sigma_ext, energy_hartree=e, messages=msgs)
+    _report(msgs)
+    out = args.output or str(args.log).rsplit(".", 1)[0] + "_species.json"
+    with open(out, "w") as fh:
+        json.dump(sp, fh, indent=1)
+    n_imag = sum(f < 0 for f in sp["frequencies"])
+    print(f"wrote {out}: {len(sp['symbols'])} atoms, {len(sp['frequencies']) - n_imag} real modes, "
+          f"{n_imag} imaginary, multiplicity {sp['multiplicity']}, external symmetry number {sp['sigma_ext']}")
+    for r in sp["rotors"]:
+        print(f"  rotor {r['label']}: sigma {r['sigma']}, I = {r['inertia']} amu A^2, "
+              f"barrier {max(r['energy']) - min(r['energy']):.2f} kcal/mol, "
+              f"replaces {r.get('frequency')} cm^-1 (overlap^2 {r.get('overlap2')})")
+
+
+def _prep_kw(args):
+    return dict(method=args.method, basis=args.basis, step=args.step, nproc=args.nproc,
+                mem=args.mem, hours=args.hours, scheduler=args.scheduler, module=args.module,
+                exe=args.exe, sbatch_extra=args.sbatch_extra)
+
+
+def cmd_smiles(args):
+    from pathlib import Path
+    from . import smiles as S
+    if args.action == "show":
+        m = S.from_smiles(args.target)
+        print(f"{m['canonical_smiles']}: {m['formula']}, charge {m['charge']}, multiplicity {m['mult']}, "
+              f"{len(m['symbols'])} atoms, {len(m['rotors'])} rotor(s)")
+        for k, r in enumerate(m["rotors"], 1):
+            print(f"  rotor {k}: {r['label']}, dihedral {r['dihedral']}, symmetry number {r['sigma']}")
+    elif args.action == "prepare":
+        d = S.prepare(args.target, args.lib, name=args.name, backend=args.backend,
+                      skip_rotors=args.skip_rotors or (), **_prep_kw(args))
+        meta = json.loads((d / "meta.json").read_text())
+        print(f"{meta['canonical_smiles']} -> {d}  ({len(meta['rotors'])} rotor scan(s), "
+              f"{args.method}/{args.basis})")
+        if args.backend == "g16":
+            print(f"  run the jobs:  cd {d} && sbatch run_g16.sh   (or bsub < run_g16.sh)")
+            print(f"  then:          hr1d smiles collect {d}")
+        else:
+            print(f"  then:          hr1d smiles run {d}")
+    elif args.action == "run":
+        from .psi4_backend import run
+        run(args.target, threads=args.threads)
+        args.action = "collect"
+    if args.action == "collect":
+        sp, msgs = S.collect(args.target, scale=args.scale, strict=not args.allow_missing)
+        _report(msgs)
+        if sp is None:
+            sys.exit(1)
+        print(f"wrote {Path(args.target) / 'species.json'} ({len(sp['rotors'])} hindered rotor(s))")
+
+
+def cmd_rxn(args):
+    from . import smiles as S
+    from .reaction import Reaction
+    from .species import Species
+    reac, prod = S.parse_reaction(args.reaction)
+    S.check_balance(reac, prod)
+    paths, missing = {}, []
+    for smi in dict.fromkeys(reac + prod):
+        p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,
+                           threads=args.threads, **_prep_kw(args))
+        _report(msgs)
+        paths[smi] = p
+        if p is None:
+            missing.append(smi)
+    if missing:
+        print("Not all species are available yet. Run the jobs listed above "
+              f"(one directory per species under {args.lib}), then repeat this command.")
+        sys.exit(2)
+    rx = {"label": args.reaction, "reactants": [str(paths[s]) for s in reac],
+          "products": [str(paths[s]) for s in prod]}
+    if args.ts:
+        rx["ts"] = args.ts
+        ts = json.load(open(args.ts))
+        imag = [f for f in ts["frequencies"] if f < 0]
+        if len(imag) != 1:
+            sys.exit(f"{args.ts}: expected exactly one imaginary frequency, found {len(imag)}")
+        rx["imaginary_frequency"] = abs(imag[0])
+        rx["path_degeneracy"] = args.path_degeneracy
+    import os, tempfile
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=".") as fh:
+        json.dump({**rx, "reactants": [os.path.abspath(x) for x in rx["reactants"]],
+                   "products": [os.path.abspath(x) for x in rx["products"]],
+                   **({"ts": os.path.abspath(args.ts)} if args.ts else {})}, fh)
+    try:
+        args.json = fh.name
+        cmd_reaction(args)
+    finally:
+        os.unlink(fh.name)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="hr1d", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -210,6 +333,52 @@ def main(argv=None):
     s.add_argument("--per-molecule", action="store_true",
                    help="bimolecular k in cm^3 molecule^-1 s^-1 instead of cm^3 mol^-1 s^-1")
     s.set_defaults(fn=cmd_reaction)
+    rx_parser = s
+
+    def qm_args(s):
+        s.add_argument("--method", default="B3LYP")
+        s.add_argument("--basis", default="CBSB7")
+        s.add_argument("--step", type=float, default=30.0, help="scan step, degrees")
+        s.add_argument("--backend", choices=["g16", "psi4"], default="g16",
+                       help="g16: write Gaussian inputs for you to run; psi4: run locally")
+        s.add_argument("--nproc", type=int, default=8)
+        s.add_argument("--mem", default="8GB")
+        s.add_argument("--hours", type=int, default=24)
+        s.add_argument("--scheduler", choices=["slurm", "lsf"], default="slurm")
+        s.add_argument("--module", default="module load gaussian",
+                       help="line that makes Gaussian available in the batch script")
+        s.add_argument("--exe", default="g16")
+        s.add_argument("--sbatch-extra", default="", help="extra #SBATCH/#BSUB line(s)")
+        s.add_argument("--threads", type=int, default=4, help="threads for the psi4 backend")
+        s.add_argument("--scale", choices=["auto", "none", "b3lyp-cbsb7"], default="auto",
+                       help="frequency scale factors (auto: Scott-Radom for B3LYP/CBSB7, else none)")
+
+    s = sub.add_parser("g16", help="species.json from Gaussian log files")
+    s.add_argument("log", help="Opt+Freq (or Freq) log file")
+    s.add_argument("--scan", nargs="*", help="relaxed-scan log files, one per rotor")
+    s.add_argument("--sigma", type=int, nargs="*", help="rotor symmetry numbers, in --scan order")
+    s.add_argument("--sigma-ext", type=int, help="external symmetry number (default: from the log)")
+    s.add_argument("--energy-log", help="take the electronic energy from this log instead")
+    s.add_argument("--scale", choices=["none", "b3lyp-cbsb7"], default="none")
+    s.add_argument("--label"); s.add_argument("-o", "--output")
+    s.set_defaults(fn=cmd_g16)
+    s = sub.add_parser("smiles", help="SMILES -> inputs -> species.json")
+    s.add_argument("action", choices=["show", "prepare", "run", "collect"])
+    s.add_argument("target", help="a SMILES string (show, prepare) or a species directory (run, collect)")
+    s.add_argument("--lib", default="hr1d_lib", help="library directory (prepare)")
+    s.add_argument("--name"); s.add_argument("--skip-rotors", type=int, nargs="*")
+    s.add_argument("--allow-missing", action="store_true",
+                   help="collect: leave rotors without a usable scan harmonic")
+    qm_args(s); s.set_defaults(fn=cmd_smiles)
+    s = sub.add_parser("rxn", help="reaction thermochemistry from SMILES")
+    s.add_argument("reaction", help="'A.B>>C' or 'A + B -> C' with SMILES")
+    s.add_argument("--lib", default="hr1d_lib")
+    s.add_argument("--ts", help="species.json of the transition state (e.g. from `hr1d g16`)")
+    s.add_argument("--path-degeneracy", type=float, default=1.0)
+    for act in rx_parser._actions:          # same output options as `hr1d reaction`
+        if act.dest in ("T", "species", "rrho", "tunneling", "per_molecule"):
+            s._add_action(act)
+    qm_args(s); s.set_defaults(fn=cmd_rxn)
     args = p.parse_args(argv)
     args.fn(args)
 

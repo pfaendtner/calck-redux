@@ -91,6 +91,32 @@ print(hindered_rotor(levels, T=298.15, sigma=1))
 
 More in [examples/](examples/).
 
+### Gaussian log files and SMILES input (new in 0.2)
+
+From your own Gaussian logs (one Opt+Freq log, one relaxed-scan log per rotor):
+
+```bash
+hr1d g16 mol_optfreq.log --scan mol_scan1.log mol_scan2.log --sigma 3 1 -o mol.json
+```
+
+From a SMILES string, writing Gaussian inputs and a batch script for you to run:
+
+```bash
+hr1d smiles prepare "CC(Cl)C[CH]Cl" --lib mylib --name C
+```
+
+Reaction thermochemistry straight from SMILES (uses what is in the library,
+prepares what is missing):
+
+```bash
+hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib -T 298.15 600 1000
+```
+
+Add `--backend psi4` to run everything locally with Psi4 instead of Gaussian.
+See `examples/04_gaussian_and_smiles.md`. The SMILES commands need RDKit.
+The Gaussian reader has so far been tested only on synthetic log files
+written in Gaussian's layout, not on logs from a real Gaussian run.
+
 ## Reproduce the paper
 
 The analysis runs in seconds from the data shipped in `data/`:

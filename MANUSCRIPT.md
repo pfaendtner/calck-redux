@@ -342,6 +342,39 @@ recommended rate. The printed residuals are 1 × 10⁻¹⁰ kcal/mol for
 `examples/03_your_own_molecule.md` walks through producing a scan with the
 Psi4 driver in `qm/` or with any other program, and feeding it to `hr1d`.
 
+### 5.6 Gaussian log files and SMILES input
+
+Added after the reproduction, at the first author's request, because the
+original codes were built around users' own Gaussian log files.
+
+* `hr1d g16` reads an optimisation + frequency log and one relaxed-scan log
+  per rotor, and writes the species file used by every other command:
+  geometry, energy, frequencies, normal modes, charge, multiplicity and
+  rotational symmetry number from the frequency log; the potential from the
+  scan logs; the reduced moment I(2,3) and the mode each rotor replaces
+  computed as in Sects. 3.5 and 3.8.
+* `hr1d smiles prepare` turns a SMILES string into a starting structure, a
+  list of rotors with symmetry numbers, Gaussian input files and a batch
+  script; `hr1d smiles collect` turns the finished logs into a species file.
+* `hr1d rxn "A + B -> C"` does this for every species of a reaction written
+  in SMILES and prints ΔH, ΔS, ΔG, Kp and Kc; with `--ts` it adds the rate
+  constants.
+* `--backend psi4` runs the same steps locally without Gaussian.
+
+Status of testing. The Gaussian reader passes round-trip tests on synthetic
+log files written in Gaussian's layout from this work's Psi4 data for
+structure C: the species built from them has the same rotor-to-mode
+assignment and the same S and H (within 0.01 cal/mol K and 0.005 kcal/mol)
+as the reference species file. It has not yet been run on logs from a real
+Gaussian calculation: Gaussian on the university cluster needs a signed
+licence acknowledgement that was not in place. The SMILES path was run end
+to end with the Psi4 backend for ethanol → ethene + water at
+B3LYP/6-31G(d) in 3 minutes on the laptop; it gives S(298 K) = 66.6, 52.4
+and 45.2 cal/mol K for the three species. That run also caught an error in
+the first version of the backend (normal modes offset by six rows, so the
+rotors were matched to the wrong frequencies), now fixed and guarded by a
+shape check.
+
 ## 6. A second test: two more papers, chosen blind
 
 At the author's suggestion each of us picked a pre-2010-style paper on
