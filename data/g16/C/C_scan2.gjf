@@ -1,0 +1,12 @@
+%nprocshared=8
+%mem=8GB
+%oldchk=C_optfreq.chk
+%chk=C_scan2.chk
+#P B3LYP/CBSB7 Opt=ModRedundant Geom=Check Guess=Read
+
+structure C of Pfaendtner, Yu & Broadbelt 2007 relaxed scan of dihedral 4-3-2-1 (written by hr1d)
+
+0 2
+
+D 4 3 2 1 S 12 30.0000
+

@@ -1,0 +1,12 @@
+%nprocshared=8
+%mem=8GB
+%oldchk=chloroethyl_optfreq.chk
+%chk=chloroethyl_scan1.chk
+#P B3LYP/CBSB7 Opt=ModRedundant Geom=Check Guess=Read
+
+chloroethyl (C[CH]Cl) relaxed scan of dihedral 4-1-2-3 (written by hr1d)
+
+0 2
+
+D 4 1 2 3 S 12 30.0000
+

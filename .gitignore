@@ -8,3 +8,6 @@ timer.dat
 *.clean
 psi.*
 .sealed/
+data/g16/*/*.log
+data/g16/*/*.chk
+data/g16/index.json

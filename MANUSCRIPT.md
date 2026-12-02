@@ -363,17 +363,36 @@ original codes were built around users' own Gaussian log files.
 
 Status of testing. The Gaussian reader passes round-trip tests on synthetic
 log files written in Gaussian's layout from this work's Psi4 data for
-structure C: the species built from them has the same rotor-to-mode
-assignment and the same S and H (within 0.01 cal/mol K and 0.005 kcal/mol)
-as the reference species file. It has not yet been run on logs from a real
-Gaussian calculation: Gaussian on the university cluster needs a signed
-licence acknowledgement that was not in place. The SMILES path was run end
-to end with the Psi4 backend for ethanol → ethene + water at
-B3LYP/6-31G(d) in 3 minutes on the laptop; it gives S(298 K) = 66.6, 52.4
-and 45.2 cal/mol K for the three species. That run also caught an error in
-the first version of the backend (normal modes offset by six rows, so the
-rotors were matched to the wrong frequencies), now fixed and guarded by a
-shape check.
+structure C, and it has been run on real Gaussian 16 (Rev. A.03) output.
+For that check structure C was re-optimised with Gaussian at UB3LYP/CBSB7
+and its three rotors were scanned in 30° steps (`Opt=ModRedundant`); the two
+reactants of reaction B were built from their SMILES strings alone with
+`hr1d smiles prepare` and run the same way. Every job ended normally and
+every scan returned all 13 points. Results
+(`results/tables/gaussian_check.md`, script `reproduce/gaussian_check.py`):
+
+| Quantity, UB3LYP/CBSB7 | Gaussian 16 | Psi4 (this work) | Paper (Gaussian 03) |
+|---|---|---|---|
+| Electronic energy of C, hartree | −1077.09025 | −1077.09029 | −1077.09027 |
+| Three lowest frequencies of C, cm⁻¹ | 48.0, 87.5, 190.3 | 50.0, 87.9, 191.4 | 48.6, 88.2, 190.4 |
+| Highest point of the 4–3 potential, kcal/mol | 6.11 | 6.09 | 6.12 |
+| Highest point of the 2–3 potential, kcal/mol | 3.91 | 3.90 | 3.91 |
+| S of the 4–3 rotor at 200 K, cal/mol K | 4.32 | 4.33 | 4.74 |
+| S of the 2–3 rotor at 200 K, cal/mol K | 5.02 | 5.02 | 5.03 |
+| ΔH of reaction B at 298.15 K, kcal/mol | −18.64 | −18.63 | not given |
+| ΔS of reaction B at 298.15 K, cal/mol K | −39.07 | −39.07 | not given |
+
+Three things follow. The reader and the SMILES route work on real Gaussian
+output. Density fitting and the different optimiser in Psi4 change no
+conclusion: the largest Gaussian − Psi4 difference in a rotor entropy is
+0.012 cal/mol K. And the Gaussian 16 potential for the 4–3 rotor matches the
+paper's printed Fourier coefficients within 0.02 kcal/mol while the entropy
+still differs from Table 2 by 0.42 cal/mol K, so the offset noted in Sect. 4
+does not come from the potential or from the program used here.
+
+One usage fix came out of the run: `hr1d rxn` now finds library entries made
+with `hr1d smiles prepare --name ...` by their SMILES; before, it only found
+entries it had named itself.
 
 ## 6. A second test: two more papers, chosen blind
 

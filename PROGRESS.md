@@ -314,3 +314,36 @@ the paper. "Finding" marks something learned about the paper itself.
   1195 cm-1 modes instead of 250 and 301. Fixed; shape check added. S is
   now 66.6.
 - This run is not in the compute ledger (about 0.25 CPU core-hours).
+
+### Gaussian 16 on the laptop; reader checked on real logs
+- The first author offered a licensed macOS copy of Gaussian 16 (Rev. A.03)
+  and GaussView 6.0.16 from the group's shared drive. Installed under
+  `~/Software/gaussian` (outside the repository); launchers `g16` and
+  `gview` in `~/Software/bin`. Intel build, runs under Rosetta.
+- Smoke test: water, B3LYP/6-31G(d), Opt Freq. `hr1d g16` gives the same
+  thermal enthalpy as Gaussian's own thermochemistry (15.652 kcal/mol) and
+  S = 45.163 cal/mol K at 1 bar against Gaussian's 45.137 at 1 atm; the
+  difference is R ln 1.01325.
+- Structure C, UB3LYP/CBSB7, started from the Psi4 geometry
+  (`qm/g16_structure_C.py` writes the inputs): E = -1077.09025 hartree,
+  lowest frequencies 48.0, 87.5, 190.3 cm-1 (paper: -1077.09027; 48.6,
+  88.2, 190.4). Three 30-degree ModRedundant scans, all 13 points each,
+  measured dihedral follows the request exactly.
+- Reactants of reaction B from SMILES alone (`hr1d smiles prepare "C[CH]Cl"`,
+  `"C=CCl"`), opt+freq and one methyl scan in Gaussian.
+- `reproduce/gaussian_check.py` -> `results/tables/gaussian_check.md`.
+  Gaussian 16 vs Psi4: rotor potentials within 0.03 kcal/mol, rotor
+  entropies within 0.012 cal/mol K, reaction B dH -18.64 vs -18.63
+  kcal/mol, dS -39.07 vs -39.07 cal/mol K at 298.15 K. Gaussian 16 vs the
+  paper's SI coefficients: potentials within 0.02 kcal/mol. The 4-3 entropy
+  offset against Table 2 (0.42 cal/mol K) is still there, so it is not the
+  potential or the program.
+- The reader needed no change for real logs. One bug found in use:
+  `hr1d rxn` did not find library entries made with `--name`; `ensure()`
+  now searches the library by canonical SMILES. Test added.
+- The 4-3 rotor's best mode has squared overlap 0.30 in Gaussian too
+  (coupled torsions, MANUSCRIPT Sect. 3.8); the warning is printed.
+- Kept in the repository: inputs, meta.json and species.json under
+  `data/g16/`. Gaussian log and checkpoint files stay local (.gitignore).
+- No timings of Gaussian are recorded here, and these runs are not in the
+  compute ledger.
