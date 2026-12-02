@@ -289,3 +289,24 @@ the paper. "Finding" marks something learned about the paper itself.
   the Springer article PDF and the SI PDF in the repository. SI moved from
   the git-ignored `paper/local/` to `paper/Pfaendtner_Yu_Broadbelt_TCA_2007_SI.pdf`.
 - The East & Radom and Červinka PDFs remain outside the repository.
+
+## 2026-12-02
+
+### Gaussian log files and SMILES input (version 0.2.0)
+- Request from the first author: read users' own Gaussian logs, accept
+  SMILES and compute reaction thermochemistry that way. Gaussian jobs on a
+  cluster (an exception to the "no HPC" rule) were considered; none was run.
+- New modules: `hr1d.gaussian` (log reader, input writer), `hr1d.assign`
+  (rotor-mode matching moved into the library, symmetry number from
+  geometry, species builder), `hr1d.smiles` (RDKit front end, library
+  layout, reaction parser), `hr1d.psi4_backend` (local runs).
+  New commands: `hr1d g16`, `hr1d smiles`, `hr1d rxn`.
+- Tests: 30 pass. The Gaussian reader is tested on synthetic logs only
+  (`tests/fake_g16.py`).
+- End-to-end run, Psi4 backend, ethanol -> ethene + water, B3LYP/6-31G(d):
+  3 min wall. First result had ethanol S = 69.6 cal/mol K, 2.2 above
+  experiment: the backend stored the normal modes with six
+  translation/rotation rows in front, so the rotors replaced the 1124 and
+  1195 cm-1 modes instead of 250 and 301. Fixed; shape check added. S is
+  now 66.6.
+- This run is not in the compute ledger (about 0.25 CPU core-hours).

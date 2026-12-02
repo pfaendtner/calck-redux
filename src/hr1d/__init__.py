@@ -5,4 +5,4 @@ from .thermo import (ModeThermo, classical_hindered_rotor, free_rotor,
                      harmonic_oscillator, hindered_rotor)
 from .inertia import reduced_moment, find_top, find_rotors
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

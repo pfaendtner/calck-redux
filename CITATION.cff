@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Pfaendtner
     given-names: Jim
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-11-29
 preferred-citation:
   type: article
