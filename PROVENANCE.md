@@ -24,6 +24,7 @@ computed from them; they appear only in "paper" columns.
 | Psi4 | 1.11 | all electronic-structure calculations |
 | geomeTRIC | 1.1.1 | geometry optimisation, constrained scans, saddle-point searches |
 | `hr1d` | this repository | the 1-DHR method |
+| Gaussian 16 | Rev. A.03 (macOS, Intel build under Rosetta) | cross-check only: structure C and reaction B at UB3LYP/CBSB7, `data/g16/`, `reproduce/gaussian_check.py`. No reproduced number of the paper depends on it. The first author's licensed copy, installed locally on 2026-12-02 |
 
 Hardware: one Apple M5 laptop (10 cores, 24 GB), macOS (Darwin 25.6). No
 cluster or cloud compute was used.

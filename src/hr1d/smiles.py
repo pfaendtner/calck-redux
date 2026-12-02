@@ -214,7 +214,12 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, **prep) -> 
     index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
     Chem, _, _ = _rdkit()
     can = Chem.MolToSmiles(Chem.MolFromSmiles(smiles))
-    d = lib / index[can] if can in index else None
+    d = lib / index[can] if can in index and (lib / index[can] / "meta.json").exists() else None
+    if d is None:                       # an entry made by hand with `smiles prepare --name ...`
+        for mp in sorted(lib.glob("*/meta.json")):
+            if json.loads(mp.read_text()).get("canonical_smiles") == can:
+                d = mp.parent
+                break
     if d is None:
         d = prepare(smiles, lib, backend=backend, **prep)
         index[can] = d.name

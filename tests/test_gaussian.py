@@ -102,3 +102,23 @@ def test_smiles_front_end(tmp_path):
                                                    "ethanol_scan2.gjf", "meta.json", "run_g16.sh"]
     sp, msgs = S.collect(d)
     assert sp is None and "not found" in msgs[0]
+    # rxn-style lookup finds an entry prepared under a name of the user's choosing
+    (d / "species.json").write_text("{}")
+    path, _ = S.ensure("OCC", tmp_path)
+    assert path == d / "species.json"
+
+
+def test_real_gaussian_logs():
+    """Gaussian 16 logs of structure C (kept locally, not in the repository)."""
+    from pathlib import Path
+    from hr1d.gaussian import parse_log, parse_scan
+    d = Path(__file__).resolve().parents[1] / "data" / "g16" / "C"
+    if not (d / "C_optfreq.log").exists():
+        pytest.skip("Gaussian log files not present")
+    f = parse_log(d / "C_optfreq.log")
+    assert f["version"].startswith("Gaussian 16") and f["mult"] == 2 and not f["error_termination"]
+    assert len(f["frequencies"]) == 33 and f["modes"].shape == (33, 39)
+    assert abs(f["energy_hartree"] + 1077.09025) < 1e-5 and abs(f["frequencies"][0] - 48.04) < 0.01
+    s = parse_scan(d / "C_scan1.log")
+    assert s["complete"] and s["n_failed"] == 0 and s["max_angle_deviation_deg"] < 0.01
+    assert abs(s["energy_hartree"][0] - f["energy_hartree"]) < 1e-6

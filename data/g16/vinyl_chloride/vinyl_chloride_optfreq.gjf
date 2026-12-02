@@ -1,0 +1,15 @@
+%nprocshared=8
+%mem=8GB
+%chk=vinyl_chloride_optfreq.chk
+#P B3LYP/CBSB7 Opt Freq
+
+vinyl_chloride (C=CCl) optimisation and frequencies (written by hr1d)
+
+0 1
+C     -0.71011109    -0.20658769    -0.05026999
+C      0.51396929     0.31598905     0.01954560
+Cl     1.91595273    -0.63696063     0.25645247
+H     -1.57517107     0.42978144    -0.20134109
+H     -0.87783351    -1.27489967     0.04098924
+H      0.73319366     1.37267751    -0.06537624
+

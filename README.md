@@ -114,8 +114,10 @@ hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib -T 298.15 600 1000
 
 Add `--backend psi4` to run everything locally with Psi4 instead of Gaussian.
 See `examples/04_gaussian_and_smiles.md`. The SMILES commands need RDKit.
-The Gaussian reader has so far been tested only on synthetic log files
-written in Gaussian's layout, not on logs from a real Gaussian run.
+The Gaussian route has been run end to end with Gaussian 16 (Rev. A.03) on
+structure C and reaction B at UB3LYP/CBSB7: rotor entropies agree with the
+Psi4 route within 0.012 cal/mol K and the reaction enthalpy within
+0.01 kcal/mol (`results/tables/gaussian_check.md`).
 
 ## Reproduce the paper
 
