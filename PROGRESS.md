@@ -144,7 +144,7 @@ the paper. "Finding" marks something learned about the paper itself.
   commits use his GitHub no-reply address at his request.
 - **Mistake, corrected:** a commit claimed to add the paper PDF when the copy
   had failed (file no longer in Downloads). The claim was reverted in the
-  next commit; the PDF was added properly once the file was back (0034bbd).
+  next commit; the PDF was added properly once the file was back.
   Lesson applied since: check that a step succeeded before committing a
   description of it.
 - Owner's request: per-species thermochemistry, reaction ΔH/ΔS/ΔG,
