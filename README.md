@@ -33,8 +33,17 @@ conda activate hr1d
 pytest -q
 ```
 
-The library itself needs only NumPy and SciPy (`pip install -e .`). Psi4 and
-geomeTRIC are needed only to regenerate the quantum-chemistry data in `data/`.
+This environment includes Psi4, geomeTRIC and RDKit, so a reaction can be
+computed from SMILES on your own machine with nothing else installed:
+
+```bash
+hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib mylib --species -T 298.15 600
+```
+
+The library itself needs only NumPy and SciPy (`pip install -e .`). In that
+case `hr1d` does not install or call any quantum-chemistry program: it reads
+Gaussian log files or scan tables that you supply. RDKit is needed for SMILES
+input; Psi4 and geomeTRIC for `--backend psi4`.
 
 ## Use
 

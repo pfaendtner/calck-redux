@@ -9,7 +9,9 @@ dependencies:
   - scipy
   - matplotlib
   - pytest
-  # only needed to regenerate the electronic-structure data in data/:
+  # SMILES input (hr1d smiles, hr1d rxn):
+  - rdkit
+  # quantum chemistry: the local backend (--backend psi4) and the data in data/:
   - psi4=1.11
   - geometric=1.1.1
   - pip
