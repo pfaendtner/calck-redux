@@ -359,3 +359,10 @@ the paper. "Finding" marks something learned about the paper itself.
   git-ignored `paper/`.
 - History checked before publication: all commits use the GitHub noreply
   address; no private e-mail address or local path in any tracked file.
+
+### README notice; collaborator invite withdrawn
+- First author: calck-redux is to stay the model's own work; nobody else
+  updates it. The pending collaborator invite was withdrawn at his request.
+- README now states that the repository is an artifact of Claude Fable 5.2,
+  that outside changes are not merged, and where the usable software is.
+- A separate `hr1d` software repository is planned, not yet created.

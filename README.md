@@ -12,6 +12,20 @@ The Supplementary Information was obtained only after the results existed
 and is used for one after-the-fact check (see PROVENANCE.md). All electronic-structure data were
 regenerated with open-source software (Psi4) on one laptop.
 
+> **What this repository is.** It is an artifact of an AI model. The code, the
+> calculations, the analysis and the text were produced by Claude Fable 5.2
+> (Anthropic) working in Claude Code, at the direction of Jim Pfaendtner, first
+> author of the 2007 paper, who set the task, supplied the paper and made the
+> decisions recorded in [PROGRESS.md](PROGRESS.md). It is kept as a record of
+> that work, so changes from other people are not merged here. Questions and
+> bug reports are welcome as GitHub issues.
+>
+> **If you want to use the software.** The usable part is the `hr1d` Python
+> package in `src/hr1d`: see [Install](#install) and
+> [Use](#use) below, and the guides in
+> `examples/`. You may copy, fork and modify it under the MIT license. A
+> separate `hr1d` repository that accepts contributions is planned.
+
 | Document | What it is |
 |---|---|
 | [MANUSCRIPT.md](MANUSCRIPT.md) | The write-up: what was reproduced, what was not, what was found in the paper, and example uses of the product |
