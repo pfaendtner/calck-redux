@@ -151,6 +151,6 @@ See the summary table at the top of [MANUSCRIPT.md](MANUSCRIPT.md).
 ## License and citation
 
 Code: MIT (see LICENSE). If you use it, cite the 2007 paper above and this
-repository (CITATION.cff). The publisher's PDFs of the paper and its
-Supplementary Information are in `paper/` at the first author's request; they
-are © Springer-Verlag 2007 and are not covered by the MIT license.
+repository (CITATION.cff). The paper and its Supplementary Information are
+© Springer-Verlag 2007 and are not included here; get them from the publisher
+at https://doi.org/10.1007/s00214-007-0376-5.

@@ -347,3 +347,15 @@ the paper. "Finding" marks something learned about the paper itself.
   `data/g16/`. Gaussian log and checkpoint files stay local (.gitignore).
 - No timings of Gaussian are recorded here, and these runs are not in the
   compute ledger.
+
+## 2026-12-03
+
+### Repository made public
+- First author decided to make the repository public so that Linda
+  Broadbelt's group can try the code. The Springer article PDF and SI PDF
+  were removed from the repository and from its git history (history
+  rewritten and force-pushed; all commit hashes quoted earlier in this log
+  changed). They are replaced by the DOI link. Local copies stay in the
+  git-ignored `paper/`.
+- History checked before publication: all commits use the GitHub noreply
+  address; no private e-mail address or local path in any tracked file.
