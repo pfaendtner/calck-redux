@@ -50,7 +50,18 @@ chosen blind by the author and by Claude.
   constants, and transition-state-theory rate coefficients in both directions.
 * `cli.py`: the `hr1d` command (`fit`, `rotor`, `inertia`, `species`, `reaction`).
 
-24 unit tests check the code against results that do not depend on it: exact
+Added after the reproduction, so that the code can be used as the original
+was, with a user's own Gaussian calculations (Sect. 5.6):
+
+* `gaussian.py`: reads Gaussian optimisation, frequency and relaxed-scan log
+  files; writes Gaussian input files.
+* `assign.py`: decides which harmonic mode each rotor replaces and builds
+  the species description.
+* `smiles.py` and `psi4_backend.py`: optional conveniences, input from
+  SMILES strings and local calculations with Psi4. They add the commands
+  `g16`, `smiles` and `rxn`.
+
+31 unit tests check the code against results that do not depend on it: exact
 Mathieu eigenvalues, the free-rotor, harmonic and classical limits, the
 Sackur–Tetrode entropy, the two solvers against each other, detailed
 balance, and the van 't Hoff, Gibbs–Helmholtz and Arrhenius relations.
@@ -342,36 +353,67 @@ recommended rate. The printed residuals are 1 × 10⁻¹⁰ kcal/mol for
 `examples/03_your_own_molecule.md` walks through producing a scan with the
 Psi4 driver in `qm/` or with any other program, and feeding it to `hr1d`.
 
-### 5.6 Gaussian log files and SMILES input
+### 5.6 Using your own Gaussian calculations
 
-Added after the reproduction, at the first author's request, because the
-original codes were built around users' own Gaussian log files.
+**Why this is here.** The original codes were used in one way: you ran
+Gaussian yourself (an optimisation with frequencies, then a relaxed scan of
+each rotor), gave the output files to the code, and received hindered-rotor
+corrected thermochemistry and rate constants. The reproduction in Sects. 3
+and 4 did not need that route, because it generated its own data with Psi4.
+The route was added afterwards, at the first author's request, so that other
+people can use `hr1d` in the manner the original code was made for: with
+their own Gaussian log files, at whatever level of theory they chose.
 
-* `hr1d g16` reads an optimisation + frequency log and one relaxed-scan log
-  per rotor, and writes the species file used by every other command:
-  geometry, energy, frequencies, normal modes, charge, multiplicity and
-  rotational symmetry number from the frequency log; the potential from the
-  scan logs; the reduced moment I(2,3) and the mode each rotor replaces
-  computed as in Sects. 3.5 and 3.8.
-* `hr1d smiles prepare` turns a SMILES string into a starting structure, a
-  list of rotors with symmetry numbers, Gaussian input files and a batch
-  script; `hr1d smiles collect` turns the finished logs into a species file.
-* `hr1d rxn "A + B -> C"` does this for every species of a reaction written
-  in SMILES and prints ΔH, ΔS, ΔG, Kp and Kc; with `--ts` it adds the rate
-  constants.
-* `--backend psi4` runs the same steps locally without Gaussian.
+**The workflow.**
 
-Status of testing. The Gaussian reader passes round-trip tests on synthetic
-log files written in Gaussian's layout from this work's Psi4 data for
-structure C, and it has been run on real Gaussian 16 (Rev. A.03) output.
-For that check structure C was re-optimised with Gaussian at UB3LYP/CBSB7
-and its three rotors were scanned in 30° steps (`Opt=ModRedundant`); the two
-reactants of reaction B were built from their SMILES strings alone with
-`hr1d smiles prepare` and run the same way. Every job ended normally and
-every scan returned all 13 points. Results
-(`results/tables/gaussian_check.md`, script `reproduce/gaussian_check.py`):
+1. In Gaussian, run `Opt Freq` on the molecule, and one
+   `Opt=ModRedundant` relaxed scan over 360° for each internal rotor,
+   starting from the optimised structure.
+2. Run
 
-| Quantity, UB3LYP/CBSB7 | Gaussian 16 | Psi4 (this work) | Paper (Gaussian 03) |
+   ```
+   hr1d g16 molecule_optfreq.log --scan rotor1.log rotor2.log --sigma 3 1 -o molecule.json
+   ```
+
+   `--sigma` gives the symmetry number of each rotor, in the order of the
+   scan logs (3 for a methyl group, 1 for an asymmetric top).
+
+3. Use `molecule.json` with `hr1d species` (Sect. 5.3) or in a reaction
+   file with `hr1d reaction` (Sect. 5.4).
+
+Step 2 takes everything it needs from the logs: geometry, energy,
+frequencies, normal modes, charge, multiplicity and rotational symmetry
+number from the frequency log, and the torsional potential from each scan
+log. It computes the reduced moment I(2,3) of each rotor and decides which
+harmonic mode each rotor replaces, as in Sects. 3.5 and 3.8. It prints a
+warning when something needs the user's attention: an imaginary frequency, a
+scan that does not return to its starting energy, a scan that finds a lower
+conformer, or a torsion that is mixed with other motions.
+
+**Two conveniences on top of that route.** Neither was part of the original
+codes.
+
+* *Starting from SMILES.* `hr1d smiles prepare "C[CH]Cl"` writes the Gaussian
+  input files for step 1 (a starting structure, the rotors and their
+  symmetry numbers, and a batch script), and `hr1d smiles collect` does
+  step 2 once the jobs have finished. `hr1d rxn "A + B -> C"` does both for
+  every species of a reaction and prints ΔH, ΔS, ΔG, Kp and Kc; with `--ts`
+  it adds the rate constants.
+* *Without Gaussian.* `--backend psi4` runs step 1 on the local machine with
+  Psi4, for users who have no Gaussian licence.
+
+`examples/04_gaussian_and_smiles.md` is the step-by-step guide.
+
+**Does it work on real Gaussian output?** Yes. This check is separate from
+the reproduction; no number in Sects. 3 and 4 depends on it. Structure C was
+re-optimised with Gaussian 16 (Rev. A.03) at UB3LYP/CBSB7 and its three
+rotors were scanned in 30° steps; the two reactants of reaction B were built
+from their SMILES strings alone and run the same way. Every job ended
+normally and every scan returned all 13 points. The logs were then read with
+`hr1d` as in step 2 (`results/tables/gaussian_check.md`, script
+`reproduce/gaussian_check.py`):
+
+| Quantity, UB3LYP/CBSB7 | Gaussian 16 logs read by `hr1d` | Psi4 (the reproduction) | Paper (Gaussian 03) |
 |---|---|---|---|
 | Electronic energy of C, hartree | −1077.09025 | −1077.09029 | −1077.09027 |
 | Three lowest frequencies of C, cm⁻¹ | 48.0, 87.5, 190.3 | 50.0, 87.9, 191.4 | 48.6, 88.2, 190.4 |
@@ -382,17 +424,17 @@ every scan returned all 13 points. Results
 | ΔH of reaction B at 298.15 K, kcal/mol | −18.64 | −18.63 | not given |
 | ΔS of reaction B at 298.15 K, cal/mol K | −39.07 | −39.07 | not given |
 
-Three things follow. The reader and the SMILES route work on real Gaussian
-output. Density fitting and the different optimiser in Psi4 change no
-conclusion: the largest Gaussian − Psi4 difference in a rotor entropy is
-0.012 cal/mol K. And the Gaussian 16 potential for the 4–3 rotor matches the
-paper's printed Fourier coefficients within 0.02 kcal/mol while the entropy
-still differs from Table 2 by 0.42 cal/mol K, so the offset noted in Sect. 4
-does not come from the potential or from the program used here.
+What the check shows:
 
-One usage fix came out of the run: `hr1d rxn` now finds library entries made
-with `hr1d smiles prepare --name ...` by their SMILES; before, it only found
-entries it had named itself.
+* A user who follows the workflow above with Gaussian gets the same answers
+  as the reproduction: the largest difference in a rotor entropy is 0.012
+  cal/mol K, and the reaction enthalpy agrees within 0.01 kcal/mol.
+* The use of Psi4 with density fitting in the reproduction, in place of
+  Gaussian, changes no conclusion.
+* The Gaussian 16 potential for the 4–3 rotor matches the paper's printed
+  Fourier coefficients within 0.02 kcal/mol, while the entropy still differs
+  from Table 2 by 0.42 cal/mol K. The offset in Sect. 4, item 5, therefore
+  does not come from the potential or from the program used here.
 
 ## 6. A second test: two more papers, chosen blind
 

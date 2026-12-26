@@ -368,3 +368,12 @@ the paper. "Finding" marks something learned about the paper itself.
   answering (cite the file, keep the four sources of numbers apart, say when
   something is not recorded, do not guess at the open discrepancies), and
   what is deliberately absent. Linked from the README table.
+
+### MANUSCRIPT Sect. 5.6 rewritten
+- First author found the Gaussian section confusing: it did not say that
+  the feature exists so that others can use the code as the original was
+  used, with their own Gaussian log files. Sect. 5.6 now opens with that
+  purpose, gives the three-step workflow, lists SMILES input and the Psi4
+  backend as conveniences, and presents the Gaussian 16 run as a check that
+  is separate from the reproduction. Sect. 2 lists the added modules; the
+  test count there is corrected from 24 to 31. No numbers changed.
