@@ -1,0 +1,27 @@
+src/hr1d/thermo.py:54: RuntimeWarning: invalid value encountered in log
+  S=float(R_CAL * (np.log(q) + mean / kT)),
+src/hr1d/thermo.py:51: RuntimeWarning: divide by zero encountered in scalar divide
+  q = z * np.exp(-e0 / kT) / sigma
+rotors: [('CH3C.HCl radical, UB3LYP/', 1), ('CH2=CHCl, B3LYP/CBSB7', 0), ('TS B: CH3C.HCl + CH2=CHCl', 1), ('C: CH3-CHCl-CH2-CHCl radi', 3)]
+--- Ea reported vs -R d ln k/d(1/T) (central difference, dT=0.01 K)
+T=298.15 forward: Ea reported 7.73492  numerical 7.73319  diff +0.00173
+T=298.15 reverse: Ea reported 25.77633  numerical 25.77629  diff +0.00003
+T=600 forward: Ea reported 9.42789  numerical 9.42644  diff +0.00146
+T=600 reverse: Ea reported 25.93367  numerical 25.93643  diff -0.00277
+T=1000 forward: Ea reported 11.80635  numerical 11.80572  diff +0.00063
+T=1000 reverse: Ea reported 26.14937  numerical 26.15272  diff -0.00335
+dG unrounded -6.984633282176219 dH -18.63389273022767 dS -39.0718076406135
+--- same with scale factors removed
+T=298.15: diff +9.63e-07
+T=1000: diff +3.44e-06
+--- unequal path degeneracy
+reported detailed_balance_error 0.0  ln(kf/kr)-lnKc = -0.6931471805599472
+--- free_rotor_below with potential units
+kcal/mol barrier 0.1 q(298.15)= 13.895762162269964
+kJ/mol barrier 0.41840000000000005 q(298.15)= 12.793898892072436
+cm-1 barrier 34.975500000000004 q(298.15)= 12.793899152501929
+--- hindered_rotor sigma=-1, sigma=0
+-1 -21.31334638330944
+0 inf
+--- species without energy_hartree: any warning?
+energy used: 0.0

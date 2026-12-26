@@ -377,3 +377,35 @@ the paper. "Finding" marks something learned about the paper itself.
   backend as conveniences, and presents the Gaussian 16 run as a check that
   is separate from the reproduction. Sect. 2 lists the added modules; the
   test count there is corrected from 24 to 31. No numbers changed.
+
+### Independent audit (OpenAI Codex) and response
+- Jim Pfaendtner had OpenAI Codex audit commit `5ead24c` in a separate
+  clone. Twelve findings (F1–F12). A new Claude session checked each one
+  against the repository before any file was changed: 8 confirmed, 4 partly,
+  none rejected. Response: `audit/response_round1.md`; checks and their
+  output: `audit/checks/`; running record: `AUDIT.md`.
+- **Mistakes of this work that the audit found:**
+  - `reproduce/run_all.sh` rewrites `examples/data/species_C.json` without
+    its electronic energy; `hr1d reaction` then gives ΔG = +675877 kcal/mol
+    at 298.15 K with no error, and a second `run_all.sh` fails. Not fixed
+    yet (code); a warning and the workaround are in MANUSCRIPT Sect. 5.4 and
+    PROVENANCE Sect. 4.
+  - The reduced moment of 48 that reproduces the paper's 4–3 block of
+    Table 2 had been called unexplained. It is the I(2,2) value in the
+    paper's own Fig. 7b. `hr1d`'s I(2,2) (75.2) follows the paper's text and
+    does not reproduce that figure.
+  - The imaginary frequencies quoted for the re-optimised TS points are
+    from the Hessian at the starting geometry of each optimisation; no
+    Hessian exists at the final geometries.
+  - Wrong summaries of this work's own tables: Table 1 "within 0.08" (it is
+    0.10); 4–3 Cv "within 0.01" (0.05 at 200 K); "one rotor per species" in
+    the reaction example (the product has three); ΔG −6.99 (−6.98);
+    "MP2 frequencies" for the East and Radom comparison (scaled HF); "six
+    cells traced" (five); I(3,1) said to be in `inertia.py` (it is not);
+    "no supplementary file was used" in the Summary.
+- **Text corrected** in MANUSCRIPT.md and PROVENANCE.md on the first
+  author's instruction; the list is in `AUDIT.md`. No code, test, data or
+  results file changed, and no number computed by this work changed.
+- **Open:** code fixes for F1, F8, F9; six frequency calculations for F6;
+  an out-of-date note in CLAUDE.md; Codex's comments on the response; a
+  manuscript section on the audit. All wait for the first author.

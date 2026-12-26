@@ -6,14 +6,18 @@ How every result in this repository was produced, and from what.
 
 | Used | Not used / not available |
 |---|---|
-| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author (© Springer-Verlag 2007; not included in this repository, see https://doi.org/10.1007/s00214-007-0376-5). | The Supplementary Information was not available while the reproduction was done and none of the results depend on it. It was supplied by the first author on 2026-11-30, after all tables and figures existed, and is used in one place only: `reproduce/si_fourier_check.py`, which compares its Fourier coefficients with this work's (values typed into `reproduce/paper_values.py`). The SI is on the publisher's page for the article. |
+| The published article (Theor. Chem. Acc. 118, 881, 2007), text and tables, read from the publisher PDF supplied by the first author (© Springer-Verlag 2007; not included in this repository, see https://doi.org/10.1007/s00214-007-0376-5). | The Supplementary Information was not available while the scans, tables and figures for structure C and TS A were made, and no scan or figure depends on it. It was supplied by the first author on 2026-11-30 at 05:10 (PROGRESS.md). Made after that, without using it: the lower rotamer of TS B (its panel of Fig. 4, `examples/data/species_TSB.json`, the reaction example) and the Gaussian 16 cross-check. The SI's Fourier coefficients and reference energy (typed into `reproduce/paper_values.py`) are used in two scripts: `reproduce/si_fourier_check.py`, which compares them with this work's and recomputes Tables 2 and 3 from them, including a fit of the reduced moment to the printed entropies; and `reproduce/gaussian_check.py`, which compares them with the Gaussian 16 potentials. `audit/checks/chk1.py` uses them too. Statements in MANUSCRIPT.md that rest on the SI are marked there. The SI is on the publisher's page for the article. |
 | Physical constants: CODATA values in `src/hr1d/constants.py` | The original codes Calctherm and Calck |
 | Scott & Radom scale factors as quoted in the paper | Gaussian 03 and any original input/output files or geometries |
 | Standard basis-set definitions shipped with Psi4 | East & Radom (1997), cited for Fig. 8: for the reproduction of the 2007 paper only the numbers quoted in the 2007 paper were used. (That paper was later reproduced separately; see section 8.) |
 
 Numbers transcribed from the paper for comparison live in one file,
-`reproduce/paper_values.py`, and nowhere else. No result in `results/` is
-computed from them; they appear only in "paper" columns.
+`reproduce/paper_values.py`, and nowhere else. Results computed from this
+work's own data do not use them; there they appear only in "paper" columns.
+Three tables are computed from transcribed values on purpose and say so:
+`si_fourier_check.md` (the SI coefficients), `table2_harmonic_reference.md`
+(the frequencies quoted in the paper) and the SI columns of
+`gaussian_check.md`.
 
 ## 2. Software
 
@@ -88,6 +92,18 @@ Atom numbering follows Fig. 3 of the paper.
 
 `bash reproduce/run_all.sh` regenerates all of `results/` from `data/`.
 
+**Known defect (independent audit, 2026-12-26; not yet fixed).** `run_all.sh`
+also runs `build_examples.py`, which rewrites `examples/data/species_C.json`
+without its electronic energy. After that, `hr1d reaction
+examples/data/reaction_B.json` gives a ΔH and ΔG wrong by about 676 000
+kcal/mol with no error, and a second `run_all.sh` stops in
+`gaussian_check.py`. Run `python reproduce/build_reaction_example.py` after
+`run_all.sh` to restore the energy. See `AUDIT.md`, finding F1.
+
+Checks made in response to the audit are in `audit/checks/` (`chk1.py`,
+`chk2.py`); they read `data/`, `results/tables/` and `examples/data/`, write
+nothing, and their output is stored beside them.
+
 ## 5. Verification of the method implementation
 
 `tests/test_core.py` (run with `pytest`) checks the library against results
@@ -95,10 +111,17 @@ that do not depend on this repository:
 
 * exact Mathieu-equation eigenvalues for a cosine potential;
 * free-rotor, harmonic-oscillator and classical limits;
-* two independent solvers (Fourier grid Hamiltonian and a plane-wave basis)
-  agreeing with each other;
 * the translational entropy from the Sackur–Tetrode equation;
 * harmonic-oscillator entries of the paper's Table 2.
+
+The remaining tests check internal consistency and would pass with wrong
+inputs: the two solvers (Fourier grid Hamiltonian and plane-wave basis)
+against each other, which share the potential and the constants; fit round
+trips; detailed balance and the thermodynamic derivative relations, which
+follow from the shared G(T) and are tested without frequency scale factors;
+and the Gaussian reader on synthetic log files (`tests/fake_g16.py`). The
+one test on real Gaussian logs is skipped when the logs are absent, as they
+are in a clone.
 
 ## 6. Regenerating the data
 
@@ -127,6 +150,40 @@ python qm/run_ts.py A && python qm/run_ts.py B
 ```
 
 Scans are restartable: an interrupted scan resumes at the first missing angle.
+The resume goes by file name only; it does not check that the method, basis
+or atoms of the existing file match the new request.
+
+The commands above do not cover everything in `data/`. Also needed:
+
+```bash
+bash qm/run_reactants_b.sh
+```
+
+```bash
+bash qm/queue_reopt.sh
+```
+
+```bash
+bash qm/queue_tsb2.sh
+```
+
+```bash
+python reproduce/build_examples.py && python reproduce/build_reaction_example.py
+```
+
+`queue_reopt.sh` runs the three re-optimised points of TS A
+(`qm/reopt_ts_point.py A 60|30|90`); `queue_tsb2.sh` locates the lower
+rotamer of TS B (`qm/run_tsb_rotamer.py`) and runs its three re-optimised
+points. The `reopt` stage inside `qm/run_ts.py` fails by design of the
+optimiser (PROGRESS.md, 29 Nov 18:35) and is superseded by these. No
+command was recorded for the reverse HF/3-21G scan
+(`data/scans/C_hf_321g_r43_s30rev.json`); it is a 30° scan in the
+opposite direction from the same start (PROGRESS.md, 29 Nov). The Gaussian 16 jobs are described in
+`examples/04_gaussian_and_smiles.md` and `data/g16/`.
+
+The compute ledger counts jobs that ran through `qm/driver.py` to
+completion. It does not include the Gaussian 16 jobs or attempts that
+stopped before writing a ledger line.
 
 ## 7. Authorship of the work
 
