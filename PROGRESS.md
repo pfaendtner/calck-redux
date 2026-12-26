@@ -357,3 +357,14 @@ the paper. "Finding" marks something learned about the paper itself.
 - README now states that the repository is an artifact of Claude Fable 5.2,
   that outside changes are not merged, and where the usable software is.
 - A separate `hr1d` software repository is planned, not yet created.
+
+## 2026-12-26
+
+### CLAUDE.md for visitors
+- Request from the first author: a guide file so that someone who clones
+  the repository can ask an AI assistant how to get started and where the
+  provenance and process are recorded. `CLAUDE.md` added: what the project
+  is, install and first run, a map from question to file, rules for
+  answering (cite the file, keep the four sources of numbers apart, say when
+  something is not recorded, do not guess at the open discrepancies), and
+  what is deliberately absent. Linked from the README table.

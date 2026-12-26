@@ -32,6 +32,7 @@ regenerated with open-source software (Psi4) on one laptop.
 | [PROVENANCE.md](PROVENANCE.md) | Where every number and figure comes from: script → data file → calculation |
 | [PROGRESS.md](PROGRESS.md) | Chronological lab notebook, including dead ends |
 | [RESOURCES.md](RESOURCES.md) | What the reproduction cost: CPU core-hours, wall time, model tokens |
+| [CLAUDE.md](CLAUDE.md) | Guide for AI assistants: open a clone in Claude Code (or another coding assistant) and ask it how to install and use the code, or where any number came from |
 
 ## Install
 
