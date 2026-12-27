@@ -1,0 +1,4 @@
+audit/checks/chk10_enum.py on the tree after the round-10 corrections.  SYNTHETIC files.
+1 job(s): 64 files; read 48, refused 16; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+2 job(s): 8192 files; read 768, refused 7424; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+3 job(s): 16384 files; read 0, refused 16384; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0

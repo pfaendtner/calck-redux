@@ -22,20 +22,23 @@ molecule and one reaction used Gaussian 16.
 > **Review in progress.** An independent review of this repository (OpenAI
 > Codex, December 2026) found errors in the text and defects in the
 > software. Corrections are being made and have not all been retested by
-> the reviewer. Its assessment after nine rounds has two parts. The
+> the reviewer. Its assessment after ten rounds has two parts. The
 > reproduction: a substantial partial reproduction of the paper. The
 > software: the archived workflow passes its checks and the named
-> acceptance controls passed; none of the four 0.4.0 candidates was
-> accepted for release. The fourth (commit `b06862f`) corrected the case
-> that held the third, and was held for four new cases outside the named
-> controls, all in the reading of Gaussian log files with several jobs or
-> with damaged tables; in one of them two exchanged lines of a real log
-> gave another entropy under "record checks passed". In answer the reader
-> was not made more general but narrower: it now reads one calculation
-> per file and refuses the rest (see
+> acceptance controls passed; none of the five 0.4.0 candidates was
+> accepted for release. In answer to the ninth round the Gaussian reader
+> was narrowed: it reads one calculation per file and refuses the rest
+> (see
 > [Gaussian log files and SMILES input](#gaussian-log-files-and-smiles-input)).
-> That change is in this tree, still as version 0.4.0, and has not been
-> retested by the reviewer.
+> The reviewer accepted that decision in its tenth round and held the
+> fifth candidate (commit `1135093`) for three cases in edited copies of
+> a real log: charge, multiplicity or symmetry number read from the title
+> of a job; a fragment of another calculation after the frequencies; and
+> the two orientation tables in reversed order, which gave another
+> entropy under "record checks passed". The corrections of those three
+> are in this tree, still as version 0.4.0, and have not been retested
+> by the reviewer. What was put off to a later version is listed in
+> `audit/BACKLOG_0.4.1.md`.
 > See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
 > commands below on the committed versions up to and including `41b1f09`.
 > It is corrected from version 0.3.0 on (the commit after `41b1f09`; check
@@ -98,8 +101,8 @@ pytest -q
 ```
 
 The tests take a few minutes (three to seven in the recorded runs,
-`audit/evidence/round10/tests_after.txt`) and should end with a line such as
-`894 passed, 23 skipped`. The skips are expected: those tests read
+`audit/evidence/round11/tests_after.txt`) and should end with a line such as
+`924 passed, 31 skipped`. The skips are expected: those tests read
 Gaussian log files that are not in the repository. Every command below is
 run from the `calck-redux` directory with the `hr1d` environment active.
 
@@ -386,6 +389,7 @@ not a defence against records that were deliberately made to agree.
 | `energies are printed for the final geometry` | A Gaussian frequency log holds more than one final energy of the kind the route asks for | Rerun the job, or split the file so that it holds one calculation |
 | `hr1d reads one calculation per file` | The log holds several jobs that are not the optimisation and frequency job of one "Opt Freq" input: runs appended to one file, jobs chained with `--Link1--`, three or more jobs | Give each calculation its own log file. Up to the fourth 0.4.0 candidate such files were read, with a note |
 | `starts a second route section` | A job of the log holds two route sections: a second calculation begins without the line that ends the first, or the title of the job starts with `#` | Split the file; if it is the title, remove the `#` from it |
+| `after its frequency section` | A frequency job prints a geometry, an energy or another statement of charge and multiplicity after its frequencies: a piece of another calculation was appended to the file | Give each calculation its own log file. A job type that prints such output after its frequencies is not read |
 | `the route section ... is not closed` | The route is not followed by the dashed line that ends it | The file is damaged; rerun the job |
 | `do not describe the same structure` | The input and the standard orientation printed for the final geometry are not two views of one structure | The file is damaged or was edited; rerun the job |
 | `a row of the normal-mode displacements for atom ... is expected` or `must hold N finite numbers` | A row of the normal modes is missing, repeated, out of order, or does not name the atom of the structure at its place | The file is damaged; rerun the frequency job. Rows are not put back in order |
@@ -516,6 +520,14 @@ refused.
 What is read, in the pair from the frequency job only: the structure,
 the energy, the charge and multiplicity, the rotational symmetry number,
 the frequencies and normal modes, and whether the job ended normally.
+The charge and multiplicity are read from the line Gaussian prints for
+them in the input section of the job (after the route and the title,
+before the first geometry), and the symmetry number from its line after
+the frequencies. The same words in the title of the job, inside a longer
+line or in the archive entry are not read. A frequency job that prints a
+geometry, an energy or a different statement of charge and multiplicity
+after its frequencies is refused: those lines belong to another
+calculation.
 Nothing is filled in from the optimisation: a frequency job without a
 geometry is refused, and one that does not state its charge and
 multiplicity is refused by `hr1d g16` (the library asks for
@@ -534,8 +546,13 @@ the last evaluation the standard orientation is returned (the frame of
 the normal modes); a job that prints none (NoSymm) gives the input or
 Z-matrix orientation. Two tables must be two views of one structure: if
 an atom is more than 0.00005 Å from its place after the best rotation
-and shift, the file is refused. A table of an earlier evaluation is
-never returned.
+and shift, the file is refused. A standard orientation directly followed
+by an input orientation of the same structure (the reversed order,
+within the same limit and with no energy between them) is read as one
+evaluation and returned in the standard orientation. A table of another
+structure from an earlier evaluation is not returned. The reader does
+not test the frame of the normal modes itself; it relies on these rules
+(`audit/BACKLOG_0.4.1.md`, item 7).
 
 The normal modes are checked row by row. Each row must carry the number
 and the atomic number of the atom at its place (and the coordinate
@@ -550,7 +567,7 @@ so is a job with a geometry or an energy between two frequency sections
 
 These rules were tested on the three retained Opt+Freq logs and on
 made-up files (`tests/test_review_round9.py`,
-`tests/test_review_round10.py`), and by damaging every line of those
+`tests/test_review_round10.py`, `tests/test_review_round11.py`), and by damaging every line of those
 logs in turn (`audit/checks/chk10_lines.py`). They were not tested on
 logs of other Gaussian versions, on a real `Freq=HPModes` log or on MP2
 logs, of which none is at hand.

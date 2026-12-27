@@ -203,14 +203,22 @@ an untouched copy of commit `b06862f`, 102 fail and 62 pass:
 `audit/evidence/round10/tests_round10_on_candidate.txt`, classified in
 `audit/response_round9.md`, Sect. 2). Because the Gaussian reader was
 narrowed in that round to one calculation per file, 25 test functions
-of `tests/test_review_round9.py` and one of `tests/test_review_round8.py`
-that fed it files with several independent jobs were changed, and one
+of `tests/test_review_round9.py` that fed it files with several
+independent jobs were changed, one of `tests/test_review_round8.py` lost
+a route section left over in its input, and one
 (two cases, an enumeration against the withdrawn rule) was removed;
 they are listed with what changed in `audit/response_round9.md`,
-Sect. 5. The whole
-suite is 917 tests; in a clone, where the Gaussian logs are absent,
-894 run and 23 are skipped. The tests cover the cases
-they name; seven times during the review a passing suite was followed by
+Sect. 5. In answer to the tenth round 38 were added
+(`tests/test_review_round11.py`; on an untouched copy of commit
+`1135093`, 34 fail and 4 pass:
+`audit/evidence/round11/tests_round11_on_candidate.txt`), and one of the
+25 changed functions,
+`test_coordinates_are_in_the_frame_of_the_normal_modes`, was given back
+the assertions it had at commit `b06862f`: the reviewer showed that the
+change had hidden a regression. The whole
+suite is 955 tests; in a clone, where the Gaussian logs are absent,
+924 run and 31 are skipped. The tests cover the cases
+they name; eight times during the review a passing suite was followed by
 new counterexamples.
 The first fourteen are described next. Most are negative controls: they check that
 invalid input is refused or flagged (missing electronic energy, invalid

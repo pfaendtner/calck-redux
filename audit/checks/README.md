@@ -150,7 +150,17 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
 - `chk10_lines.py` (round 9): every line of a log deleted, repeated and
   exchanged with the next, and the file read again; lists the damaged
   files that give another record than the intact one
-  (`../evidence/round10/lines_before.txt`, `lines_after.txt`).
+  (`../evidence/round10/lines_before.txt`, `lines_after.txt`; rerun after
+  round 10: `../evidence/round11/lines_after.txt`).
+- `chk11.py` (round 10): this work's own versions of the reviewer's three
+  tenth-round counterexamples (charge, multiplicity and symmetry number
+  in a title or an archive entry; a fragment of another calculation
+  after the frequency section; the two orientation tables in reversed
+  order), on made-up files and on edited copies of the retained log of
+  C, each through the reader, a fresh collection and `hr1d g16`. Run as
+  `chk10.py`. Outputs: for an untouched copy of `1135093`
+  `../evidence/round11/chk11_before.out`, for the corrected tree
+  `chk11_after.out`.
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

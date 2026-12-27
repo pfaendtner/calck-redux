@@ -59,6 +59,13 @@ _NEW_RUN = re.compile(r"^\s*(Entering Gaussian System\b|Link1:\s+Proceeding to i
 _NUMERICAL = re.compile(r"(^|[\s,])freq\s*=?\s*\([^)]*numer|(^|[\s,])freq\s*=\s*numer", re.I)
 _STATE = re.compile(r"Charge\s*=\s*(-?\d+)\s+Multiplicity\s*=\s*(\d+)")
 _SIGMA = re.compile(r"Rotational symmetry number\s*(\S*)")
+#: The two statements as Gaussian prints them, each a line of its own.  The words
+#: inside a longer line (a title, a comment, an archive entry) are not a statement.
+_STATE_LINE = re.compile(r"^\s*Charge\s*=\s*(-?\d+)\s+Multiplicity\s*=\s*(\d+)\s*$")
+_SIGMA_LINE = re.compile(r"^\s*Rotational symmetry number\s+(\S+)\s*$")
+#: A line of dashes of any length: the title of a job is printed between two of them,
+#: each as long as the title.
+_RULE = re.compile(r"^\s*-+\s*$")
 _MP2_E = re.compile(r"EUMP2\s*=\s*(\S*)")              # "EUMP2 =", "EUMP2=", "EUMP2  ="
 _SCF_LABEL = re.compile(r"SCF Done:\s+E\(([^)]+)\)")
 _BASIS_LINE = re.compile(r"^\s*Standard basis:\s*(.+?)\s*$")
@@ -160,9 +167,22 @@ def _jobs(lines, path="log") -> list:
     entry are not route sections (_archive_lines).  A title that starts with "#" is
     printed like a route section and is refused with it.
 
+    The charge, the multiplicity and the rotational symmetry number are read where
+    Gaussian prints them, and nowhere else.  The statement of charge and
+    multiplicity is a line of its own in the input section of the job: after the
+    route section and the title section (the first two lines of dashes after the
+    route; the title between them is the user's text and is never read), and before
+    the first geometry, energy or frequency section.  The rotational symmetry number
+    is a line of its own after the line that opens the frequency section.  The same
+    words in a title, inside a longer line, in an archive entry or in another part
+    of the job are not a statement of the job.  A statement of charge and
+    multiplicity after the frequency section is kept apart (late): a job prints
+    none there, it is never the statement of the job, and parse_log refuses the
+    file unless it repeats what the job stated in its input section.
+
     Each job is a dict: first, last (line numbers), end ("normal", "error" or None),
     route (its own, "" if it prints none), states [(line, charge, multiplicity)],
-    sigmas [(line, text)], labels (the E(...) names of its "SCF Done" lines, without
+    late (the same, after the frequency section), sigmas [(line, text)], labels (the E(...) names of its "SCF Done" lines, without
     the R, U or RO in front), bases (its "Standard basis:" lines), heads (the lines
     that open a frequency section)."""
     spans, start = [], 0
@@ -181,7 +201,7 @@ def _jobs(lines, path="log") -> list:
         if not any(_substance(x) for x in part):
             continue
         j = {"first": a, "last": b, "end": end, "route": "", "route_alt": "", "states": [],
-             "sigmas": [], "labels": set(), "bases": set(), "heads": []}
+             "late": [], "sigmas": [], "labels": set(), "bases": set(), "heads": []}
         archive = _archive_lines(lines, a, b, path)
         closed = -1
         for n, ln in enumerate(part, a):
@@ -199,12 +219,6 @@ def _jobs(lines, path="log") -> list:
                 j["route"], j["route_alt"], closed = _route_section(lines, n, b, path)
             if _FREQ_HEAD in ln:
                 j["heads"].append(n)
-            m = _STATE.search(ln)
-            if m:
-                j["states"].append((n, int(m.group(1)), int(m.group(2))))
-            m = _SIGMA.search(ln)
-            if m:
-                j["sigmas"].append((n, m.group(1)))
             m = _SCF_LABEL.search(ln)
             if m:
                 # E(RHF), E(UHF), E(ROHF) name one method: the letters in front say how
@@ -213,6 +227,26 @@ def _jobs(lines, path="log") -> list:
             m = _BASIS_LINE.match(ln)
             if m:
                 j["bases"].add(" ".join(m.group(1).split()))
+        # the input section: from the end of the route section to the first thing a
+        # calculation prints; the title section is its first pair of dashed lines
+        body = closed + 1 if j["route"] else a
+        output = [n for n in range(body, b + 1)
+                  if n not in archive and _substance(lines[n]) and not lines[n].startswith(" #")]
+        first_out = output[0] if output else b + 1
+        rules = [n for n in range(body, first_out) if _RULE.match(lines[n])]
+        after_title = rules[1] + 1 if len(rules) > 1 else body
+        head = j["heads"][0] if j["heads"] else None
+        for n in range(body, b + 1):
+            if n in archive:
+                continue
+            m = _STATE_LINE.match(lines[n])
+            if m and after_title <= n < first_out:
+                j["states"].append((n, int(m.group(1)), int(m.group(2))))
+            elif m and head is not None and n > head:
+                j["late"].append((n, int(m.group(1)), int(m.group(2))))
+            m = _SIGMA_LINE.match(lines[n])
+            if m and head is not None and n > head:
+                j["sigmas"].append((n, m.group(1)))
         jobs.append(j)
     for k, j in enumerate(jobs):
         # the frequency job Gaussian makes of "Opt Freq": Geom=AllCheck (title, charge,
@@ -801,6 +835,17 @@ def parse_log(path) -> dict:
             f"describe the same structure: after the best rotation and shift an atom is "
             f"{_fit_error(tables[0][3], tables[1][3]):.6f} A from its place (limit {TABLE_TOL:g}). Which "
             "of them the energy and the frequencies belong to cannot be told; the file is not used")
+    if len(tables) == 1 and tables[0][1] != "Standard":
+        # The last table is an input (or Z-matrix) orientation.  If the table in front
+        # of it is a standard orientation of the same structure, with no energy
+        # between them, the two are one evaluation printed in the other order, and
+        # the standard orientation is the frame of the normal modes.  A standard
+        # orientation of another structure belongs to an earlier evaluation.
+        i = own.index(tables[0])
+        if i and own[i - 1][1] == "Standard" \
+                and not any(own[i - 1][0] < n < tables[0][0] for n in marks) \
+                and _same_structure(own[i - 1][3], tables[0][3]):
+            tables = [tables[0], own[i - 1]]
     last_geo = own[-1][0]
     _, _, sym, xyz = tables[-1]
     freqs = modes = None
@@ -819,6 +864,19 @@ def parse_log(path) -> dict:
                 f"(line {between[0] + 1}; frequency sections at lines "
                 f"{', '.join(str(h + 1) for h in heads)}): more than one frequency calculation in "
                 "one job is not read")
+        late = sorted([g[0] for g in geos if fline < g[0] <= job["last"]]
+                      + [n for n in range(fline + 1, job["last"] + 1)
+                         if "SCF Done:" in lines[n] or _MP2_E.search(lines[n])]
+                      # a statement that repeats the job's own is no contradiction
+                      + [n for n, c, m in job["late"] if (c, m) != job["state"]])
+        if late:
+            raise ValueError(
+                f"{path}: {where} prints a geometry, an energy or another statement of charge and "
+                f"multiplicity after its frequency section (line {late[0] + 1}; the frequency "
+                f"section starts at line {fline + 1}). A frequency job prints none there: the "
+                "lines belong to another calculation, and its termination line, its state and "
+                "its symmetry number would be read as those of the frequency job. hr1d reads "
+                "one calculation per file; the file is not used")
         try:
             freqs, modes = _frequencies(lines, [ELEMENTS.index(x) for x in sym], fline, job["last"])
         except _RowError as e:

@@ -254,24 +254,24 @@ def test_a_later_job_does_not_replace_the_frequency_structure(tmp_path, monkeypa
 def test_coordinates_are_in_the_frame_of_the_normal_modes(tmp_path):
     """Gaussian prints the normal modes in the standard orientation when it prints
     one.  The geometry returned is the standard orientation of the evaluation the
-    frequencies belong to; with only an input orientation (NoSymm) it is that one.
-    (Round 9: the tables of one evaluation are read in the order Gaussian prints
-    them, input then standard.  An input orientation after a standard orientation
-    opens a new evaluation, so that the order "Standard, Input", which was read as
-    one evaluation before, now returns the input orientation, the later structure.)"""
+    frequencies belong to, whichever table comes last; with only an input
+    orientation (NoSymm) it is that one.
+    (Round 9 had changed the second case to expect the input orientation and had
+    dropped its alignment check; the reviewer's tenth round showed that this hid a
+    regression.  The assertions of commit b06862f are back, on the Opt+Freq pair.)"""
     from hr1d.gaussian import parse_log
     frames = {"Input": _along(1.15, axis=0), "Standard": _along(1.15, axis=2)}
     p = tmp_path / "f.log"
-    p.write_text(job(**OPT) + fq(1.15, tables=("Input", "Standard"), coords=frames))
-    rec = parse_log(p)
-    assert np.allclose(rec["coords"], frames["Standard"], atol=1e-9)
-    # the mode moves the atoms along the bond, as a stretch must
-    bond = rec["coords"][1] - rec["coords"][0]
-    mode = np.asarray(rec["modes"][0]).reshape(2, 3)
-    assert abs(abs(mode[0] @ bond) / (np.linalg.norm(mode[0]) * np.linalg.norm(bond)) - 1) < 1e-9
-    for tables in (("Input",), ("Standard", "Input")):
+    for tables in (("Input", "Standard"), ("Standard", "Input")):
         p.write_text(job(**OPT) + fq(1.15, tables=tables, coords=frames))
-        assert np.allclose(parse_log(p)["coords"], frames["Input"], atol=1e-9)
+        rec = parse_log(p)
+        assert np.allclose(rec["coords"], frames["Standard"], atol=1e-9), tables
+        # the mode moves the atoms along the bond, as a stretch must
+        bond = rec["coords"][1] - rec["coords"][0]
+        mode = np.asarray(rec["modes"][0]).reshape(2, 3)
+        assert abs(abs(mode[0] @ bond) / (np.linalg.norm(mode[0]) * np.linalg.norm(bond)) - 1) < 1e-9
+    p.write_text(job(**OPT) + fq(1.15, tables=("Input",), coords=frames))
+    assert np.allclose(parse_log(p)["coords"], frames["Input"], atol=1e-9)
 
 
 def test_standard_orientation_of_an_earlier_step_is_not_preferred(tmp_path):

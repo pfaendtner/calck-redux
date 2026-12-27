@@ -1,0 +1,119 @@
+tests/test_review_round11.py on an untouched copy of commit 1135093 (git archive, plus the seven local Gaussian logs),
+with the new test file added and nothing else.
+python -B -m pytest tests/test_review_round11.py -q -p no:cacheprovider --tb=line -rf
+
+FFFFFFFFFF..FFFFFFFFFFFFFFFFFFFFFF.F.F                                   [100%]
+=================================== FAILURES ===================================
+E   assert (0 is None)
+<copy of 1135093>/tests/test_review_round11.py:78: assert (0 is None)
+E   assert (0 is None)
+<copy of 1135093>/tests/test_review_round11.py:78: assert (0 is None)
+E   ValueError: TMP/pytest-253/test_state_in_the_title_is_not2/reader.log: job 2 of 2 (lines 25-67) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+<copy of 1135093>/src/hr1d/gaussian.py:549: ValueError: TMP/pytest-253/test_state_in_the_title_is_not2/reader.log: job 2 of 2 (lines 25-67) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+E   ValueError: TMP/pytest-253/test_state_in_the_title_is_not3/reader.log: job 2 of 2 (lines 25-67) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+<copy of 1135093>/src/hr1d/gaussian.py:549: ValueError: TMP/pytest-253/test_state_in_the_title_is_not3/reader.log: job 2 of 2 (lines 25-67) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th0/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th0/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th1/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 6, 8); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th1/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 6, 8); the file is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th2/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th2/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th3/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 6, 8); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th3/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 6, 8); the file is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th4/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 1 and 2; lines 30, 32); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th4/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 1 and 2; lines 30, 32); the file is not used
+E   ValueError: TMP/pytest-253/test_title_that_contradicts_th5/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 1 and 2; lines 6, 8); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:259: ValueError: TMP/pytest-253/test_title_that_contradicts_th5/reader.log: job 1 states its charge and multiplicity more than once, with different values (0 and 1, 1 and 2; lines 6, 8); the file is not used
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:162: assert 4 is None
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:162: assert 4 is None
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:162: assert 4 is None
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:162: assert 4 is None
+E   ValueError: TMP/pytest-253/test_symmetry_number_of_the_jo0/reader.log: job 2 prints more than one rotational symmetry number (2, 4; lines 30, 67); the file is not used
+<copy of 1135093>/src/hr1d/gaussian.py:504: ValueError: TMP/pytest-253/test_symmetry_number_of_the_jo0/reader.log: job 2 prints more than one rotational symmetry number (2, 4; lines 30, 67); the file is not used
+E   AssertionError: False
+    assert (0 is None)
+<copy of 1135093>/tests/test_review_round11.py:223: AssertionError: False
+E   AssertionError: False
+    assert (0 is None)
+<copy of 1135093>/tests/test_review_round11.py:223: AssertionError: False
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:252: assert 4 is None
+E   assert 4 is None
+<copy of 1135093>/tests/test_review_round11.py:252: assert 4 is None
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:280: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:280: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:280: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:280: Failed: DID NOT RAISE ValueError
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'after its frequency section'
+      Actual message: 'TMP/pytest-253/test_fragment_of_a_calculation4/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 29, 65); the file is not used'
+<copy of 1135093>/tests/test_review_round11.py:280: AssertionError: Regex pattern did not match.
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:280: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:316: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:341: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:341: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 1135093>/tests/test_review_round11.py:341: Failed: DID NOT RAISE ValueError
+E   assert False
+     +  where False = <function allclose at 0x102e72570>(array([[-0.575,  0.   ,  0.   ],\n       [ 0.575,  0.   ,  0.   ]]), array([[ 0.   ,  0.   , -0.575],\n       [ 0.   ,  0.   ,  0.575]]), atol=1e-09)
+     +    where <function allclose at 0x102e72570> = np.allclose
+<copy of 1135093>/tests/test_review_round11.py:373: assert False
+E   assert [359.88, 190.26, 3030.69] == [87.46, 48.04, 242.71]
+      
+      At index 0 diff: 359.88 != 87.46
+      Use -v to get more diff
+<copy of 1135093>/tests/test_review_round11.py:428: assert [359.88, 190.26, 3030.69] == [87.46, 48.04, 242.71]
+=========================== short test summary info ============================
+FAILED tests/test_review_round11.py::test_state_in_the_title_is_not_a_statement_of_the_job[ reference only Charge =  0 Multiplicity = 1]
+FAILED tests/test_review_round11.py::test_state_in_the_title_is_not_a_statement_of_the_job[ Charge =  0 Multiplicity = 1]
+FAILED tests/test_review_round11.py::test_state_in_the_title_is_not_a_statement_of_the_job[ reference only Charge =  0 Multiplicity = 3]
+FAILED tests/test_review_round11.py::test_state_in_the_title_is_not_a_statement_of_the_job[ Charge =  0 Multiplicity = 3]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ reference only Charge =  0 Multiplicity = 3-frequency job]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ reference only Charge =  0 Multiplicity = 3-optimisation]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge =  0 Multiplicity = 3-frequency job]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge =  0 Multiplicity = 3-optimisation]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge = 1 Multiplicity = 2-frequency job]
+FAILED tests/test_review_round11.py::test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge = 1 Multiplicity = 2-optimisation]
+FAILED tests/test_review_round11.py::test_symmetry_number_in_other_text_is_not_read[title, whole line]
+FAILED tests/test_review_round11.py::test_symmetry_number_in_other_text_is_not_read[title, part of a line]
+FAILED tests/test_review_round11.py::test_symmetry_number_in_other_text_is_not_read[archive entry]
+FAILED tests/test_review_round11.py::test_symmetry_number_in_other_text_is_not_read[before the frequencies]
+FAILED tests/test_review_round11.py::test_symmetry_number_of_the_job_is_read_whatever_the_title_says
+FAILED tests/test_review_round11.py::test_real_log_state_in_the_title_needs_consent[ reference only Charge =  0 Multiplicity = 2]
+FAILED tests/test_review_round11.py::test_real_log_state_in_the_title_needs_consent[ Charge =  0 Multiplicity = 2]
+FAILED tests/test_review_round11.py::test_real_log_symmetry_number_in_other_text_changes_nothing[title]
+FAILED tests/test_review_round11.py::test_real_log_symmetry_number_in_other_text_changes_nothing[archive entry]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[state, geometry, energy]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[geometry and energy]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[geometry]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[energy]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[another state]
+FAILED tests/test_review_round11.py::test_fragment_of_a_calculation_after_the_frequencies_is_refused[input orientation]
+FAILED tests/test_review_round11.py::test_fragment_lends_nothing_on_any_path[own0-frag0]
+FAILED tests/test_review_round11.py::test_fragment_lends_nothing_on_any_path[own1-frag1]
+FAILED tests/test_review_round11.py::test_fragment_lends_nothing_on_any_path[own2-frag2]
+FAILED tests/test_review_round11.py::test_frequency_job_that_was_cut_or_carries_an_archive_entry_is_read_as_before
+FAILED tests/test_review_round11.py::test_real_log_with_a_fragment_after_the_frequencies_is_refused[termination]
+FAILED tests/test_review_round11.py::test_real_log_with_a_fragment_after_the_frequencies_is_refused[state]
+FAILED tests/test_review_round11.py::test_real_log_with_a_fragment_after_the_frequencies_is_refused[symmetry number]
+FAILED tests/test_review_round11.py::test_tables_of_one_structure_give_the_frame_of_the_modes_in_either_order[tables1]
+FAILED tests/test_review_round11.py::test_real_log_with_its_two_tables_exchanged_gives_the_same_species
+34 failed, 4 passed in 5.40s

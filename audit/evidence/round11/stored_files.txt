@@ -1,0 +1,22 @@
+Stored files after the round-10 corrections
+git status --short -- data examples results experiments resources reproduce qm (empty = unchanged since commit 1135093):
+(end)
+
+Regenerated copy, default (two passes of reproduce/run_all.sh) against the checkout, results/ and examples/data/:
+Files results/tables/grid_convergence.md and <copy>/results/tables/grid_convergence.md differ
+(end; files only in the checkout are not listed)
+diff of results/tables/grid_convergence.md with the timing column removed (checkout < > regenerated copy):
+(no difference apart from the timing column)
+
+Regenerated copy, single thread (two passes of reproduce/run_all.sh) against the checkout, results/ and examples/data/:
+Files results/tables/grid_convergence.md and <copy>/results/tables/grid_convergence.md differ
+(end; files only in the checkout are not listed)
+diff of results/tables/grid_convergence.md with the timing column removed (checkout < > regenerated copy):
+9 lines differ beyond the timing column; first: [('| 4-3 | 501 | 1.8e-12 | 6.9e-13 ', '| 4-3 | 501 | 2.4e-12 | 8.1e-13 '), ('| 4-3 | 1001 | 1.2e-11 | 2.4e-12 ', '| 4-3 | 1001 | 1.1e-11 | 2.1e-12 ')]
+
+git diff --stat 1135093 -- src (the only source file changed in this round):
+ src/hr1d/gaussian.py | 74 ++++++++++++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 66 insertions(+), 8 deletions(-)
+
+git diff --stat 1135093 -- pyproject.toml src/hr1d/__init__.py src/hr1d/inertia.py src/hr1d/thermo.py src/hr1d/fgh.py src/hr1d/fourier.py src/hr1d/smiles.py src/hr1d/cli.py reproduce (empty = version, defaults, inertia and method code unchanged):
+(end)

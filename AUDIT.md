@@ -19,9 +19,16 @@ committed locally as `b06862f` and not pushed) were retested in its ninth
 round: that case was found corrected and the named controls passed, and
 the candidate was held because of four new cases outside them, all in the
 Gaussian reader. In answer the first author had the reader narrowed to
-one calculation per file. The corrections after the ninth round (the same
-version number, a local commit, not pushed) have not been retested by the
-reviewer. Nothing here should be read as "audited and passed".
+one calculation per file. The corrections after the ninth round (the
+fifth 0.4.0 candidate, committed locally as `1135093` and not pushed)
+were retested in its tenth round: the narrowing was accepted, the named
+controls passed, and the candidate was held because of three new cases in
+edited copies of a real Gaussian log. The first author and the reviewer
+then agreed to stabilise 0.4.0: correct those three and defer everything
+else to 0.4.1 (`audit/BACKLOG_0.4.1.md`). The corrections after the tenth
+round (the same version number, a local commit, not pushed) have not been
+retested by the reviewer. Nothing here should be read as "audited and
+passed".
 
 From the fourth round on, two assessments are kept apart, at the
 reviewer's suggestion and the first author's decision: the reliability of
@@ -80,7 +87,10 @@ PDFs. Whether to publish them, or a portable subset, is undecided.
 | 17a | 27 Dec | → `b06862f` (local commit, not pushed), version 0.4.0 | The tree of step 17, committed for the reviewer. |
 | 18 | 27 Dec | `b06862f`, in the reviewer's own copies; tree identical to `audit/evidence/round9/end_state.txt` (667 hashes and the manifest) | Round 9 review (`independent_audit/round9_reply.md` in the reviewer's audit directory), a third acceptance review against the finite list of `audit/response_round8.md`, Sect. 10. Confirmed: identity (W1), 755 tests under both thread settings and 737 with 18 skipped on the committed files (W2), two regeneration passes (W3), 593 values against the parent and 0.3.0 (W4), six real entries and 76 scans (W5), unchanged defaults and inertia definitions (W6); M1 to M20, N1 and N2 pass; the round-8 case corrected in every reported form; the respondent's enumeration reproduced. Decision: hold. Class A (four, all in the Gaussian reader): A1 the wrong one of two structures of one job; A2 a calculation appended without a boundary supplies termination or state; A3 a contradiction across three chained jobs; A4 normal-mode rows taken by position (older than the review's corrections). Class B: a regression in `hr1d rxn` for stored species without source records; a six-line limit on route sections; limits of the reaction-wide check; a wrong description of the earlier fixture in the response; document row D2 in need of corrections. The reviewer asked whether a narrower Gaussian input contract would be a more reliable boundary. |
 | 19 | 27 Dec | changes on `b06862f`, version number kept at 0.4.0; identified by `audit/evidence/round10/end_state.txt`; committed locally as the reviewer's instructions allow, not pushed | Response to round 9. The first author, on reading the report: the work on the Gaussian reader had become more complicated than the use of it warrants; narrow the contract. Done: one calculation per file; one route section per job, read whole; the tables of the final evaluation must be one structure; every normal-mode row must name its atom; the reaction command reuses a stored species as a lookup does. Each finding repeated first on an untouched copy of `b06862f`; tests written before the changes; 26 earlier test functions changed to the new rule and one (two cases) removed, all listed. No electronic-structure calculation (`audit/response_round9.md`). |
-| 20 | pending | the commit of step 19 | Reviewer's tenth round, on the same finite list with rows M22 to M25 added. |
+| 19a | 27 Dec | → `1135093` (local commit, not pushed), version 0.4.0 | The tree of step 19, committed for the reviewer. |
+| 20 | 27 Dec | `1135093`, in the reviewer's own copies; tree identical to `audit/evidence/round10/end_state.txt` (701 hashes and the manifest) | Round 10 review (`independent_audit/round10_reply.md` in the reviewer's audit directory), a fourth acceptance review against the finite list of `audit/response_round9.md`, Sect. 10. The decision to read one calculation per file accepted. Confirmed: W1 to W6 (917 tests under both thread settings, 894 and 23 skipped on the committed files; two regeneration passes under each setting; 593 values against the parent and 0.3.0; six real entries and 76 scans; defaults and inertia definitions); the round-9 cases corrected or refused; the classification of the 102 failing tests; the changes to earlier tests reasonable but for one. Decision: hold. Class A (three, in edited copies of the stored log of C): A1 charge, multiplicity or symmetry number read from a title or an archive entry; A2 a fragment of another calculation after the frequencies lends a termination, a state or a symmetry number; A3 the two orientation tables reversed give the geometry in another frame than the modes (a regression of step 19, hidden by a weakened earlier test). Class B: the fit limit at its exact boundary, route indentation, the pair not checked to be Opt then Freq of one run, unresolved level equivalence, an extra displacement row, high-precision vectors not compared, late consent in a reaction, wording. |
+| 21 | 27 Dec | changes on `1135093`, version number kept at 0.4.0; identified by `audit/evidence/round11/end_state.txt`; committed locally as the instructions allow, not pushed | Response to round 10, under the agreement of the first author and the reviewer to stabilise the release: the three Class A findings corrected and nothing else; all Class B and D points moved to `audit/BACKLOG_0.4.1.md`; the acceptance list frozen with M26 added and M22, M23 extended. Each finding repeated first on an untouched copy of `1135093`; 38 tests written before the changes; the weakened earlier test restored. No electronic-structure calculation (`audit/response_round10.md`). |
+| 22 | pending | the commit of step 21 | Reviewer's final acceptance review, on the frozen list. |
 
 The reviewer's local file digests support change detection between its
 rounds. They do not authenticate times independently and are not a public
@@ -531,9 +541,32 @@ two or more independent jobs, which was read with a note. The reviewer's
 own intact control files of round 9, built as two separate jobs, are in
 that group.
 
+## Round 10: the reviewer's fourth acceptance review (`1135093`), and the response to it
+
+Evidence of the response: `audit/response_round10.md`,
+`tests/test_review_round11.py` (written first and run against an
+untouched copy of the commit), `audit/checks/chk11.py` with its output
+before and after, and `audit/evidence/round11/`. **None of the
+corrections in this section has been retested by the reviewer.** Numbers
+are the reviewer's and were reproduced here on an untouched copy of
+`1135093` (`audit/evidence/round11/chk11_before.out`); S is S(300 K) in
+cal mol⁻¹ K⁻¹; the files are edited copies of the stored log of species
+C, whose intact value is 93.1787119526 with the modes 87.46, 48.04 and
+242.71 cm⁻¹ replaced.
+
+| Finding | What was shown | Verdict here | Correction |
+|---|---|---|---|
+| A1 statements from other text | The statement of charge and multiplicity of the frequency job deleted and the words put in its title: a doublet read, the entry verified without consent, `hr1d g16` wrote a species. The symmetry number deleted and "Rotational symmetry number 4." in the title or the archive entry: S 90.4238618944, verified | Correct. The reader searched every line of the job for the words | The charge and multiplicity are read only from a line of their own in the input section (after route and title, before the first geometry, energy or frequency section); the symmetry number only from a line of its own after the start of the frequency section; title and archive lines never. A contradicting title no longer stops a file |
+| A2 a fragment after the frequencies | The last line replaced by a statement, an orientation table, an energy and a termination line, with no route: the frequency job counted as ended normally; with its own statement deleted the fragment supplied the state without consent; with a symmetry number of 4 in the fragment, S 90.4238618944 | Correct. Step 19 had named this as a limit for the termination line only | A geometry, an energy, or a statement that differs from the job's own (or stands where the job states none), after the frequency section, is refused, and is never the statement of the job. A fragment that holds only what a frequency job prints there stays a stated limit |
+| A3 the frame of the normal modes | The input and the standard orientation of the frequency job exchanged: modes 359.88, 190.26, 3030.69 replaced; S 100.2370704255; verified. Commit `b06862f` read the file correctly | Correct: a regression of step 19. The earlier test `test_coordinates_are_in_the_frame_of_the_normal_modes` had been changed so that it no longer checked the alignment of mode and bond | A standard orientation directly followed by an input orientation of the same structure (5 × 10⁻⁵ Å, no energy between) is one evaluation and is returned in the standard orientation. Another structure is a new evaluation, as before. The test has its assertions of `b06862f` again |
+
+Deferred by agreement, with rationale, current limitation and a suggested
+test for each: `audit/BACKLOG_0.4.1.md` (all Class B and D points of the
+round, and four limits this response adds).
+
 ## Open
 
-Divided as the first author asked after round 4, and updated after round 9. Software matters can be
+Divided as the first author asked after round 4, and updated after round 10. Software matters can be
 acted on; several of the scientific ones cannot be settled without the
 2007 records.
 
@@ -543,7 +576,8 @@ acted on; several of the scientific ones cannot be settled without the
 
 | Item | State |
 |---|---|
-| Everything changed in step 19 | Untested by the reviewer |
+| Everything changed in step 21 | Untested by the reviewer |
+| Step 19 | Retested in round 10: the narrowing accepted, the round-9 cases corrected or refused, the named controls passed; the three cases it missed are answered in step 21, the other points deferred to 0.4.1 (`audit/BACKLOG_0.4.1.md`) |
 | Step 17 | Retested in round 9: the round-8 case corrected and the named controls passed; the four cases it missed and the further findings are answered in step 19 |
 | Step 15 | Retested in round 8: the three blockers corrected and the named controls passed; the case it missed and the further findings are answered in step 17 |
 | Step 13 | Retested in round 7: named controls passed; the three cases it missed and the further findings are answered in step 15 |

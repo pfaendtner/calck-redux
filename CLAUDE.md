@@ -104,29 +104,32 @@ starting that.
   finished). `AUDIT.md` records the findings, who checked what, what was
   corrected and what is still open; `audit/` holds the responses, the
   checks and the evidence behind them. The reviewer's assessment after
-  nine rounds has two parts, and they should be kept apart in any answer.
+  ten rounds has two parts, and they should be kept apart in any answer.
   The reproduction: a substantial partial reproduction of the paper. The
   software: the archived workflow passes (tests, regeneration, value
   comparisons) and the named acceptance controls passed; not shown to be
-  generally reliable; and none of the four 0.4.0 candidates was
-  accepted for release. The fourth (commit `b06862f`, not pushed) corrected
-  the case that held the third, and was held in round 9 for four new
-  cases outside the named controls, all in the Gaussian reader: the wrong
-  one of two structures printed by one job; a calculation appended
-  without a boundary; a contradiction across three chained jobs; and
-  exchanged rows of the normal modes, which in a real log gave a wrong
-  entropy under "record checks passed". In answer the first author had
-  the reader narrowed to one calculation per file (27 December 2026).
-  The corrections made after the ninth round keep the version number
-  0.4.0 (a local commit, not pushed) and have not been retested. Do not describe the paper as fully reproduced or the software
+  generally reliable; and none of the five 0.4.0 candidates was
+  accepted for release. After round 9 the first author had the Gaussian
+  reader narrowed to one calculation per file (27 December 2026); the
+  reviewer accepted that in round 10. The fifth candidate (commit
+  `1135093`, not pushed) was held in round 10 for three cases in edited
+  copies of the real log of C: charge, multiplicity or symmetry number
+  read from the title of a job (consent bypassed; S 90.42 in place of
+  93.18 cal/mol/K); a fragment of another calculation after the
+  frequencies lending a termination, a state or a symmetry number; and
+  the two orientation tables reversed, which put the geometry in another
+  frame than the normal modes (S 100.24, verified). The corrections of
+  those three keep the version number 0.4.0 (a local commit, not pushed)
+  and have not been retested. Everything else from round 10 is deferred:
+  `audit/BACKLOG_0.4.1.md`. Do not present a backlog item as done. Do not describe the paper as fully reproduced or the software
   as generally validated, and do not describe a correction as verified by
   the reviewer unless `AUDIT.md` says it was retested.
 - `MANUSCRIPT.md` Sect. 9 describes the review process; Sect. 5.7 lists
   what the software refuses, what it only warns about, which behaviour
   changed during the review, and what is still not checked. The tests
-  cover the cases listed there, not every invalid input; seven times
+  cover the cases listed there, not every invalid input; eight times
   during the review a passing suite was followed by new counterexamples,
-  the fifth, sixth and seventh time with the agreed acceptance list included. Statements in
+  from the fifth time on with the agreed acceptance list included. Statements in
   these files about what the software checks describe the cases that were
   tested; do not turn them into "always" or "never".
 - The saddle character of the six re-optimised transition-state
@@ -199,7 +202,10 @@ starting that.
   multiplicity, symmetry number, frequencies and modes) is read from one
   job of a file that holds one calculation, the orientation tables of
   the final geometry agree, and every row of the normal modes names the
-  atom at its place. Bonds that fit the SMILES only under another distance
+  atom at its place. After the tenth round the charge, multiplicity and
+  symmetry number are read only from the lines where Gaussian prints
+  them (never from a title or an archive entry), and a geometry, energy
+  or contradicting state after the frequency section is refused. Bonds that fit the SMILES only under another distance
   criterion, or a missing RDKit, make the entry unverified, not refused.
   The software shows this
   status as "record checks passed"; use those words, and say what is not
@@ -250,14 +256,21 @@ starting that.
   title that starts with `#`), a route that is not closed, two
   orientation tables of the final geometry that are not one structure,
   a normal-mode row that does not name its atom, the two jobs at
-  different levels or in different states, `Freq=Numer`. Up to commit
+  different levels or in different states, `Freq=Numer`, a geometry or
+  an energy after the frequency section. A standard orientation
+  directly followed by an input orientation of the same structure is
+  read in the standard orientation; the reader does not test the frame
+  of the normal modes itself. Up to commit
   `b06862f` files with other jobs were read with a note; that was
   withdrawn by decision of the first author, not because such files are
   wrong. These rules were tested on the three retained Opt+Freq logs
   and on made-up files, not on MP2 logs, `Freq=HPModes` logs or other
   Gaussian versions. Do not say the reader detects every damaged file:
-  it was tested against the cases in `tests/test_review_round10.py` and
-  single-line damage (`audit/checks/chk10_lines.py`).
+  it was tested against the cases in `tests/test_review_round10.py`,
+  `tests/test_review_round11.py` and single-line damage
+  (`audit/checks/chk10_lines.py`). Known gaps are in
+  `audit/BACKLOG_0.4.1.md` (for example: the two jobs are not checked to
+  be an optimisation and its own frequency job).
 - `hr1d rxn` examines every species before it prepares or starts
   anything: if the library entry of one cannot be used (what a
   collection would refuse outright, for either program), nothing is done
@@ -287,7 +300,8 @@ starting that.
   `audit/response_round7.md`, Sect. 8; those of the eighth-round
   corrections in `audit/response_round8.md`, Sect. 7; those of the
   ninth-round corrections, the largest of which is "one calculation per
-  file", in `audit/response_round9.md`, Sect. 6). The trees the
+  file", in `audit/response_round9.md`, Sect. 6; those of the
+  tenth-round corrections in `audit/response_round10.md`, Sect. 5). The trees the
   reviewer examined in rounds 3 and 4 were uncommitted states between the
   two and are identified by the reviewer's file hashes, not by a commit.
 - `PROGRESS.md` is the record of the process. The conversations between the

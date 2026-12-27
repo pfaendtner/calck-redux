@@ -1,0 +1,48 @@
+Classification of the tests of tests/test_review_round11.py by their result on an untouched copy of commit 1135093.
+Classes: passes; evidence from other text accepted (the state read from a title; with the right multiplicity in it
+the entry was verified without consent); wrong number (a symmetry number from other text, or a geometry in another
+frame than the normal modes: another entropy or another frame, without a message); wrong input accepted (a fragment
+of another calculation after the frequency section read as part of the frequency job); refused, for another reason;
+valid file refused (a title that contradicts a genuine statement stopped the file).
+The class is assigned by test function, by rule; it labels the test, not severity.
+
+counts: evidence from other text accepted: 6; passes: 4; refused, for another reason: 1; valid file refused: 7; wrong input accepted: 12; wrong number: 8; total 38
+
+evidence from other text accepted    | test_state_in_the_title_is_not_a_statement_of_the_job[ reference only Charge =  0 Multiplicity = 1]
+evidence from other text accepted    | test_state_in_the_title_is_not_a_statement_of_the_job[ Charge =  0 Multiplicity = 1]
+evidence from other text accepted    | test_state_in_the_title_is_not_a_statement_of_the_job[ reference only Charge =  0 Multiplicity = 3]
+evidence from other text accepted    | test_state_in_the_title_is_not_a_statement_of_the_job[ Charge =  0 Multiplicity = 3]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ reference only Charge =  0 Multiplicity = 3-frequency job]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ reference only Charge =  0 Multiplicity = 3-optimisation]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge =  0 Multiplicity = 3-frequency job]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge =  0 Multiplicity = 3-optimisation]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge = 1 Multiplicity = 2-frequency job]
+valid file refused                   | test_title_that_contradicts_the_statement_does_not_stop_the_file[ Charge = 1 Multiplicity = 2-optimisation]
+passes                               | test_statement_of_the_job_is_read_with_and_without_a_title
+passes                               | test_two_statements_of_one_job_that_differ_are_still_refused
+wrong number                         | test_symmetry_number_in_other_text_is_not_read[title, whole line]
+wrong number                         | test_symmetry_number_in_other_text_is_not_read[title, part of a line]
+wrong number                         | test_symmetry_number_in_other_text_is_not_read[archive entry]
+wrong number                         | test_symmetry_number_in_other_text_is_not_read[before the frequencies]
+valid file refused                   | test_symmetry_number_of_the_job_is_read_whatever_the_title_says
+evidence from other text accepted    | test_real_log_state_in_the_title_needs_consent[ reference only Charge =  0 Multiplicity = 2]
+evidence from other text accepted    | test_real_log_state_in_the_title_needs_consent[ Charge =  0 Multiplicity = 2]
+wrong number                         | test_real_log_symmetry_number_in_other_text_changes_nothing[title]
+wrong number                         | test_real_log_symmetry_number_in_other_text_changes_nothing[archive entry]
+wrong input accepted                 | test_fragment_of_a_calculation_after_the_frequencies_is_refused[state, geometry, energy]
+wrong input accepted                 | test_fragment_of_a_calculation_after_the_frequencies_is_refused[geometry and energy]
+wrong input accepted                 | test_fragment_of_a_calculation_after_the_frequencies_is_refused[geometry]
+wrong input accepted                 | test_fragment_of_a_calculation_after_the_frequencies_is_refused[energy]
+refused, for another reason          | test_fragment_of_a_calculation_after_the_frequencies_is_refused[another state]
+wrong input accepted                 | test_fragment_of_a_calculation_after_the_frequencies_is_refused[input orientation]
+wrong input accepted                 | test_fragment_lends_nothing_on_any_path[own0-frag0]
+wrong input accepted                 | test_fragment_lends_nothing_on_any_path[own1-frag1]
+wrong input accepted                 | test_fragment_lends_nothing_on_any_path[own2-frag2]
+wrong input accepted                 | test_frequency_job_that_was_cut_or_carries_an_archive_entry_is_read_as_before
+wrong input accepted                 | test_real_log_with_a_fragment_after_the_frequencies_is_refused[termination]
+wrong input accepted                 | test_real_log_with_a_fragment_after_the_frequencies_is_refused[state]
+wrong input accepted                 | test_real_log_with_a_fragment_after_the_frequencies_is_refused[symmetry number]
+passes                               | test_tables_of_one_structure_give_the_frame_of_the_modes_in_either_order[tables0]
+wrong number                         | test_tables_of_one_structure_give_the_frame_of_the_modes_in_either_order[tables1]
+passes                               | test_other_orders_of_tables_are_read_as_before
+wrong number                         | test_real_log_with_its_two_tables_exchanged_gives_the_same_species

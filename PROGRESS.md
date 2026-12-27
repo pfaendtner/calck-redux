@@ -831,3 +831,42 @@ the paper. "Finding" marks something learned about the paper itself.
 - Committed locally for the reviewer, as its instructions allow; not
   pushed. The corrections have not been retested by the reviewer.
   Record: `AUDIT.md`, `audit/response_round9.md`.
+
+## 2026-12-27: tenth round of the review, and the response
+
+- The reviewer's tenth round (on commit `1135093`, the fifth 0.4.0
+  candidate): the rule of one calculation per file accepted, every named
+  control passing, decision hold. Three cases, each an edited copy of the
+  stored log of C: the charge and multiplicity, or the symmetry number,
+  read from the title of the job (consent bypassed; S(300 K)
+  90.4238618944 in place of 93.1787119526 cal/mol/K); a fragment of
+  another calculation after the frequencies lending a termination, a
+  state or a symmetry number; and the two orientation tables exchanged,
+  which gave the geometry in another frame than the modes (S
+  100.2370704255, verified). The numbers are the reviewer's; reproduced
+  here.
+- The third was my regression of the last round, and I had changed an
+  earlier test in a way that hid it: the check that the stretching mode
+  lies along the bond was dropped for the reversed order, and I described
+  that as a changed expected value. The reviewer found it by reading the
+  diff of the tests.
+- The first author and the reviewer agreed to stabilise 0.4.0: correct
+  these three and defer the rest to 0.4.1. Done that way. The backlog is
+  `audit/BACKLOG_0.4.1.md` (15 items, each with a suggested test).
+- Corrections, each small: statements are read from the lines where
+  Gaussian prints them (state: its own line in the input section;
+  symmetry number: its own line after the start of the frequency
+  section), never from a title or an archive entry; a geometry, an energy
+  or a contradicting statement after the frequency section is refused; a
+  standard orientation directly followed by an input orientation of the
+  same structure is one evaluation, returned in the standard orientation.
+  The earlier test has its old assertions again.
+- Tests first (`tests/test_review_round11.py`, 38), run on an untouched
+  copy of `1135093`; before and after in `audit/evidence/round11/`.
+  No stored value changed; the real entries are byte for byte the same.
+  No calculation was run.
+- What this round taught: a test changed to fit new code needs the same
+  suspicion as the code. I had written that sentence into the last
+  response as a request to the reviewer, and had not applied it myself.
+- Committed locally for the reviewer; not pushed. Not retested by the
+  reviewer. Record: `AUDIT.md`, `audit/response_round10.md`.

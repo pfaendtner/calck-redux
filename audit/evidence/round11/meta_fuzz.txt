@@ -1,0 +1,4 @@
+audit/checks/chk9_fuzz.py on the tree after the round-10 corrections: wrong values in meta.json through six actions
+and both programs; a trap in place of Psi4.  CRASH = a Python error other than a refusal.
+CRASH lines: 0
+3636 calls; 0 crashes; 141 reached setup

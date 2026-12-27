@@ -1,0 +1,149 @@
+audit/checks/chk11.py on an untouched copy of commit 1135093 (git archive, plus the local logs of C).  SYNTHETIC files except where the log of C is named.
+
+=== A1 (M26): charge, multiplicity and symmetry number in a title or an archive entry.  SYNTHETIC N2
+--- intact pair, with a title
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- frequency job states nothing; plain title
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge None, multiplicity None; symmetry number 2; frequency job ended normally: True
+  library : not built: itrogen_optfreq.log does not state its charge; nitrogen_optfreq.log does not state its mult. It is not used. If you know what these records are, pass accept_unverified=Tr
+  hr1d g16: nothing written
+--- frequency job states nothing; title 'reference only Charge =  0 Multiplicity = 1'
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- frequency job states nothing; title ' Charge =  0 Multiplicity = 1'
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- frequency job states 0, 1; title ' Charge =  0 Multiplicity = 3'
+  reader  : refused: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used
+  library : not built: _optfreq.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 30, 32); the file is not used: the entry is not used
+  hr1d g16: nothing written
+--- no symmetry number printed; plain title
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number None; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- no symmetry number printed; 'Rotational symmetry number  4.' in: title, whole line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 44.6347660011 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- no symmetry number printed; 'Rotational symmetry number  4.' in: title, part of a line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 44.6347660011 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- no symmetry number printed; 'Rotational symmetry number  4.' in: archive entry
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 44.6347660011 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- no symmetry number printed; 'Rotational symmetry number  4.' in: before the frequencies
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 44.6347660011 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- symmetry number 2 printed; title 'Rotational symmetry number  4.'
+  reader  : refused: job 2 prints more than one rotational symmetry number (2, 4; lines 30, 67); the file is not used
+  library : not built: TMP/lib11/nitrogen/nitrogen_optfreq.log: job 2 prints more than one rotational symmetry number (2, 4; lines 30, 67); the file is not used: the entry is not used
+  hr1d g16: nothing written
+
+=== A2 (M23): a fragment of another calculation after the frequency section.  SYNTHETIC N2
+--- frequency job without its termination line (the cut alone)
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: False
+  library : not built: itrogen/nitrogen_optfreq.log: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+  hr1d g16: nothing written
+--- cut, then: state, geometry, energy, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- cut, then: geometry and energy, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- cut, then: geometry, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- cut, then: energy, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- cut, then: another state, termination line
+  reader  : refused: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 29, 65); the file is not used
+  library : not built: _optfreq.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 29, 65); the file is not used: the entry is not used
+  hr1d g16: nothing written
+--- cut, then: input orientation, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- frequency job states nothing; cut, then: state, geometry, energy, termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- no symmetry number printed; cut, then: geometry, energy, 'Rotational symmetry number  4.', termination line
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 44.6347660011 cal/mol/K; modes replaced []
+  hr1d g16: species written
+
+=== A3 (M22): the order of the two orientation tables.  SYNTHETIC N2 (input along x, standard along z, modes along z)
+--- tables of the frequency job: Input, Standard
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- tables of the frequency job: Standard, Input
+  reader  : first atom at (-0.5750, 0.0000, 0.0000); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- tables of the frequency job: Input
+  reader  : first atom at (-0.5750, 0.0000, 0.0000); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+--- standard orientation at 1.22 A, then input orientation at 1.15 A (another structure)
+  reader  : first atom at (0.0000, 0.0000, -0.5750); charge 0, multiplicity 1; symmetry number 2; frequency job ended normally: True
+  library : verified; S(300 K) = 46.0121910302 cal/mol/K; modes replaced []
+  hr1d g16: species written
+
+=== the retained log of C (this work's Gaussian 16 cross-check), edited copies
+--- intact
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A1: statement of the frequency job (line 2033) deleted
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge None, multiplicity None; symmetry number 1; frequency job ended normally: True
+  library : not built: q.log does not state its charge; C_optfreq.log does not state its mult. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverifi
+  hr1d g16: nothing written
+--- A1: line 2033 deleted; title (line 2030) 'reference only Charge =  0 Multiplicity = 2'
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A1: line 2033 deleted; title ' Charge =  0 Multiplicity = 2'
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A1: symmetry number (line 3036) deleted
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number None; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A1: line 3036 deleted; title 'Rotational symmetry number  4.'
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 90.4238618944 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A2: last line removed (the cut alone)
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: False
+  library : not built: TMP/C/C_optfreq.log: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+  hr1d g16: nothing written
+--- A2: last line replaced by: state, an orientation table of the optimisation, another SCF energy, termination line
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A2: the same, and line 2033 deleted
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 93.1787119526 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A2: the same fragment with 'Rotational symmetry number  4.', and line 3036 deleted
+  reader  : first atom at (-2.5269, -0.0013, -0.4085); charge 0, multiplicity 2; symmetry number 4; frequency job ended normally: True
+  library : verified; S(300 K) = 90.4238618944 cal/mol/K; modes replaced [87.46, 48.04, 242.71]
+  hr1d g16: species written
+--- A3: the two orientation tables of the frequency job exchanged (lines 2150-2168 and 2204-2222)
+  reader  : first atom at (1.7658, 0.7532, -1.9119); charge 0, multiplicity 2; symmetry number 1; frequency job ended normally: True
+  library : verified; S(300 K) = 100.2370704255 cal/mol/K; modes replaced [359.88, 190.26, 3030.69]
+  hr1d g16: species written

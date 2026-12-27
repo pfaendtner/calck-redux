@@ -1,0 +1,9 @@
+start state, round 11 (response to the reviewer's tenth round)
+2026-12-27T23:02:31Z
+HEAD 1135093f6ed376bb6b532690692ec2d0b7b74082
+git status --short, play/ left out:
+?? audit/evidence/round11/
+(end)
+sha256 of audit/evidence/round10/end_state.txt: e18f0221983c13e57a41dfbb6b61cf7daa970c5b7a2b3ba8c601d40fe8d9d12e
+7:version = "0.4.0"
+8:__version__ = "0.4.0"

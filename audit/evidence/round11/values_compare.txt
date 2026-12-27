@@ -1,0 +1,49 @@
+Value comparisons, round 11 (audit/checks/chk5.py writes the values, chk6_compare.py compares).
+Files in values/: v030 = commit 8bbe6cd (copied from ../round7/values), candidate10 = commit 1135093, the candidate the
+reviewer examined in its tenth round (an untouched local copy), new = the tree after the round-10 corrections.
+default = no thread variables set; single = OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, VECLIB_MAXIMUM_THREADS and
+MKL_NUM_THREADS all 1.  numpy 2.4.6 scipy 1.17.1 python 3.11.18 arm64
+'spacings' = difference divided by math.ulp of the larger value.  593 numbers = 581 + 12 reduced moments
+(the inertia numbers: I(2,1), I(2,2), I(2,3) and the two-axis option for the rotors of the example).
+
+## round-10 corrections, default threads: candidate10_default -> new_default
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+species: 512 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+all: 593 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+exit 0
+
+## round-10 corrections, single thread: candidate10_single -> new_single
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+species: 512 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+all: 593 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+exit 0
+
+## the candidate of round 10 against the values stored for the corrected tree of round 9 (same code), default: candidate10_default -> ../../round10/values/new_default
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+species: 512 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+all: 593 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+exit 0
+
+## 0.3.0 to the corrected tree, default threads: v030_default -> new_default
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+species: 512 numbers, 4 differ; largest absolute 2.84217e-14, relative 2.3e-16, spacings 2
+all: 593 numbers, 4 differ; largest absolute 2.84217e-14, relative 2.3e-16, spacings 2
+exit 0
+
+## 0.3.0 to the corrected tree, single thread: v030_single -> new_single
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+species: 512 numbers, 4 differ; largest absolute 2.84217e-14, relative 2.3e-16, spacings 2
+all: 593 numbers, 4 differ; largest absolute 2.84217e-14, relative 2.3e-16, spacings 2
+exit 0
+
+## the corrected tree, default against single thread: new_default -> new_single
+inertia: 12 numbers, 0 differ; largest absolute 0.00000e+00, relative 0.0e+00, spacings 0
+reaction: 69 numbers, 12 differ; largest absolute 7.95808e-13, relative 3.0e-13, spacings 1536
+species: 512 numbers, 144 differ; largest absolute 1.70530e-12, relative 1.0e-13, spacings 622
+all: 593 numbers, 156 differ; largest absolute 1.70530e-12, relative 3.0e-13, spacings 1536
+exit 0

@@ -1,0 +1,7 @@
+Check scripts of earlier rounds on the tree after the round-10 corrections, compared with their stored output of round 10.
+diff of chk7.py output against ../round10/chk7_round10.out (empty = identical):
+(end)
+diff of chk8.py output (with a copy of the real Psi4 library) against ../round10/chk8_round10.out below its header:
+(end)
+diff of chk10.py output (the round-9 counterexamples) against ../round10/chk10_after.out below its header:
+(end)

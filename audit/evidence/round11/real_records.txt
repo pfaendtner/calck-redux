@@ -1,0 +1,16 @@
+The three library entries built from the local Gaussian 16 logs (data/g16; logs not in the repository).
+Built from the logs in a scratch directory by each tree; SHA-256, first 20 digits. No calculation.
+
+## the 0.4.0 candidate of round 10 (commit 1135093, untouched copy)
+C: species.json b2bad7e9de7e52454437 (stored file in data/g16: b2bad7e9de7e52454437); record c479f4127f68c2180eaf; status verified; 1 message(s) at the build, 1 at the second lookup
+chloroethyl: species.json 173d603a10c351c1bd1e (stored file in data/g16: 173d603a10c351c1bd1e); record a5582d4347b60789e7f2; status verified; 0 message(s) at the build, 0 at the second lookup
+vinyl_chloride: species.json 8daf00f983ebc0fba514 (stored file in data/g16: 8daf00f983ebc0fba514); record f637238300bedc487086; status verified; 0 message(s) at the build, 0 at the second lookup
+
+## the corrected tree
+C: species.json b2bad7e9de7e52454437 (stored file in data/g16: b2bad7e9de7e52454437); record c479f4127f68c2180eaf; status verified; 1 message(s) at the build, 1 at the second lookup
+chloroethyl: species.json 173d603a10c351c1bd1e (stored file in data/g16: 173d603a10c351c1bd1e); record a5582d4347b60789e7f2; status verified; 0 message(s) at the build, 0 at the second lookup
+vinyl_chloride: species.json 8daf00f983ebc0fba514 (stored file in data/g16: 8daf00f983ebc0fba514); record f637238300bedc487086; status verified; 0 message(s) at the build, 0 at the second lookup
+
+## the named tests on the corrected tree (the three real entries, the real-log controls of rounds 8 to 11, and the 76 archived scans)
+33 passed, 922 deselected in 16.84s
+(test_stored_scans_still_pass_the_restart_checks asserts 76 archived scans accepted and an empty list of optimiser calls)
