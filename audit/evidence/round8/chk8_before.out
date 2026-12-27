@@ -1,0 +1,85 @@
+
+== A1 (real Psi4 library, copy): meta.json of ethanol relabelled COC, index unchanged
+   intact, rxn CCO>>C=C.O:
+   # plan: backend psi4; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15 K; library TMP/real
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # status: CCO: record checks passed (status: verified)
+   # status: C=C: record checks passed (status: verified)
+   # status: O: record checks passed (status: verified)
+   298.15 20.273 30.922 11.053 7.9037e-09 1.9201e+11
+   exit 0
+   backend calls: none
+   relabelled, rxn COC>>C=C.O:
+   # plan: backend psi4; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15 K; library TMP/real
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # status: COC: record checks passed (status: verified)
+   # status: C=C: record checks passed (status: verified)
+   # status: O: record checks passed (status: verified)
+   298.15 20.273 30.922 11.053 7.9037e-09 1.9201e+11
+   exit 0
+   backend calls: none
+   index: {'CCO': 'C2H6O_89b394', 'C=C': 'C2H4_67f56f', 'O': 'H2O_08a914'}; species.json says COC
+
+== A1 (synthetic ethanol records)
+   intact, asked as CCO: SERVED as CCO with status verified, E = -79.0
+   relabelled COC, asked as COC: SERVED as COC with status verified, E = -79.0
+   relabelled C, asked as C: SERVED as C with status verified, E = -79.0
+
+== A2 (four-atom synthetic record, Python interface)
+   input [250.01, 250.015], torsion = mode 2 (squared overlap 1.0): written [250.01, 250.02], rotor names 250.01; read back it removes mode 1; S(300 K) = 58.6791721267, with mode 2 named outright 58.6792427346
+   input [250.01, 250.016], torsion = mode 2 (squared overlap 1.0): written [250.01, 250.02], rotor names 250.02; read back it removes mode 2; S(300 K) = 58.6792427346, with mode 2 named outright 58.6792427346
+
+== A2 (two rotors, library; torsions are modes 2 and 3)
+   status verified; written [250.01, 250.02, 250.02]; rotors name [250.01, 250.02]; read back they remove modes [1, 2]
+
+== A3 (real C_optfreq.log, copy)
+   second SCF line after line 2294: BUILT, status verified, E = -1077.09021028 (intact log: -1077.09025028)
+   as --energy-log with its last termination line (3738) cut:
+   wrote TMP/a3/o.json: 13 atoms, 33 real modes, 0 imaginary, multiplicity 2, external symmetry number 1
+   exit 0
+   backend calls: none
+
+== A3 (synthetic frequency log, second SCF line after the final one)
+   BUILT, status verified, E = -78.99996 (first line: -79.0)
+
+== B (which energy a route means)
+   scan with route '#P Opt,CCSD(T)/STO-3G Opt=ModRedundant' and a line 'CCSD(T)= -1.503123D+02' after every SCF: read as scf, energy of point 4 = -78.997610
+   scan with route '#P B2GPPLYP/CBSB7 Opt=ModRedundant': read as scf, energy of point 4 = -78.997610
+   scan with route '#P B3LYP/CBSB7 Opt=ModRedundant': read as scf, energy of point 4 = -78.997610
+
+== B (printed rotational symmetry number 2.9)
+   BUILT, status verified, sigma_ext = 2
+
+== B (stored record)
+   status set to unverified/'bogus', lookup without consent: ValueError: TMP/b3/ethane/species.json is marked unverified (bogus). It is used only with accept_unverified=True (--accept-unverified).
+   recorded charge set to false, lookup: SERVED as CC with status verified, E = -79.0; recorded charge after the lookup: False
+   meta.json rotors = [null], lookup: CRASH AttributeError: 'NoneType' object has no attribute 'get'
+
+== B (rotor taken out of meta.json, its scan left in the entry)
+   SERVED as CCC with status verified, E = -79.0
+
+== B (plan)
+   --plan --step 0: CRASH ZeroDivisionError: float division by zero
+   --plan --step -30: # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; no entry in TMP/b5 yet / # plan: next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of -12 optimisations each / exit 0
+   --plan --step 30: # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; no entry in TMP/b5 yet / # plan: next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of 12 optimisations each / exit 0
+   library directory created by the plans: False
+   Gaussian request over an empty Psi4 entry (--plan): # plan: backend g16; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/b5 / # plan: next: a Psi4 calculation will start now, on this machine: optimisation, frequencie
+   Gaussian request over an empty Psi4 entry: # plan: backend g16; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/b5 / # plan: next: a Psi4 calculation will start now, on this machine: optimisation, frequencie
+
+== B (execution)
+   `hr1d smiles run` in an interrupted entry (sound): CRASH RuntimeError: stopped at the optimiser trap / backend calls: ['setup', 'optimize']
+   `hr1d smiles run` in an interrupted entry (HF frequency record): CRASH RuntimeError: stopped at the optimiser trap / backend calls: ['setup', 'optimize']
+   `hr1d smiles run` in an interrupted entry (scan without frequency record): CRASH RuntimeError: stopped at the optimiser trap / backend calls: ['setup', 'optimize']
+   `hr1d smiles run` in an interrupted entry (unknown field top): CRASH RuntimeError: stopped at the optimiser trap / backend calls: ['setup', 'optimize']
+   automatic request, entry with only meta.json and an unknown field: backend CALLED; meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"): the entry is not used | CCO: inputs are in TMP/b7/C2H6O_89b394
+
+== N1 (oscillator at the end of the number range)
+   x = 1e+308, kT = 1 cm-1, without zero-point energy: S = nan, Cv = nan, E = 0.0, ln q = 0.0
+   x = 1.7976931348623157e+308, kT = 1 cm-1, without zero-point energy: S = nan, Cv = nan, E = 0.0, ln q = 0.0
+   x = 746.0, kT = 1 cm-1, without zero-point energy: S = 1.54e-321, Cv = 1.14825e-318, E = 0.0, ln q = 0.0
+   x = 755.0, kT = 1 cm-1, without zero-point energy: S = 0.0, Cv = 1.43e-322, E = 0.0, ln q = 0.0
+   largest frequency at the smallest temperature, with zero-point energy: S = nan, Cv = nan, E = nan, ln q = -inf

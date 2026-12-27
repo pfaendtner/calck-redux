@@ -69,6 +69,169 @@ def _rdkit():
     return Chem, AllChem, rdMolDescriptors
 
 
+def _chem():
+    """RDKit's Chem module, or None if RDKit is not installed (a collection of records
+    can still be made; the comparison of the structures with the SMILES then cannot)."""
+    try:
+        from rdkit import Chem
+    except ImportError:      # pragma: no cover
+        return None
+    return Chem
+
+
+def _canonical(Chem, smiles):
+    """Canonical SMILES, or None if the text is not a SMILES."""
+    if not (isinstance(smiles, str) and smiles):
+        return None
+    mol = Chem.MolFromSmiles(smiles)
+    return None if mol is None else Chem.MolToSmiles(mol)
+
+
+def _plain_graph(Chem, symbols, bonds):
+    """A molecule of elements and connections only: no bond orders, no charges."""
+    m = Chem.RWMol()
+    for sym in symbols:
+        a = Chem.Atom(sym)
+        a.SetNoImplicit(True)
+        m.AddAtom(a)
+    for i, j in bonds:
+        m.AddBond(int(i), int(j), Chem.BondType.SINGLE)
+    m.UpdatePropertyCache(strict=False)
+    Chem.FastFindRings(m)
+    return m
+
+
+def _graph_match(Chem, smiles: str, symbols, coords, scale: float = 1.3):
+    """How the atoms of a structure map onto the atoms of a SMILES (with hydrogens),
+    by element and connectivity: a tuple with, for every SMILES atom, the atom of the
+    structure; None if the structure is not that molecule.  The bonds of the structure
+    are those of hr1d.inertia.connectivity (distance below ``scale`` times the sum of
+    the covalent radii; 1.3 is the criterion that decides the rotating groups).  With
+    every hydrogen an atom of its own, elements and bonds fix the constitution; bond
+    orders, stereochemistry and isotopes are not compared."""
+    from .inertia import connectivity
+    mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
+    try:
+        adj = connectivity(symbols, coords, scale)
+        stored = _plain_graph(Chem, symbols, {(i, j) for i, nb in enumerate(adj) for j in nb if i < j})
+    except (KeyError, RuntimeError):
+        return None                                  # an element without a radius, or not an element
+    asked = _plain_graph(Chem, [a.GetSymbol() for a in mol.GetAtoms()],
+                         {(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()})
+    if (stored.GetNumAtoms(), stored.GetNumBonds()) != (asked.GetNumAtoms(), asked.GetNumBonds()):
+        return None
+    match = stored.GetSubstructMatch(asked)
+    return tuple(match) if len(match) == asked.GetNumAtoms() else None
+
+
+NOT_THE_MOLECULE = ("its atoms are not bonded as the SMILES says (bonds are taken from the "
+                    "interatomic distances: below 1.3 times the sum of the covalent radii)")
+#: Other bond criteria tried when the usual one (1.3) does not give the bonds of the
+#: SMILES.  A distance criterion can misjudge a close contact that is no bond (the
+#: bridgeheads of a small bicyclic molecule) or a long bond.  If one of these gives
+#: the molecule, the structure does not contradict the SMILES; its identity is then
+#: not established, which is said, and is not the same as a contradiction.
+OTHER_BOND_SCALES = (1.2, 1.4)
+#: A scan point has left the molecule if a bond of the frequency structure is longer
+#: than BROKEN times the sum of the covalent radii, or two atoms not bonded there are
+#: closer than FORMED times that sum.  (Bonded means below 1.3 times the sum, so a
+#: contact that only crosses 1.3 during a scan is neither.)
+BROKEN, FORMED = 1.5, 1.15
+
+
+def _molecule_problem(Chem, smiles, symbols, coords):
+    """None if the structure is the molecule of the SMILES by the usual bond
+    criterion; otherwise ("refuse", why) if it is not by any criterion tried, or
+    ("unknown", why) if it is by another one."""
+    if _graph_match(Chem, smiles, symbols, coords) is not None:
+        return None
+    for scale in OTHER_BOND_SCALES:
+        if _graph_match(Chem, smiles, symbols, coords, scale) is not None:
+            return "unknown", (
+                f"whether the structure is the molecule {smiles} is not established: the bonds "
+                "found from the interatomic distances with the usual criterion (1.3 times the sum "
+                f"of the covalent radii) are not those of the SMILES, those found with {scale:g} are")
+    return "refuse", f"the structure is not the molecule {smiles}: {NOT_THE_MOLECULE}"
+
+
+def _formula(counts) -> str:
+    return "".join(f"{k}{v if v > 1 else ''}" for k, v in sorted(counts.items()))
+
+
+def _identity_problems(d: Path, meta: dict):
+    """Is the entry the molecule it names?  Returns (contradictions, what cannot be
+    established, notes).  ``meta`` has passed _meta_problems.
+
+    Compared: the SMILES in meta.json with the index of the library, where there is
+    one (index.json next to the entry's directory: every name it records for this
+    directory); the atoms listed with the atoms of the SMILES; the charge with its
+    formal charge; and the bonds of the starting structure with its bonds, in any atom
+    order.  The structures of the records are compared in _examine.  Not compared, and
+    said in a note when the SMILES names them: stereochemistry and isotopes.  The
+    multiplicity is not compared (a SMILES does not fix the spin state)."""
+    from collections import Counter
+    refuse, unknown, notes = [], [], []
+    smi = meta["canonical_smiles"]
+    Chem = _chem()
+    if Chem is None:
+        return refuse, ["the structures could not be compared with the SMILES (RDKit is not "
+                        "installed), so that the entry is the molecule it names is not checked"], notes
+    mol = Chem.MolFromSmiles(smi)
+    if mol is None:
+        return [f"meta.json: canonical_smiles {smi!r} cannot be read as a SMILES"], unknown, notes
+    can = Chem.MolToSmiles(mol)
+    idx = Path(d).parent / "index.json"
+    if idx.exists():
+        try:
+            index = json.loads(idx.read_text())
+        except ValueError:
+            index = None
+        if not isinstance(index, dict):
+            refuse.append(f"{idx.name} of the library cannot be read")
+        else:
+            for key, name in index.items():
+                if name == Path(d).name and _canonical(Chem, key) != can:
+                    refuse.append(f"index.json of the library records {Path(d).name} as {key}, "
+                                  f"meta.json says {smi}")
+    molh = Chem.AddHs(mol)
+    want = Counter(a.GetSymbol() for a in molh.GetAtoms())
+    have = Counter(meta["symbols"])
+    if want != have:
+        refuse.append(f"meta.json: the atoms listed ({_formula(have)}) are not those of {smi} "
+                      f"({_formula(want)})")
+    if Chem.GetFormalCharge(mol) != meta["charge"]:
+        refuse.append(f"meta.json: charge is {meta['charge']}, the SMILES {smi} has formal charge "
+                      f"{Chem.GetFormalCharge(mol)}")
+    if want == have:
+        bad = _molecule_problem(Chem, smi, meta["symbols"], meta["coords"])
+        if bad:
+            (refuse if bad[0] == "refuse" else unknown).append("meta.json: " + bad[1])
+    if (any(b.GetStereo() != Chem.BondStereo.STEREONONE for b in mol.GetBonds())
+            or any(a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED for a in mol.GetAtoms())):
+        notes.append(f"{smi} names a stereoisomer; the structures are compared with it by atoms, "
+                     "charge and bonds only, so that they have this configuration is not checked")
+    if any(a.GetIsotope() for a in mol.GetAtoms()):
+        notes.append(f"{smi} names isotopes; hr1d uses the mass of the most abundant isotope of "
+                     "every element")
+    return refuse, unknown, notes
+
+
+def _bond_problems(where, symbols, geoms, ref) -> list[str]:
+    """Scan points whose bonds are not those of the frequency structure ``ref``."""
+    from .inertia import connectivity
+    bonded = connectivity(symbols, ref)
+    for k, g in enumerate(geoms, 1):
+        far, near = connectivity(symbols, g, BROKEN), connectivity(symbols, g, FORMED)
+        for i in range(len(symbols)):
+            lost, new = bonded[i] - far[i], near[i] - bonded[i]
+            if lost or new:
+                j = min(lost or new)
+                return [f"{where}: at point {k} the bonds are not those of the frequency structure "
+                        f"(atoms {i + 1} and {j + 1} are {'no longer' if lost else 'now'} bonded, by "
+                        "their distance): the scan left the molecule"]
+    return []
+
+
 def default_name(smiles: str) -> str:
     Chem, _, rd = _rdkit()
     mol = Chem.MolFromSmiles(smiles)
@@ -136,7 +299,16 @@ PROVENANCE_SCHEMA = 3
 #:
 #: verified   : all of the following held when the species was built
 #:              - meta.json is well formed and names a known backend
-#:              - only records of that backend are in the entry
+#:              - the entry is the molecule its SMILES names, as far as this can be
+#:                compared: the index of the library, where there is one, records
+#:                the directory under that SMILES; the atoms and the charge are those
+#:                of the SMILES; the starting structure and the structure of the
+#:                frequency record have its bonds (found from interatomic distances,
+#:                in any atom order); no scan point has other bonds than the
+#:                frequency structure.  Stereochemistry, isotopes and the spin state
+#:                are not compared
+#:              - only records of that backend are in the entry, and no scan record
+#:                without a rotor in meta.json
 #:              - the frequency record and one scan per rotor are present and hold
 #:                finite numbers of the right shape
 #:              - every record states its level, charge and multiplicity, and they
@@ -157,7 +329,9 @@ PROVENANCE_SCHEMA = 3
 #:              requires is not stated by the records and rests on the user's word
 #:              (``unverified`` lists what): a record that does not name its level or
 #:              the calculation it belongs to, a meta.json that does not name its
-#:              backend, a replaced mode given by hand.  Built only with
+#:              backend, a replaced mode given by hand, a structure whose bonds are
+#:              those of the SMILES only by another distance criterion than the usual
+#:              one (or no RDKit to compare them at all).  Built only with
 #:              accept_unverified / --accept-unverified.  An unverified entry may
 #:              also have rotors left harmonic.
 #:
@@ -251,7 +425,15 @@ def prepare(smiles: str, lib, name: str | None = None, method="B3LYP", basis="CB
     meta["rotors"] = [r for k, r in enumerate(meta["rotors"], 1) if k not in set(skip_rotors)]
     meta.update({"name": name, "method": method, "basis": basis, "step_deg": step, "backend": backend})
     if (d / "meta.json").exists():
-        old = json.loads((d / "meta.json").read_text())
+        try:
+            old = json.loads((d / "meta.json").read_text())
+        except ValueError:
+            old = None
+        if results and _meta_problems(old):
+            raise ValueError(
+                f"{d} already holds results ({', '.join(results[:4])}{', ...' if len(results) > 4 else ''}) "
+                "and a meta.json that cannot be used (" + "; ".join(_meta_problems(old)) + "). It is "
+                "not prepared again. Use another --name or --lib, or move that directory away.")
         if results and _identity(old) != _identity(meta):
             diff = {k: (v, _identity(meta)[k]) for k, v in _identity(old).items()
                     if v != _identity(meta)[k]}
@@ -331,6 +513,24 @@ def _foreign_records(d: Path, meta: dict) -> list[str]:
     if backend == "psi4" and g16_files:
         return [f"{d.name} holds Gaussian records ({', '.join(g16_files[:3])}) although meta.json "
                 "names the Psi4 backend: records of two programs are not mixed"]
+    return []
+
+
+def _stray_scans(d: Path, meta: dict) -> list[str]:
+    """Scan records in an entry for which meta.json names no rotor: a reason not to
+    use it.  A rotor taken out of meta.json after it was scanned would otherwise turn
+    into a harmonic oscillator without a word; a rotor left out on purpose at
+    preparation has no scan."""
+    name, n = meta.get("name", Path(d).name), len(meta.get("rotors") or [])
+    pat = (r"psi4_scan(\d+)\.json" if _backend_of(d, meta) == "psi4"
+           else re.escape(str(name)) + r"_scan(\d+)\.log")
+    stray = sorted(q.name for q in Path(d).iterdir()
+                   if re.fullmatch(pat, q.name) and not 1 <= int(re.fullmatch(pat, q.name).group(1)) <= n)
+    if stray:
+        return [f"{Path(d).name} holds scan record(s) for which meta.json names no rotor "
+                f"({', '.join(stray[:4])}): a rotor was taken out of meta.json after it was scanned, "
+                "or the files belong to another entry. To treat that torsion as a harmonic "
+                "oscillator on purpose, move the files away"]
     return []
 
 
@@ -447,11 +647,13 @@ def _examine(d: Path, meta: dict) -> dict:
              refuse  : contradictions; the entry must not be used
              unknown : things a record does not state, so that it cannot be verified
              notes   : why a scan is not usable
+             warnings: what is to be said whenever the entry is used (identity that
+                       is not compared: a stereoisomer, isotopes)
 
     Every comparison is written so that a value that is missing, mistyped or not
     finite fails it: "no difference found" is accepted only between two numbers.
     """
-    out = {"freq": None, "scans": [], "refuse": [], "unknown": [], "notes": []}
+    out = {"freq": None, "scans": [], "refuse": [], "unknown": [], "notes": [], "warnings": []}
     refuse, unknown = out["refuse"], out["unknown"]
     refuse += _meta_problems(meta)
     if refuse:
@@ -461,9 +663,22 @@ def _examine(d: Path, meta: dict) -> dict:
         unknown.append("meta.json does not name its backend")
     want_level = (str(meta.get("method", "")).lower(), str(meta.get("basis", "")).lower())
     step = None if meta.get("step_deg") is None else float(meta["step_deg"])
-    refuse += _foreign_records(d, meta)
+    refuse += _foreign_records(d, meta) or _stray_scans(d, meta)
     if refuse:
         return out
+    # is the entry the molecule it names?  (the structures of the records: below)
+    bad, open_, out["warnings"] = _identity_problems(d, meta)
+    refuse += bad
+    unknown += open_
+    if refuse:
+        return out
+    Chem = None if open_ else _chem()
+    smi = meta["canonical_smiles"]
+
+    def molecule(where, coords):
+        bad = None if Chem is None else _molecule_problem(Chem, smi, meta["symbols"], coords)
+        if bad:
+            (refuse if bad[0] == "refuse" else unknown).append(f"{where}: {bad[1]}")
 
     def state(where, charge, mult):
         for key, got in (("charge", charge), ("mult", mult)):
@@ -559,6 +774,9 @@ def _examine(d: Path, meta: dict) -> dict:
         refuse += shape(fp.name, freq)
         if refuse:
             return out
+        molecule(fp.name, freq["coords"])
+        if refuse:
+            return out
         level(fp.name, (freq.get("method"), freq.get("basis")))
         state(fp.name, freq.get("charge"), freq.get("mult"))
         fsha = _sha256(fp)
@@ -603,7 +821,8 @@ def _examine(d: Path, meta: dict) -> dict:
                 unknown.append(f"{p.name} holds no geometries, so the angles of its points "
                                "rest on their labels and cannot be measured")
             else:
-                refuse += _psi4_angle_problems(p.name, s["coords"], th, r["dihedral"], freq["coords"])
+                bad = _psi4_angle_problems(p.name, s["coords"], th, r["dihedral"], freq["coords"])
+                refuse += bad or _bond_problems(p.name, meta["symbols"], s["coords"], freq["coords"])
             out["scans"].append(s)
     else:
         from .gaussian import parse_log, parse_scan, scan_problems
@@ -623,6 +842,9 @@ def _examine(d: Path, meta: dict) -> dict:
                                 "after the frequencies)")
             return out
         refuse += shape(log.name, freq)
+        if refuse:
+            return out
+        molecule(log.name, freq["coords"])
         if refuse:
             return out
         level(log.name, _route_level(freq.get("route", "")))
@@ -651,6 +873,8 @@ def _examine(d: Path, meta: dict) -> dict:
                 grid(p.name, r, s["dihedral"], s["theta_deg"], float(s["step_deg"]), s["n_steps_requested"])
                 if list(s.get("symbols") or []) != list(meta["symbols"]):
                     refuse.append(f"{p.name}: atom order differs from meta.json")
+                else:
+                    refuse += _bond_problems(p.name, meta["symbols"], s["coords"], freq["coords"])
                 if not all(_num(e) for e in s["energy_hartree"]):
                     refuse.append(f"{p.name}: the scan energies are not finite numbers")
             out["scans"].append(s)
@@ -660,6 +884,13 @@ def _examine(d: Path, meta: dict) -> dict:
 
 RECORD_KEYS = ("schema", "status", "identity", "scale_request", "scale", "strict", "rotors_harmonic",
                "harmonic_reasons", "unverified", "warnings", "sources", "species_sha256")
+
+
+def _written(x) -> str:
+    """A record as it is written: two records are the same if this text is.  (Compared
+    as Python values, False equals 0 and 1.0 equals 1; a record holding false for a
+    charge is not the record this program writes.)"""
+    return json.dumps(x, sort_keys=True)
 
 
 def _status_of(unverified, harmonic) -> str:
@@ -700,7 +931,7 @@ def _record_problem(prov, meta: dict | None = None):
         labels = [r.get("label") for r in meta.get("rotors") or []]
         if not set(prov["rotors_harmonic"]) <= set(labels):
             return "its provenance record names rotors that are not in meta.json"
-        if prov["scale"] != _scale_for(meta, prov["scale_request"]):
+        if _written(prov["scale"]) != _written(_scale_for(meta, prov["scale_request"])):
             return "its provenance record gives scale factors that do not follow from its scale request"
     return None
 
@@ -724,6 +955,16 @@ def _species_problem(sp, meta: dict, prov: dict):
     replaces a mode, and the scale factors are those of the record."""
     if not isinstance(sp, dict) or not isinstance(sp.get("rotors"), list):
         return "species.json is not a species"
+    if sp.get("symbols") != list(meta["symbols"]) or sp.get("smiles") != meta["canonical_smiles"]:
+        return "species.json does not hold the atoms and the SMILES of meta.json"
+    xyz = numbers(sp.get("coords"), (len(meta["symbols"]), 3))
+    Chem = _chem()
+    if xyz is None:
+        return "species.json does not hold three finite numbers as coordinates for every atom"
+    if Chem is not None and _canonical(Chem, meta["canonical_smiles"]) is not None:
+        bad = _molecule_problem(Chem, meta["canonical_smiles"], meta["symbols"], xyz)
+        if bad and bad[0] == "refuse":
+            return "species.json: " + bad[1]
     want = [r.get("label") for r in meta.get("rotors") or [] if r.get("label") not in prov["rotors_harmonic"]]
     have = [r.get("label") if isinstance(r, dict) else None for r in sp["rotors"]]
     if have != want:
@@ -731,7 +972,7 @@ def _species_problem(sp, meta: dict, prov: dict):
                 f"(holds {have}, record: {want})")
     if not all(_num(r.get("frequency")) and r["frequency"] > 0 for r in sp["rotors"]):
         return "species.json holds a rotor that replaces no harmonic mode"
-    if sp.get("scale", {}) != prov["scale"]:
+    if _written(sp.get("scale", {})) != _written(prov["scale"]):
         return "species.json does not carry the scale factors of its record"
     if not _num(sp.get("energy_hartree")):
         return "species.json holds no finite electronic energy"
@@ -751,8 +992,9 @@ def _stale(d: Path, meta: dict, scale):
     prov, why = _read_provenance(d, meta)
     if prov is None:
         return why, [], None
-    if prov["identity"] != _identity(meta):
-        return "meta.json has changed since it was built", [], prov
+    if _written(prov["identity"]) != _written(_identity(meta)):
+        return ("its provenance record does not describe the entry as meta.json does (one of "
+                "them has changed since it was built)"), [], prov
     if prov["scale_request"] != scale:
         return f"it was built with scale={prov['scale_request']!r}, and {scale!r} is asked for", [], prov
     if prov["species_sha256"] != _sha256(d / "species.json"):
@@ -850,7 +1092,7 @@ def _build(d, scale="auto", strict=True, accept_unverified=False):
                   **({"mode": r["mode"]} if "mode" in r else {}),
                   "theta_deg": list(s["theta_deg"]), "energy_hartree": list(s["energy_hartree"])}
                  for r, s in zip(meta["rotors"], ex["scans"]) if r["label"] not in harmonic]
-        warn, rep = [], {}
+        warn, rep = list(ex["warnings"]), {}
         try:
             sp = build_species(freq, scans, label=label, scale=_scale_for(meta, scale),
                                messages=warn, report=rep)
@@ -953,13 +1195,15 @@ def collect(d, scale="auto", strict=True, accept_unverified=False) -> tuple[dict
     return sp, msgs
 
 
-CHECKED = ("the records name the level of theory, charge, multiplicity, atoms, dihedrals and scan "
+CHECKED = ("the structures have the atoms, the charge and the bonds of the SMILES; the records name "
+           "the level of theory, charge, multiplicity, atoms, dihedrals and scan "
            "grid of the entry; every number is finite; the frequency record holds the complete set "
            "of vibrations; every scan geometry is on its grid and every scan energy belongs to its "
            "final geometry; each hindered rotor replaces one harmonic mode that the normal modes "
            "single out")
 NOT_CHECKED = ("not checked, and yours to judge: that the calculations are right for your purpose "
-               "(conformer, convergence, method and basis), the rotor symmetry numbers, and whether a "
+               "(conformer, convergence, method and basis), stereochemistry, spin state and "
+               "isotopes, the rotor symmetry numbers, and whether a "
                "one-dimensional rotor is a fair model of each torsion")
 
 
@@ -980,8 +1224,15 @@ def status_text(prov: dict) -> str:
 def _find(lib: Path, can: str):
     """The directory of the entry for a canonical SMILES, or None.  Reads only."""
     lib = Path(lib)
-    index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
-    if can in index:
+    index = {}
+    if (lib / "index.json").exists():
+        try:
+            index = json.loads((lib / "index.json").read_text())
+        except ValueError:
+            index = None
+        if not isinstance(index, dict):
+            raise ValueError(f"{lib / 'index.json'} cannot be read as the index of a library")
+    if isinstance(index.get(can), str):
         dd = lib / index[can]
         if (dd / "meta.json").exists():
             return dd
@@ -990,10 +1241,99 @@ def _find(lib: Path, can: str):
                 f"{dd} holds results ({', '.join(_results(dd)[:4])}) but no meta.json, so what they "
                 "were computed for is not recorded. It is not used and not prepared again. Use "
                 "another --lib, or move that directory away.")
+    Chem = _chem()
     for mp in sorted(lib.glob("*/meta.json")):       # an entry made with `smiles prepare --name`
-        if json.loads(mp.read_text()).get("canonical_smiles") == can:
+        try:
+            named = json.loads(mp.read_text())
+        except ValueError:
+            continue
+        named = named.get("canonical_smiles") if isinstance(named, dict) else None
+        if named == can or (Chem is not None and _canonical(Chem, named) == can):
             return mp.parent
     return None
+
+
+def _locate(smiles: str, lib, backend, scale, prep):
+    """The checks of a request that write nothing and start nothing, shared by plan()
+    and ensure(): (canonical SMILES, directory or None, meta or None, reasons).
+
+    A request that cannot be met as it is put raises ValueError: an unknown backend
+    or scale, a scan step that cannot be used, a SMILES that cannot be read, an entry
+    that holds another molecule or was made with other settings.  ``reasons`` is not
+    empty if the entry itself cannot be used (meta.json unreadable or malformed, or
+    not the molecule it names): nothing is then built from it and nothing is started
+    in it."""
+    lib = Path(lib)
+    _check_scale(scale)
+    if backend not in BACKENDS:
+        raise ValueError(f"unknown backend {backend!r}; known backends: {', '.join(BACKENDS)}")
+    if "step" in prep and _step_problem(prep["step"]):
+        raise ValueError(_step_problem(prep["step"]))
+    Chem, _, _ = _rdkit()
+    can = _canonical(Chem, smiles)
+    if can is None:
+        raise ValueError(f"cannot parse SMILES {smiles!r}")
+    d = _find(lib, can)
+    if d is None:
+        return can, None, None, []
+    try:
+        meta = json.loads((d / "meta.json").read_text())
+    except ValueError:
+        return can, d, None, [f"{d / 'meta.json'} cannot be read"]
+    stop = _meta_problems(meta)
+    if stop:
+        return can, d, meta, stop
+    # the library entry must be this molecule, made with the settings now asked for
+    if _canonical(Chem, meta["canonical_smiles"]) != can:
+        raise ValueError(f"{d} holds {meta.get('canonical_smiles')}, not {can}: "
+                         "index.json points at the wrong entry.")
+    asked = {"backend": backend, **{k: prep[k] for k in ("method", "basis") if k in prep}}
+    diff = {k: (meta.get(k), v) for k, v in asked.items()
+            if str(meta.get(k)).lower() != str(v).lower()}
+    if "step" in prep and (meta.get("step_deg") is None
+                           or abs(float(meta["step_deg"]) - float(prep["step"])) > 1e-9):
+        diff["step_deg"] = (meta.get("step_deg"), prep["step"])
+    stop = _identity_problems(d, meta)[0]
+    if "skip_rotors" in prep and not stop:
+        # compared as chemical rotors, so that an entry numbered differently from RDKit
+        # (one prepared by hand) is not refused for its numbering
+        want = _rotor_classes(smiles, skip=prep["skip_rotors"])
+        have = _rotor_classes(smiles, meta)
+        if have is None:
+            raise ValueError(
+                f"{d}: the stored structure does not map onto {can} atom by atom, so the rotor "
+                "selection asked for cannot be compared with the entry's. Leave skip_rotors out to "
+                "take the entry's own rotors, or use another --lib.")
+        if want != have:
+            diff["rotors"] = ([r.get("label") for r in meta.get("rotors") or []],
+                              f"{len(want)} rotor(s) after skip_rotors={list(prep['skip_rotors'])}")
+    if diff:
+        raise ValueError(f"{d} holds {can} computed with different settings (stored, requested): "
+                         f"{diff}. Use another --lib, or remove that entry.")
+    return can, d, meta, stop
+
+
+def run_problems(d) -> list[str]:
+    """Why no Psi4 calculation may be started or continued in the entry <d> (empty
+    list: nothing stands in the way).  These are the refusals a collection of the
+    entry would give, found before anything is set up: a meta.json that cannot be
+    used, an entry that is not the molecule it names, records of another program,
+    records that contradict meta.json or each other, and results without the
+    frequency record they would belong to."""
+    d = Path(d)
+    try:
+        meta = json.loads((d / "meta.json").read_text())
+    except (OSError, ValueError):
+        return [f"{d / 'meta.json'} cannot be read"]
+    bad = _meta_problems(meta)
+    if bad or meta.get("backend") != "psi4":
+        return bad
+    bad = list(_examine(d, meta)["refuse"])
+    left = [n for n in _results(d) if n != "psi4_output.dat"]
+    if not bad and not (d / "psi4_freq.json").exists() and left:
+        bad.append(f"{d} holds {', '.join(left[:4])} but no psi4_freq.json: the entry is incomplete "
+                   "in a way a run does not leave behind")
+    return bad
 
 
 def scale_text(method, basis, scale) -> str:
@@ -1010,15 +1350,17 @@ def scale_text(method, basis, scale) -> str:
            if (str(method).lower(), str(basis).lower()) != ("b3lyp", "cbsb7") else ""))
 
 
-def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), **prep) -> list[str]:
+def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), scale="auto",
+         **prep) -> list[str]:
     """What ensure() would do for this SMILES, as lines of text.  Writes nothing and
-    starts nothing."""
-    Chem, _, _ = _rdkit()
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        raise ValueError(f"cannot parse SMILES {smiles!r}")
-    can = Chem.MolToSmiles(mol)
-    d = _find(Path(lib), can)
+    starts nothing.  The request is judged by the checks ensure() applies (_locate):
+    what ensure() would refuse with an error is refused here with the same error, and
+    an entry it would not use is reported as not used."""
+    can, d, meta, stop = _locate(smiles, lib, backend, scale, prep)
+    if d is not None and stop:
+        return [f"{can}: entry {d}",
+                "  next: nothing is built and nothing is started: the entry is not used ("
+                + "; ".join(stop) + ")"]
     if d is None:
         meta = from_smiles(smiles)
         rot = [r for k, r in enumerate(meta["rotors"], 1) if k not in set(skip_rotors)]
@@ -1033,20 +1375,24 @@ def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), **prep) 
             todo = ("Gaussian input files and a batch script will be written; no calculation is "
                     "started. Run them yourself, then repeat the command")
     else:
-        meta = json.loads((d / "meta.json").read_text())
-        rot, left = list(meta.get("rotors") or []), []
+        rot, left = list(meta["rotors"]), []
         where = f"entry {d}"
         res = _results(d)
         if (d / "species.json").exists():
             todo = ("a species is stored: it is checked against its records and reused, or rebuilt "
                     "from them; no calculation is started")
         elif _backend_of(d, meta) == "psi4" and not res:
+            n = int(round(360.0 / float(meta["step_deg"]))) if meta.get("step_deg") else None
             todo = ("a Psi4 calculation will start now, on this machine: optimisation, frequencies"
-                    + (f" and {len(rot)} relaxed scan(s)" if rot else "")
+                    + (f" and {len(rot)} relaxed scan(s)" + (f" of {n} optimisations each" if n else "")
+                       if rot else "")
                     if compute else "nothing is computed (compute=False)")
+        elif _backend_of(d, meta) == "psi4" and not (d / "psi4_freq.json").exists():
+            todo = (f"results are present ({', '.join(res[:3])}) but no psi4_freq.json: the entry is "
+                    "not used and no calculation is started")
         elif _backend_of(d, meta) == "psi4":
-            todo = (f"results are present ({', '.join(res[:3])}): they are collected; no calculation "
-                    f"is started. An interrupted run is resumed with `hr1d smiles run {d}`")
+            todo = (f"results are present ({', '.join(res[:3])}): they are checked and collected; no "
+                    f"calculation is started. An interrupted run is resumed with `hr1d smiles run {d}`")
         else:
             todo = ("the Gaussian output files present are read; no calculation is started"
                     if res else "the Gaussian inputs are there and have not been run; no "
@@ -1058,7 +1404,7 @@ def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), **prep) 
                    "starting point of the optimisation, not a conformer search at the level of theory")
     if not rot:
         out.append("  rotors: none found (no single bond outside a ring with two or more "
-                   "neighbours at each end)")
+                   "neighbours at each end)" if d is None else "  rotors: none in this entry")
     for r in rot:
         a, b, c, e = r["dihedral"]
         out.append(f"  rotor {r['label']}: scanned dihedral {a}-{b}-{c}-{e} (atom numbers), about bond "
@@ -1085,27 +1431,8 @@ def _rotor_classes(smiles: str, meta: dict | None = None, skip=()):
         bonds = [(r["dihedral"][1] - 1, r["dihedral"][2] - 1)
                  for k, r in enumerate(from_smiles(smiles)["rotors"], 1) if k not in set(skip)]
         return sorted(tuple(sorted((rank[i], rank[j]))) for i, j in bonds)
-    from .inertia import connectivity
-    adj = connectivity(meta["symbols"], meta["coords"])
-
-    def plain(symbols, bonds):          # element and connectivity only: no bond orders
-        m = Chem.RWMol()
-        for s in symbols:
-            a = Chem.Atom(s)
-            a.SetNoImplicit(True)
-            m.AddAtom(a)
-        for i, j in bonds:
-            m.AddBond(int(i), int(j), Chem.BondType.SINGLE)
-        m.UpdatePropertyCache(strict=False)
-        Chem.FastFindRings(m)
-        return m
-    stored = plain(meta["symbols"], {(i, j) for i, nb in enumerate(adj) for j in nb if i < j})
-    asked = plain([a.GetSymbol() for a in mol.GetAtoms()],
-                  {(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()})
-    if (stored.GetNumAtoms(), stored.GetNumBonds()) != (asked.GetNumAtoms(), asked.GetNumBonds()):
-        return None
-    match = stored.GetSubstructMatch(asked)       # match[k]: stored atom for SMILES atom k
-    if len(match) != asked.GetNumAtoms():
+    match = _graph_match(Chem, smiles, meta["symbols"], meta["coords"])   # stored atom for SMILES atom k
+    if match is None:
         return None
     back = {st: k for k, st in enumerate(match)}
     return sorted(tuple(sorted((rank[back[r["dihedral"][1] - 1]], rank[back[r["dihedral"][2] - 1]])))
@@ -1125,61 +1452,27 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
     Recovery never starts an electronic-structure calculation: the Psi4 backend runs
     only for an entry that holds no results at all, and not with ``compute=False``."""
     lib = Path(lib)
-    # the request is checked before anything is looked up, written or started
-    _check_scale(scale)
-    if backend not in BACKENDS:
-        raise ValueError(f"unknown backend {backend!r}; known backends: {', '.join(BACKENDS)}")
-    if "step" in prep and _step_problem(prep["step"]):
-        raise ValueError(_step_problem(prep["step"]))
-    Chem, _, _ = _rdkit()
-    mol = Chem.MolFromSmiles(smiles)
-    if mol is None:
-        raise ValueError(f"cannot parse SMILES {smiles!r}")
-    can = Chem.MolToSmiles(mol)
-    d = _find(lib, can)
+    # the request and the entry are checked before anything is written or started
+    can, d, meta, stop = _locate(smiles, lib, backend, scale, prep)
     if d is None:
         d = prepare(smiles, lib, backend=backend, **prep)
         index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
         index[can] = d.name
         (lib / "index.json").write_text(json.dumps(index, indent=1))
-    # the library entry must be this molecule, made with the settings now asked for
-    meta = json.loads((d / "meta.json").read_text())
-    if meta.get("canonical_smiles") != can:
-        raise ValueError(f"{d} holds {meta.get('canonical_smiles')}, not {can}: "
-                         "index.json points at the wrong entry.")
-    asked = {"backend": backend, **{k: prep[k] for k in ("method", "basis") if k in prep}}
-    diff = {k: (meta.get(k), v) for k, v in asked.items()
-            if str(meta.get(k)).lower() != str(v).lower()}
-    if "step" in prep and (meta.get("step_deg") is None
-                           or abs(float(meta["step_deg"]) - float(prep["step"])) > 1e-9):
-        diff["step_deg"] = (meta.get("step_deg"), prep["step"])
-    if "skip_rotors" in prep:
-        # compared as chemical rotors, so that an entry numbered differently from RDKit
-        # (one prepared by hand) is not refused for its numbering
-        want = _rotor_classes(smiles, skip=prep["skip_rotors"])
-        have = _rotor_classes(smiles, meta)
-        if have is None:
-            raise ValueError(
-                f"{d}: the stored structure does not map onto {can} atom by atom, so the rotor "
-                "selection asked for cannot be compared with the entry's. Leave skip_rotors out to "
-                "take the entry's own rotors, or use another --lib.")
-        if want != have:
-            diff["rotors"] = ([r.get("label") for r in meta.get("rotors") or []],
-                              f"{len(want)} rotor(s) after skip_rotors={list(prep['skip_rotors'])}")
-    if diff:
-        raise ValueError(f"{d} holds {can} computed with different settings (stored, requested): "
-                         f"{diff}. Use another --lib, or remove that entry.")
+        meta = json.loads((d / "meta.json").read_text())
+    elif stop:
+        return None, [m + ": the entry is not used" for m in stop] + [f"{can}: inputs are in {d}"]
     rebuilt_because = None
     if (d / "species.json").exists():
         # what a fresh collection would refuse is not served from an earlier build
         stop = _foreign_records(d, meta)
         why, notes, prov = (None, [], None) if stop else _stale(d, meta, scale)
-        if not stop and (why is None or _source_files(d, meta)):
-            stop = _meta_problems(meta)
+        stored = prov
         if stop:
             return None, [m + ": the entry is not used" for m in stop] + [f"{can}: inputs are in {d}"]
 
-        def permit():
+        def permit(prov=None):
+            prov = prov or stored
             if prov["status"] == "unverified" and not accept_unverified:
                 raise ValueError(
                     f"{d / 'species.json'} is marked unverified ({'; '.join(prov['unverified'])}). "
@@ -1215,19 +1508,21 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
         elif why is None:
             # every recorded source is present: the entry is built again from them
             # (nothing is written) and the stored species is used only if it is,
-            # to the byte, what they give now, with the same record
-            permit()
-            sp, msgs, reason, text, new = _build(d, scale, strict=not allow_partial,
-                                                 accept_unverified=accept_unverified)
+            # to the byte, what they give now, with the same record.  What the records
+            # give decides whether consent is needed, not what the stored record says:
+            # the build is made with every permission first, and the permissions asked
+            # for are then held against its result.
+            sp, msgs, reason, text, new = _build(d, scale, strict=False, accept_unverified=True)
             if reason == "refused":
                 return None, msgs + [f"{can}: inputs are in {d}"]
             if sp is not None:
                 # "strict" records the option of the build, not a property of the species
                 def same(a, b):
-                    return {k: v for k, v in a.items() if k != "strict"} == \
-                           {k: v for k, v in b.items() if k != "strict"}
+                    return _written({k: v for k, v in a.items() if k != "strict"}) == \
+                           _written({k: v for k, v in b.items() if k != "strict"})
                 if (text == (d / "species.json").read_text()
-                        and same(json.loads(json.dumps(new)), json.loads((d / PROVENANCE).read_text()))):
+                        and same(new, json.loads((d / PROVENANCE).read_text()))):
+                    permit(new)
                     return d / "species.json", msgs
                 why = "it is not what its source records give now, or its record is not theirs"
             else:

@@ -54,6 +54,19 @@ def numbers(x, shape=None):
 LINEAR_TOL = 1e-3
 
 
+def cm2(x) -> float:
+    """A frequency (cm^-1) as a species file holds it: two decimals.
+
+    This is the one rounding rule for frequencies: the list of a species, the
+    frequency a rotor names, and the groups of equal frequencies in the assignment of
+    modes to rotors are all formed with it, so that a value means the same mode
+    wherever it is written.  (It is NumPy's rule, round(100 x)/100 with ties to even,
+    which the frequency lists have always used.  Python's own round() decides a value
+    such as 250.015 by its binary expansion and gives 250.01 where this gives 250.02;
+    until round 8 of the review the rotor used one rule and the list the other.)"""
+    return float(np.round(np.float64(x), 2))
+
+
 def is_linear(coords) -> bool:
     """All atoms on one straight line (two or more atoms)."""
     xyz = np.asarray(coords, float)

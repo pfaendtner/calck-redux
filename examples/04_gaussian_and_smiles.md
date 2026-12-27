@@ -22,7 +22,7 @@ What is taken from the logs:
 | Quantity | Where it comes from |
 |---|---|
 | Geometry | last "Standard orientation" before the frequencies (or "Input orientation" with NoSymm) |
-| Electronic energy | last `SCF Done` (or `EUMP2`) before the frequencies; `--energy-log` takes it from another log, e.g. a higher-level single point |
+| Electronic energy | the one `SCF Done` (or, in an MP2 job, `EUMP2`) printed for the final geometry before the frequencies; none or more than one there, and the log is not used. `--energy-log` takes it from another SCF or MP2 log (for example a single point in a larger basis), which must end normally, have the same charge and multiplicity and print one final energy; a different geometry gives a note |
 | Frequencies, normal modes | the last frequency section; `Freq=HPModes` is read when present |
 | Charge, multiplicity | the `Charge = … Multiplicity = …` line |
 | External symmetry number | Gaussian's "Rotational symmetry number" (`--sigma-ext` overrides) |

@@ -1,0 +1,181 @@
+The 231 tests of tests/test_review_round8.py, run on an untouched copy of commit 16a6443 (the candidate the
+reviewer examined in its seventh round), with only that test file added.  Local Gaussian logs present.
+python 3.11.18, numpy 2.4.6, scipy 1.17.1, macOS arm64, default threads.  pytest -q -p no:cacheprovider --tb=line
+
+result: 126 failed, 105 passed in 92.50s (0:01:32)
+
+Classification of the 126 failures (by the respondent, from the error line of each; the lines are below):
+  108  B  behaviour: the candidate accepted, served or computed what the corrected code refuses or computes otherwise, or refused valid input
+   12  C  a Python error, or another message, where a clean refusal is expected
+    4  N  a note or a status that did not exist; no wrong number is shown by the failure
+    2  I  a function that did not exist (import or attribute error of the test itself)
+
+By test function (failures only):
+  test_relabelled_entry_is_not_served_as_another_isomer                          B:6
+  test_methane_is_not_accepted_as_the_name_of_a_nine_atom_record                 B:1
+  test_charge_of_the_entry_must_be_the_charge_of_the_smiles                      B:1
+  test_index_that_names_the_directory_otherwise_is_a_contradiction               B:1
+  test_structure_in_a_record_must_be_the_molecule_named                          B:2
+  test_gaussian_scan_point_with_other_bonds_is_refused                           B:1
+  test_stereo_named_in_the_smiles_is_said_not_to_be_compared                     N:1
+  test_without_the_means_to_compare_the_identity_is_unverified                   N:1
+  test_identity_that_one_bond_criterion_leaves_open_is_not_a_contradiction       N:1
+  test_scan_point_is_judged_against_the_frequency_structure_with_a_margin        B:1
+  test_species_passed_on_without_records_is_checked_for_identity_too             B:1
+  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries             B:6
+  test_two_rotors_at_rounding_boundaries                                         B:3
+  test_direct_build_and_one_rounding_rule                                        I:1
+  test_a_species_that_would_not_reload_as_assigned_is_not_written                I:1
+  test_second_final_energy_in_a_frequency_log_is_refused                         B:2
+  test_mp2_frequency_log_binds_the_correlated_energy                             B:1
+  test_energy_override_at_another_geometry_is_said                               N:1
+  test_energy_override_that_is_unfinished_or_ambiguous_is_refused                B:4
+  test_real_log_with_a_second_scf_line_after_line_2294                           B:1
+  test_real_log_as_override_without_its_final_termination                        B:1
+  test_route_that_does_not_name_a_recognised_energy_is_refused                   B:6
+  test_recognised_methods_are_read_in_every_spelling_of_the_route                B:12
+  test_printed_energy_of_another_kind_conflicts_with_the_route                   B:8
+  test_printed_rotational_symmetry_number_is_read_whole                          B:6
+  test_consent_is_decided_from_the_records_not_from_the_stored_status            B:1
+  test_stored_record_is_compared_with_the_entry_type_for_type                    B:5
+  test_malformed_rotor_list_is_refused_cleanly_everywhere                        C:10 B:2
+  test_scan_left_behind_by_a_rotor_no_longer_listed_is_not_ignored               B:1
+  test_plan_refuses_a_step_the_command_would_refuse                              C:2 B:3
+  test_plan_says_what_the_command_will_do                                        B:1
+  test_explicit_run_checks_the_entry_before_psi4_is_set_up                       B:5
+  test_automatic_run_checks_the_entry_before_the_backend                         B:5
+  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input      B:20
+  test_harmonic_oscillator_at_the_reviewers_two_points                           B:1
+
+The 105 that pass are positive controls (intact neighbours, equivalent SMILES, other atom orders, recognised
+routes, sound interrupted entries) and cases the candidate already refused.  A pass on the candidate can also
+reflect an earlier, unrelated refusal.  The counts are not counts of defects and say nothing about when a test
+was written.
+
+class  test  ->  error line (temporary paths shown as TMP)
+B  test_relabelled_entry_is_not_served_as_another_isomer[unchanged-psi4]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_relabelled_entry_is_not_served_as_another_isomer[unchanged-g16]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_relabelled_entry_is_not_served_as_another_isomer[removed-psi4]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_relabelled_entry_is_not_served_as_another_isomer[removed-g16]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_relabelled_entry_is_not_served_as_another_isomer[edited too-psi4]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_relabelled_entry_is_not_served_as_another_isomer[edited too-g16]  ->  tests/test_review_round8.py:81: AssertionError: ('COC', ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)'])
+B  test_methane_is_not_accepted_as_the_name_of_a_nine_atom_record  ->  tests/test_review_round8.py:95: AssertionError: ['ethanol: species.json rebuilt from the source records (meta.json has changed since it was built)']
+B  test_charge_of_the_entry_must_be_the_charge_of_the_smiles  ->  tests/test_review_round8.py:110: AssertionError: []
+B  test_index_that_names_the_directory_otherwise_is_a_contradiction  ->  tests/test_review_round8.py:154: AssertionError: ('COC', [])
+B  test_structure_in_a_record_must_be_the_molecule_named[frequency record]  ->  tests/test_review_round8.py:216: AssertionError: ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.44 only; the torsion is mixed with other motions']
+B  test_structure_in_a_record_must_be_the_molecule_named[one scan point]  ->  tests/test_review_round8.py:216: AssertionError: []
+B  test_gaussian_scan_point_with_other_bonds_is_refused  ->  tests/test_review_round8.py:46: AssertionError: ({}, ['external symmetry number 1 used; the geometry alone suggests 6'])
+N  test_stereo_named_in_the_smiles_is_said_not_to_be_compared  ->  tests/test_review_round8.py:245: AssertionError: []
+N  test_without_the_means_to_compare_the_identity_is_unverified  ->  tests/test_review_round8.py:256: AssertionError: []
+N  test_identity_that_one_bond_criterion_leaves_open_is_not_a_contradiction  ->  tests/test_review_round8.py:275: AssertionError: []
+B  test_scan_point_is_judged_against_the_frequency_structure_with_a_margin  ->  tests/test_review_round8.py:305: AssertionError: (1.6, [])
+B  test_species_passed_on_without_records_is_checked_for_identity_too  ->  tests/test_review_round8.py:322: AssertionError: assert PosixPath('TMP/test_species_passed_on_without0/ethanol/species.json') is None
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f0-at0]  ->  tests/test_review_round8.py:384: assert 250.01 == 250.02
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f1-at1]  ->  tests/test_review_round8.py:384: assert 250.01 == 250.02
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f4-at4]  ->  tests/test_review_round8.py:384: assert 250.03 == 250.02
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f5-at5]  ->  tests/test_review_round8.py:384: assert 250.03 == 250.02
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f10-at10]  ->  tests/test_review_round8.py:384: assert 1234.57 == 1234.56
+B  test_rotor_removes_the_mode_it_was_assigned_at_rounding_boundaries[f11-at11]  ->  tests/test_review_round8.py:384: assert 1234.57 == 1234.56
+B  test_two_rotors_at_rounding_boundaries[f0-at0]  ->  tests/test_review_round8.py:362: AssertionError: ([250.01, 250.02], [250.01, 250.02, 250.02, 591.0])
+B  test_two_rotors_at_rounding_boundaries[f1-at1]  ->  tests/test_review_round8.py:362: AssertionError: ([250.01, 250.02], [250.01, 250.02, 250.02, 591.0])
+B  test_two_rotors_at_rounding_boundaries[f2-at2]  ->  tests/test_review_round8.py:362: AssertionError: ([250.0, 250.01], [250.0, 250.01, 250.02, 591.0])
+I  test_direct_build_and_one_rounding_rule  ->  tests/test_review_round8.py:435: ImportError: cannot import name 'cm2' from 'hr1d.checks' (src/hr1d/checks.py)
+I  test_a_species_that_would_not_reload_as_assigned_is_not_written  ->  tests/test_review_round8.py:470: AttributeError: module 'hr1d.assign' has no attribute 'check_reload'
+B  test_second_final_energy_in_a_frequency_log_is_refused[-78.99996]  ->  tests/test_review_round8.py:500: Failed: DID NOT RAISE ValueError
+B  test_second_final_energy_in_a_frequency_log_is_refused[-79.0]  ->  tests/test_review_round8.py:500: Failed: DID NOT RAISE ValueError
+B  test_mp2_frequency_log_binds_the_correlated_energy  ->  tests/test_review_round8.py:557: Failed: DID NOT RAISE ValueError
+N  test_energy_override_at_another_geometry_is_said  ->  tests/test_review_round8.py:633: AssertionError: moved
+B  test_energy_override_that_is_unfinished_or_ambiguous_is_refused[final termination cut]  ->  tests/test_review_round8.py:664: AssertionError: wrote TMP/test_energy_override_that_is_u0/direct.json: 8 atoms, 18 real modes, 0 imaginary, multiplicity 1, external symmetry number 1
+B  test_energy_override_that_is_unfinished_or_ambiguous_is_refused[second energy]  ->  tests/test_review_round8.py:664: AssertionError: wrote TMP/test_energy_override_that_is_u1/direct.json: 8 atoms, 18 real modes, 0 imaginary, multiplicity 1, external symmetry number 1
+B  test_energy_override_that_is_unfinished_or_ambiguous_is_refused[energy job unfinished]  ->  tests/test_review_round8.py:664: AssertionError: wrote TMP/test_energy_override_that_is_u2/direct.json: 8 atoms, 18 real modes, 0 imaginary, multiplicity 1, external symmetry number 1
+B  test_energy_override_that_is_unfinished_or_ambiguous_is_refused[other charge]  ->  tests/test_review_round8.py:664: AssertionError: wrote TMP/test_energy_override_that_is_u5/direct.json: 8 atoms, 18 real modes, 0 imaginary, multiplicity 1, external symmetry number 1
+B  test_real_log_with_a_second_scf_line_after_line_2294  ->  tests/test_review_round8.py:46: AssertionError: ({}, ['rotor 4-3: best matching mode (87.5 cm-1) has squared overlap 0.30 only; the torsion is mixed with other motions'])
+B  test_real_log_as_override_without_its_final_termination  ->  tests/test_review_round8.py:698: Failed: DID NOT RAISE SystemExit
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P Opt,CCSD(T)/STO-3G Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P B2GPPLYP/CBSB7 Opt Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P XYZ99/CBSB7 Opt Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P Opt Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P B3LYP/CBSB7 MP2/CBSB7 Opt Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_route_that_does_not_name_a_recognised_energy_is_refused[#P Opt=(CalcFC),QCISD(T)/6-31G(d) Freq]  ->  tests/test_review_round8.py:716: Failed: DID NOT RAISE ValueError
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P {}/CBSB7 Opt Freq-MP2=Full-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P {}/CBSB7 Opt Freq-mp2=(fc,direct)-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-MP2-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-UMP2-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-ROMP2-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-MP2(Full)-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-MP2=Full-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#P Opt,Freq,{}/CBSB7-mp2=(fc,direct)-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[# opt freq {}/6-31G(d,p)-MP2=Full-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[# opt freq {}/6-31G(d,p)-mp2=(fc,direct)-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#N Geom=AllCheck Guess=TCheck SCRF=Check GenChk {}/6-311G(2d,d,p) Freq-MP2=Full-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_recognised_methods_are_read_in_every_spelling_of_the_route[#N Geom=AllCheck Guess=TCheck SCRF=Check GenChk {}/6-311G(2d,d,p) Freq-mp2=(fc,direct)-mp2]  ->  src/hr1d/gaussian.py:141: ValueError: the route names no MP2 calculation, but the file prints MP2 energies: which energy belongs to the job cannot be told
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[frequency log- CCSD(T)= -1.503123D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[frequency log- E(CORR)=     -79.4567]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[frequency log- EUMP3=      -0.79512D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[frequency log- E2(B2PLYP) =    -0.11D+00 E(B2PLYP) =    -0.79D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[scan- CCSD(T)= -1.503123D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[scan- E(CORR)=     -79.4567]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[scan- EUMP3=      -0.79512D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_energy_of_another_kind_conflicts_with_the_route[scan- E2(B2PLYP) =    -0.11D+00 E(B2PLYP) =    -0.79D+02]  ->  tests/test_review_round8.py:751: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ 2.9.-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ 2.9-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ 0.-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ -2.-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ **.-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_printed_rotational_symmetry_number_is_read_whole[ 2e0.-False]  ->  tests/test_review_round8.py:771: Failed: DID NOT RAISE ValueError
+B  test_consent_is_decided_from_the_records_not_from_the_stored_status  ->  src/hr1d/smiles.py:1184: ValueError: TMP/test_consent_is_decided_from_t0/ethane/species.json is marked unverified (bogus). It is used only with accept_unverified=True (--accept-unverified).
+B  test_stored_record_is_compared_with_the_entry_type_for_type[charge-False]  ->  tests/test_review_round8.py:826: AssertionError: assert <class 'bool'> is <class 'int'>
+B  test_stored_record_is_compared_with_the_entry_type_for_type[mult-True]  ->  tests/test_review_round8.py:826: AssertionError: assert <class 'bool'> is <class 'int'>
+B  test_stored_record_is_compared_with_the_entry_type_for_type[mult-1.0]  ->  tests/test_review_round8.py:826: AssertionError: assert <class 'float'> is <class 'int'>
+B  test_stored_record_is_compared_with_the_entry_type_for_type[charge-0.0]  ->  tests/test_review_round8.py:826: AssertionError: assert <class 'float'> is <class 'int'>
+B  test_stored_record_is_compared_with_the_entry_type_for_type[step_deg-30]  ->  tests/test_review_round8.py:826: AssertionError: assert <class 'int'> is <class 'float'>
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-rotors0]  ->  src/hr1d/smiles.py:700: AttributeError: 'NoneType' object has no attribute 'get'
+B  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-None]  ->  tests/test_review_round8.py:853: AssertionError: ['CC: C2H6 charge 0, multiplicity 1, 8 atoms; entry TMP a species is stored: it is checked against its records an
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-none]  ->  src/hr1d/smiles.py:700: AttributeError: 'str' object has no attribute 'get'
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-rotors3]  ->  src/hr1d/smiles.py:700: AttributeError: 'list' object has no attribute 'get'
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-rotors4]  ->  src/hr1d/smiles.py:700: AttributeError: 'int' object has no attribute 'get'
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[True-rotors5]  ->  src/hr1d/smiles.py:700: AttributeError: 'str' object has no attribute 'get'
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-rotors0]  ->  src/hr1d/smiles.py:1063: TypeError: 'NoneType' object is not subscriptable
+B  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-None]  ->  tests/test_review_round8.py:853: AssertionError: ['CC: C2H6 charge 0, multiplicity 1, 8 atoms; entry TMP/test_malformed_rotor_list_is_r7/ethane`']
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-none]  ->  src/hr1d/smiles.py:1063: TypeError: string indices must be integers, not 'str'
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-rotors3]  ->  src/hr1d/smiles.py:1063: TypeError: list indices must be integers or slices, not str
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-rotors4]  ->  src/hr1d/smiles.py:1063: TypeError: 'int' object is not subscriptable
+C  test_malformed_rotor_list_is_refused_cleanly_everywhere[False-rotors5]  ->  src/hr1d/smiles.py:1063: TypeError: string indices must be integers, not 'str'
+B  test_scan_left_behind_by_a_rotor_no_longer_listed_is_not_ignored  ->  tests/test_review_round8.py:876: AssertionError: []
+C  test_plan_refuses_a_step_the_command_would_refuse[0]  ->  src/hr1d/smiles.py:1027: ZeroDivisionError: float division by zero
+B  test_plan_refuses_a_step_the_command_would_refuse[-30]  ->  tests/test_review_round8.py:894: Failed: DID NOT RAISE SystemExit
+C  test_plan_refuses_a_step_the_command_would_refuse[nan]  ->  tests/test_review_round8.py:897: AssertionError: assert ('cannot convert float NaN to integer' not in (0, None) and 'step' in 'cannot convert float NaN to integer')
+B  test_plan_refuses_a_step_the_command_would_refuse[50]  ->  tests/test_review_round8.py:894: Failed: DID NOT RAISE SystemExit
+B  test_plan_refuses_a_step_the_command_would_refuse[0.01]  ->  tests/test_review_round8.py:894: Failed: DID NOT RAISE SystemExit
+B  test_plan_says_what_the_command_will_do  ->  tests/test_review_round8.py:914: Failed: DID NOT RAISE SystemExit
+B  test_explicit_run_checks_the_entry_before_psi4_is_set_up[other level in the frequency record]  ->  tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+B  test_explicit_run_checks_the_entry_before_psi4_is_set_up[scan without a frequency record]  ->  tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+B  test_explicit_run_checks_the_entry_before_psi4_is_set_up[unknown field]  ->  tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+B  test_explicit_run_checks_the_entry_before_psi4_is_set_up[damaged scan]  ->  tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+B  test_explicit_run_checks_the_entry_before_psi4_is_set_up[relabelled]  ->  tests/test_review_round8.py:967: AssertionError: assert {'label': 'COC (B3LYP/CBSB7)', 'symbols': ['C', 'C', 'O', 'H', 'H', 'H', ...], 'coords': [[-0.971499, 0.302055, 0.1238...0.596639], [-1.351049, 0.461459, -0.890859], ...], 'f
+B  test_automatic_run_checks_the_entry_before_the_backend[edit0]  ->  tests/test_review_round8.py:1005: AssertionError: assert ([(PosixPath('...6O_89b394'),)] == []
+B  test_automatic_run_checks_the_entry_before_the_backend[edit1]  ->  tests/test_review_round8.py:1005: AssertionError: assert ([(PosixPath('...6O_89b394'),)] == []
+B  test_automatic_run_checks_the_entry_before_the_backend[edit2]  ->  tests/test_review_round8.py:1005: AssertionError: assert ([(PosixPath('...6O_89b394'),)] == []
+B  test_automatic_run_checks_the_entry_before_the_backend[edit3]  ->  tests/test_review_round8.py:1005: AssertionError: assert ([(PosixPath('...6O_89b394'),)] == []
+B  test_automatic_run_checks_the_entry_before_the_backend[edit4]  ->  tests/test_review_round8.py:1005: AssertionError: assert ([(PosixPath('...6O_89b394'),)] == []
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+308-1.0-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+308-1.0-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-1.0-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-1.0-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-1.4387-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-1.4387-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[8.988465674311579e+307-0.6-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[8.988465674311579e+307-0.6-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+308-0.001-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+308-0.001-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[5e-324-1.7976931348623157e+308-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[5e-324-1.7976931348623157e+308-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.0-5e-324-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.0-5e-324-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-5e-324-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1.7976931348623157e+308-5e-324-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+300-1e-300-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e+300-1e-300-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e-300-1e+300-True]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_gives_numbers_or_an_error_for_every_finite_input[1e-300-1e+300-False]  ->  tests/test_review_round8.py:1033: AssertionError: ('S', nan)
+B  test_harmonic_oscillator_at_the_reviewers_two_points  ->  tests/test_review_round8.py:1043: assert (nan, nan, 0.0, 0.0) == (0.0, 0.0, 0.0, 0.0)

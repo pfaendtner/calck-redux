@@ -1,0 +1,13 @@
+# tree: working tree of 16a6443
+pass 1: run_all.sh exit 0
+pass 2: run_all.sh exit 0
+## after pass 1
+T=298.15: dH -18.633892730 (delta +0.000e+00)  dG -6.984633282 (delta +0.000e+00)  lnk_f -45.249423604 (delta +0.000e+00)  lnk_r -12.401412004 (delta +0.000e+00)
+T=600.0: dH -17.698094339 (delta +0.000e+00)  dG 4.478102996 (delta +0.000e+00)  lnk_f -38.143374548 (delta +0.000e+00)  lnk_r 9.549795665 (delta +0.000e+00)
+T=1000.0: dH -16.330222325 (delta +0.000e+00)  dG 18.879929845 (delta +0.000e+00)  lnk_f -34.650473490 (delta +0.000e+00)  lnk_r 18.276839087 (delta +0.000e+00)
+## after pass 2
+T=298.15: dH -18.633892730 (delta +0.000e+00)  dG -6.984633282 (delta +0.000e+00)  lnk_f -45.249423604 (delta +0.000e+00)  lnk_r -12.401412004 (delta +0.000e+00)
+T=600.0: dH -17.698094339 (delta +0.000e+00)  dG 4.478102996 (delta +0.000e+00)  lnk_f -38.143374548 (delta +0.000e+00)  lnk_r 9.549795665 (delta +0.000e+00)
+T=1000.0: dH -16.330222325 (delta +0.000e+00)  dG 18.879929845 (delta +0.000e+00)  lnk_f -34.650473490 (delta +0.000e+00)  lnk_r 18.276839087 (delta +0.000e+00)
+RESULT: PASS (example files identical; dH, dG within 1e-6 kcal/mol; ln k within 1e-10; both passes exit 0)
+f1 replay exit 0

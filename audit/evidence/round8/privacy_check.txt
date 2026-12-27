@@ -1,0 +1,11 @@
+Search of the files changed or added in round 8 (git diff --name-only and untracked files, play/ left out;
+44 files, this file not among them) for local user names, home and temporary paths, the cluster's name and
+e-mail addresses other than noreply.  Patterns: a local user name in two spellings, the home-directory prefix of
+macOS, the two temporary-directory prefixes of macOS, an institutional mail domain, the name of a cluster, and
+any e-mail address.
+
+matches:
+(end; empty = none)
+
+Names of people in the changed text: the first author, the authors of the 2007 paper and of cited methods (read by
+the respondent in the diff; no automatic check can do this).

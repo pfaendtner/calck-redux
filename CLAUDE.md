@@ -26,7 +26,7 @@ conda activate hr1d
 pytest -q
 ```
 
-The tests take a few seconds. The environment includes Psi4, geomeTRIC and
+The tests take a few minutes. The environment includes Psi4, geomeTRIC and
 RDKit. A first reaction from SMILES, computed locally with Psi4 (a few
 minutes on a laptop):
 
@@ -104,24 +104,29 @@ starting that.
   finished). `AUDIT.md` records the findings, who checked what, what was
   corrected and what is still open; `audit/` holds the responses, the
   checks and the evidence behind them. The reviewer's assessment after
-  six rounds has two parts, and they should be kept apart in any answer.
+  seven rounds has two parts, and they should be kept apart in any answer.
   The reproduction: a substantial partial reproduction of the paper. The
   software: the archived workflow passes (tests, regeneration, value
-  comparisons); not shown to be generally reliable; and the first 0.4.0
-  candidate was not accepted for release, because the molecular library
-  still marked as "verified" a Gaussian scan point whose energy came from
-  an earlier optimisation step, a replaced mode that the normal modes
-  left open, and an entry whose rotating group had been changed after the
-  build. The corrections made after the sixth round keep the version
-  number 0.4.0 (not committed when this was written) and have not been
-  retested. Do not describe the paper as fully reproduced or the software
+  comparisons) and the named acceptance controls passed; not shown to be
+  generally reliable; and neither 0.4.0 candidate was accepted for
+  release. The second (commit `16a6443`, not pushed) was held in round 7
+  because three cases outside the named controls gave a wrong species
+  without a refusal: a library entry relabelled as another molecule and
+  served under that name, a replaced mode that changed when the species
+  file was written (two rounding rules for frequencies), and a Gaussian
+  frequency log with two different final energies. The corrections made
+  after the seventh round keep the version number 0.4.0 (not committed
+  when this was written) and have not been retested. Do not describe the paper as fully reproduced or the software
   as generally validated, and do not describe a correction as verified by
   the reviewer unless `AUDIT.md` says it was retested.
 - `MANUSCRIPT.md` Sect. 9 describes the review process; Sect. 5.7 lists
   what the software refuses, what it only warns about, which behaviour
   changed during the review, and what is still not checked. The tests
-  cover the cases listed there, not every invalid input; four times
-  during the review a passing suite was followed by new counterexamples.
+  cover the cases listed there, not every invalid input; five times
+  during the review a passing suite was followed by new counterexamples,
+  the fifth time with the agreed acceptance list included. Statements in
+  these files about what the software checks describe the cases that were
+  tested; do not turn them into "always" or "never".
 - The saddle character of the six re-optimised transition-state
   geometries (`MANUSCRIPT.md` Sect. 3.7) is not established: the reviewed
   outputs show no final constrained Hessian analysis. The first author
@@ -170,7 +175,7 @@ starting that.
   their own level of theory, as Psi4 records of earlier versions; needs
   `--accept-unverified`; also a replaced mode given by hand in `meta.json`
   that the normal modes do not confirm). The source records are compared
-  with the entry before a species is built and again at every lookup when
+  with the entry before a species is built and again at a lookup when
   they are present, and a contradiction is refused. In the tree after
   0.3.0 (record schema 3) "verified" means: the records state the entry's
   level, charge, multiplicity, atoms, dihedrals and grid; every number is
@@ -179,10 +184,20 @@ starting that.
   within 0.05°, every scan energy was evaluated at the final geometry of
   its point, and the scan finished; every rotor replaces exactly one
   harmonic mode, and no other assignment that removes a different set of
-  frequencies fits the normal modes equally well. The software shows this
+  frequencies fits the normal modes equally well. After the seventh round
+  it also means: the structures of the entry have the atoms, the charge
+  and the bonds of its SMILES (bonds from interatomic distances, any atom
+  order), the library index, if there is one, lists the entry under that
+  SMILES, every scan point has the bonds of the frequency structure, a
+  Gaussian frequency log prints exactly one energy for its final
+  geometry, and the species file, read back, removes the assigned
+  frequencies. Bonds that fit the SMILES only under another distance
+  criterion, or a missing RDKit, make the entry unverified, not refused.
+  The software shows this
   status as "record checks passed"; use those words, and say what is not
   checked (conformer, convergence, method, rotor choice and symmetry
-  numbers). A scan off its grid is refused;
+  numbers; stereochemistry, isotopes, bond orders and the spin state are
+  not compared with the SMILES). A scan off its grid is refused;
   an unfinished scan or a rotor without an identifiable mode stops the
   build unless the rotor is left harmonic on request. The same angle
   check applies to Psi4 scans, whose records hold the geometry of every
@@ -196,8 +211,20 @@ starting that.
   refused. Recovery never starts a calculation, and an interrupted Psi4
   run is continued with `hr1d smiles run DIRECTORY`, not by repeating
   `hr1d rxn`. The reasons for a partial or
-  unverified status and the warnings of the build are repeated at every
-  lookup. Pass such messages on.
+  unverified status and the warnings of the build are repeated at a
+  lookup (shown for the cases tested; a lookup that cannot repeat the
+  build repeats what the record holds). Pass such messages on.
+- The Gaussian reader takes the method from the route line and reads SCF
+  energies (Hartree-Fock and the functionals in
+  `hr1d.gaussian.SCF_METHODS`) and MP2 energies. A route it cannot place
+  is refused; that includes functionals missing from its list. The first
+  route of a file decides, so a file that chains jobs at different levels
+  is not supported. Do not say that every unsupported method is refused:
+  the recognition was tested on the spellings in
+  `tests/test_review_round8.py`.
+- `hr1d rxn --plan` checks the request and the library with the code of
+  the real command and starts nothing. It does not predict whether a
+  calculation will succeed.
 - On commit `41b1f09` or earlier (package version 0.2.0), `bash reproduce/run_all.sh` removes the
   electronic energy from `examples/data/species_C.json`, and `hr1d
   reaction` then gives a wrong ΔH and ΔG without an error (`AUDIT.md`,
@@ -209,7 +236,9 @@ starting that.
   and sixth rounds are version 0.4.0 (decided by the first author on
   27 December 2026): record schema 3, and further input that 0.3.0
   accepted is refused (migration table: `audit/response_round6.md`,
-  Sect. 8, which replaces the earlier one). The trees the
+  Sect. 8, which replaces the earlier one; the reviewer's corrections to
+  it and the further refusals of the seventh-round corrections are in
+  `audit/response_round7.md`, Sect. 8). The trees the
   reviewer examined in rounds 3 and 4 were uncommitted states between the
   two and are identified by the reviewer's file hashes, not by a commit.
 - `PROGRESS.md` is the record of the process. The conversations between the

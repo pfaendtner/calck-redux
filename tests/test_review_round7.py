@@ -804,13 +804,20 @@ def test_atoms_and_linear_molecules_have_their_own_counts(tmp_path, monkeypatch)
     for smiles, name, coords, freqs in (
             ("[He]", "he", [[0.0, 0.0, 0.0]], []),
             ("[H][H]", "h2", [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]], [4400.0]),
-            ("O=C=O", "co2", [[0.0, 0.0, 0.0], [0.0, 0.0, 1.16], [0.0, 0.0, -1.16]], [667.0, 667.0, 1333.0, 2349.0])):
+            # (atom order of the SMILES: O, C, O.  Until round 8 the carbon was written at
+            # an end, which is C-O-O; the comparison of structure and SMILES refused it)
+            ("O=C=O", "co2", [[0.0, 0.0, -1.16], [0.0, 0.0, 0.0], [0.0, 0.0, 1.16]], [667.0, 667.0, 1333.0, 2349.0])):
         d = _bare(S, tmp_path, smiles, name, coords, freqs)
         sp, msgs = S.collect(d)
         assert sp is not None and _prov(d)["status"] == "verified", (name, msgs)
-    d = _bare(S, tmp_path / "x", "O=C=O", "co2", [[0.0, 0.0, 0.0], [0.0, 0.0, 1.16], [0.0, 0.0, -1.16]],
+    d = _bare(S, tmp_path / "x", "O=C=O", "co2", [[0.0, 0.0, -1.16], [0.0, 0.0, 0.0], [0.0, 0.0, 1.16]],
               [667.0, 1333.0, 2349.0])                       # 3N - 6 for a linear molecule: one is missing
-    assert S.collect(d)[0] is None
+    sp, msgs = S.collect(d)
+    assert sp is None and any("normal vibrations" in m for m in msgs), msgs
+    d = _bare(S, tmp_path / "y", "O=C=O", "co2", [[0.0, 0.0, 0.0], [0.0, 0.0, 1.16], [0.0, 0.0, -1.16]],
+              [667.0, 667.0, 1333.0, 2349.0])                # C-O-O: not the molecule named
+    sp, msgs = S.collect(d)
+    assert sp is None and any("not the molecule" in m for m in msgs), msgs
 
 
 @pytest.mark.parametrize("value", [True, False, "5.0", float("nan"), 0.0, -1.0])

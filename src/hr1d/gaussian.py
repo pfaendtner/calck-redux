@@ -89,9 +89,9 @@ def _orientations(lines, path="log"):
     return out, cut
 
 
-def route_level(route: str):
-    """(method, basis) in lower case from a Gaussian route line, or None if no
-    method/basis token can be read.  Parentheses are kept, so 6-31G(d,p) stays whole."""
+def route_tokens(route: str) -> list:
+    """The keywords of a route line: separated by blanks or commas, with whatever
+    stands in parentheses kept whole (6-31G(d,p), Opt=(CalcFC,TS), CCSD(T))."""
     toks, cur, depth = [], "", 0
     for ch in route + " ":
         if ch == "(":
@@ -104,7 +104,13 @@ def route_level(route: str):
             cur = ""
         else:
             cur += ch
-    for tok in toks:
+    return toks
+
+
+def route_level(route: str):
+    """(method, basis) in lower case from a Gaussian route line, or None if no
+    method/basis token can be read.  Parentheses are kept, so 6-31G(d,p) stays whole."""
+    for tok in route_tokens(route):
         tok = tok.lstrip("#")
         parts = tok.split("/")
         if len(parts) >= 2 and parts[0] and parts[1] and "=" not in parts[0] and "(" not in parts[0]:
@@ -118,29 +124,81 @@ def route_level(route: str):
 _NOT_READ = re.compile(r"^(r|u|ro)?(mp[3-5]|ci[sd]|cc[sd]|qci|bd(\(|$)|cas|cbs-|g[1-4]|w1|eom|sac-ci|"
                        r"b2plyp|mpw2plyp|dsd|pbe0dh|pbeqidh|oniom|td(\(|=|$))")
 
+#: Methods whose energy is the "SCF Done" value: Hartree-Fock and the density
+#: functionals named here (Gaussian keywords, lower case; an R, U or RO in front and
+#: an LC- prefix are allowed).  The list is closed on purpose: a method that is not
+#: on it is not taken to be an SCF method, because a double hybrid or a correlated
+#: method prints an SCF energy as well.
+_EXCHANGE = "s xa b pw91 mpw g96 pbe o tpss revtpss brx pkzb wpbeh pbeh".split()
+_CORRELATION = "vwn vwn5 lyp pl p86 pw91 b95 pbe tpss revtpss kcis brc pkzb vp86 v5lyp".split()
+SCF_METHODS = frozenset(
+    "hf lsda svwn svwn5 b3lyp b3p86 b3pw91 b1b95 b1lyp mpw1pw91 mpw1lyp mpw1pbe mpw3pbe b98 b971 "
+    "b972 pbe1pbe hseh1pbe hse1pbe hse2pbe pbeh1pbe o3lyp x3lyp bhandh bhandhlyp tpssh thcthhyb apf "
+    "apfd b97d b97d3 hcth hcth93 hcth147 hcth407 thcth vsxc m05 m052x m06 m06hf m062x m06l m08hx "
+    "m11 m11l mn12l mn12sx mn15 mn15l n12 n12sx sogga11 sogga11x pw6b95 pw6b95d3 bmk wb97 wb97x "
+    "wb97xd cam-b3lyp lc-wpbe lc-whpbe lc-wpbeh".split()) | frozenset(
+    x + c for x in _EXCHANGE for c in _CORRELATION)
+
+_MP2 = re.compile(r"(r|u|ro)?mp2(\(.*\)|=\S+)?")      # MP2, UMP2, MP2(Full), MP2=Full, MP2=(FC,Direct)
+#: Printed energies of other kinds than SCF and MP2.  A file that holds one is not a
+#: plain SCF or MP2 job, whatever its route says.
+_OTHER_ENERGY = re.compile(
+    r"EUMP[3-5]\s*=|UMP4\(\w+\)\s*=|E\(CORR\)\s*=|E\(CI\w*\)\s*=|CCSD\(T\)\s*=|QCISD\(T\)\s*=|"
+    r"E\([A-Za-z0-9]*PLYP[A-Za-z0-9]*\)\s*=|E\(CBS-|ONIOM: extrapolated energy|E\(TD-HF/TD-DFT\)")
+
+
+def _scf_method(m: str) -> bool:
+    for name in (m, re.sub(r"^(ro|r|u)", "", m)):
+        if name in SCF_METHODS or (name.startswith("lc-") and name[3:] in SCF_METHODS):
+            return True
+    return False
+
 
 def energy_kind(route: str, lines=()) -> str:
-    """Which printed energy is the energy of the job: "scf" (HF and density
-    functionals: the "SCF Done" line) or "mp2" (the EUMP2 value).  Decided from the
-    route; a route that names another correlated or composite method is refused, and
-    so is a file whose route says SCF but which prints MP2 energies.  With no route at
-    all the lines decide (MP2 if any EUMP2 value is printed)."""
-    has_mp2 = any("EUMP2 =" in ln for ln in lines)
-    methods = [t.lstrip("#").split("/")[0].lower() for t in route.split()]
-    methods = [m for m in methods if m]
-    for m in methods:
+    """Which printed energy is the energy of the job: "scf" (HF and the density
+    functionals of SCF_METHODS: the "SCF Done" line) or "mp2" (the EUMP2 value).
+
+    Decided from the route, read keyword by keyword (blanks and commas separate).
+    Nothing is assumed: a route that names another correlated or composite method, a
+    method that is not recognised, no method at all, or both an SCF method and MP2, is
+    refused; so is a file that prints an energy of another kind than its route names
+    (MP2 or other correlated energies in an SCF job, other correlated energies in an
+    MP2 job)."""
+    kinds, unknown = set(), []
+    for tok in route_tokens(route):
+        t = tok.lstrip("#").lower()
+        m = t.split("/")[0]
+        if not m:
+            continue
         if _NOT_READ.match(m):
             raise ValueError(
                 f"the energy of a {m.upper()} calculation is not read by hr1d (only SCF and MP2 "
                 "energies are): the electronic energy would be taken from the wrong line")
-    if any(re.fullmatch(r"(r|u|ro)?mp2(\(.*\))?", m) for m in methods):
-        return "mp2"
-    if not methods:
-        return "mp2" if has_mp2 else "scf"
-    if has_mp2:
-        raise ValueError("the route names no MP2 calculation, but the file prints MP2 energies: "
-                         "which energy belongs to the job cannot be told")
-    return "scf"
+        if _MP2.fullmatch(m):
+            kinds.add("mp2")
+        elif _scf_method(m):
+            kinds.add("scf")
+        elif "/" in t and "=" not in m and "(" not in m:
+            unknown.append(m)                      # a method/basis keyword of a method not known
+    if unknown:
+        raise ValueError(
+            f"the route names the method {', '.join(u.upper() for u in unknown)}, which hr1d does "
+            "not recognise: which printed energy is the energy of the job cannot be told, and "
+            "none is taken (recognised: HF, MP2 and the density functionals listed in "
+            "hr1d.gaussian.SCF_METHODS)")
+    if len(kinds) != 1:
+        raise ValueError(
+            ("the route names both an SCF method and MP2" if kinds else
+             "no method is named in the route" + ("" if route.strip() else " (no route line was found)"))
+            + ": which printed energy is the energy of the job cannot be told, and none is taken")
+    (kind,) = kinds
+    for n, ln in enumerate(lines):
+        if _OTHER_ENERGY.search(ln) or (kind == "scf" and "EUMP2 =" in ln):
+            raise ValueError(
+                f"the route names {'an SCF' if kind == 'scf' else 'an MP2'} calculation, but the "
+                f"file prints an energy of another kind (line {n + 1}: {ln.strip()[:60]!r}): which "
+                "energy belongs to the job cannot be told")
+    return kind
 
 
 def _energies(lines, kind="scf"):
@@ -174,9 +232,15 @@ def _header(lines) -> dict:
                     break
                 r += more[1:].rstrip("\n")
             d["route"] = r.strip()
-        m = re.search(r"Rotational symmetry number\s+(\d+)", ln)
+        m = re.search(r"Rotational symmetry number\s*(\S*)", ln)
         if m:
-            d["sigma_ext"] = int(m.group(1))
+            # the whole printed value, as Gaussian writes it ("  2."); the digits in
+            # front of a decimal point were once taken for it (2.9 read as 2)
+            tok = m.group(1)[:-1] if m.group(1).endswith(".") else m.group(1)
+            if not (re.fullmatch(r"\d+", tok) and int(tok) >= 1):
+                raise ValueError(f"line {n + 1}: the rotational symmetry number printed is not a "
+                                 f"whole number >= 1 ({m.group(1)!r})")
+            d["sigma_ext"] = int(tok)
         if not d["version"]:
             m = re.search(r"Gaussian (\d\d),\s+Revision\s+(\S+?),", ln)
             if m:
@@ -223,10 +287,31 @@ def _frequencies(lines, natom):
 
 
 def parse_log(path) -> dict:
-    """Parse an Opt+Freq (or Freq) log.  Coordinates are those the normal
-    modes refer to (the last geometry printed before the frequencies)."""
+    """Parse an Opt+Freq, Freq or single-point log.  Coordinates are those the
+    normal modes refer to (the last geometry printed before the frequencies).
+
+    The energy.  A log may hold several jobs one after the other (an optimisation and
+    then the frequencies; linked jobs), each closed by a termination line.  The energy
+    returned is that of one job: the one that printed the frequencies or, in a file
+    without frequencies, the last one that printed a geometry or an energy.  Within
+    that job it is the energy of the job's kind (SCF, or MP2) printed after the last
+    geometry (and before the frequencies).  Exactly one such energy must be there:
+
+      none   energy_hartree is None.  The energies of earlier jobs and of earlier
+             steps of an optimisation belong to other structures or other jobs and are
+             not taken in its place.  (An optimisation alone prints its final geometry
+             once more after the last energy, so it has none; use the frequency job or
+             a single point.)
+      two    refused (ValueError), also when the values are equal: which of them is
+             the energy of the structure cannot be told from the file.
+
+    energy_ended_normally says whether that job closed with a normal termination
+    line of its own; a termination line of an earlier job does not count."""
     lines = Path(path).read_text(errors="replace").splitlines()
-    d = _header(lines)
+    try:
+        d = _header(lines)
+    except ValueError as e:
+        raise ValueError(f"{path}: {e}") from None
     geos, cut = _orientations(lines, path)
     if not geos:
         raise ValueError(f"{path}: no geometry found; is this a Gaussian log file?")
@@ -244,20 +329,29 @@ def parse_log(path) -> dict:
         en = _energies(lines, kind)
     except ValueError as e:
         raise ValueError(f"{path}: {e}") from None
-    # the energy of the structure is the one evaluated at it: the last energy printed
-    # after the last geometry (before the frequencies, if there are any).  An energy
-    # printed before that geometry belongs to an earlier structure and is not taken.
-    last_geo = max(g[0] for g in (before or geos))
-    en = [e for n, e in en if n > last_geo and (fline is None or n < fline)]
     ends, error = _terminations(lines)
+    stops = sorted(set(ends) | {n for n, ln in enumerate(lines) if _ERROR_END.match(ln)})
+    # the job the energy is taken from: lines (start, stop], closed by line ``stop``
+    anchor = fline if fline is not None else max([g[0] for g in geos] + [n for n, _ in en])
+    start = max((n for n in stops if n < anchor), default=-1)
+    stop = min((n for n in stops if n > anchor), default=None)
+    limit = fline if fline is not None else (len(lines) if stop is None else stop)
+    last_geo = max((g[0] for g in geos if start < g[0] < limit), default=start)
+    found = [(n, e) for n, e in en if last_geo < n < limit]
+    if len(found) > 1:
+        raise ValueError(
+            f"{path}: {len(found)} energies are printed for the final geometry (lines "
+            f"{', '.join(str(n + 1) for n, _ in found)}): which of them is the energy of the "
+            "structure cannot be told; the file is not used")
+    closed = stop is not None and stop in ends and not cut
     d.update({"symbols": sym, "coords": xyz,
-              "energy_hartree": en[-1] if en else None, "energy_kind": kind,
+              "energy_hartree": found[0][1] if found else None, "energy_kind": kind,
+              "energy_ended_normally": bool(found and closed),
               "frequencies": freqs, "modes": modes,
               "normal_termination": len(ends),
               "error_termination": error,
               # the job that printed the frequencies ran to its end
-              "frequencies_ended_normally": bool(fline is not None and ends and ends[-1] > fline
-                                                 and not error and not cut),
+              "frequencies_ended_normally": bool(fline is not None and closed and not error),
               "truncated": cut,
               "path": str(path)})
     if freqs is None:
@@ -267,11 +361,14 @@ def parse_log(path) -> dict:
 
 #: Largest difference (degrees) between the measured dihedral of a scan point and
 #: the angle requested for it that is still taken as "on the grid".  Gaussian holds
-#: the scanned dihedral fixed and prints coordinates to 1e-6 Angstrom, which moves a
-#: dihedral recomputed from the printed geometry by about 1e-4 to 1e-3 degrees (the
-#: four stored scans: at most 2.5e-4).  0.05 degrees is some 50 to 200 times that,
-#: and 200 times smaller than the finest step in ordinary use (10 degrees), so that
-#: neither a rounding effect nor a point at a wrong grid angle is misjudged.
+#: the scanned dihedral fixed, and the dihedral recomputed from the printed geometry
+#: differs from the requested angle by a small amount: in the four stored scans by
+#: at most 0.00013039 to 0.00025253 degrees.  The six decimals of the printed
+#: coordinates are a likely contribution; that they are the whole cause has not been
+#: shown.  0.05 degrees is about 200 times the largest deviation seen and 200 times
+#: smaller than the finest step in ordinary use (10 degrees), so that neither a
+#: deviation of this size nor a point at a wrong grid angle is misjudged.  Scans
+#: finer than those stored have not been tested against this limit.
 SCAN_ANGLE_TOL_DEG = 0.05
 #: A scan step must be at least this many times the angle tolerance (1 degree for
 #: the default), so that a point cannot be within the tolerance of two grid angles.

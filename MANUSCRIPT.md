@@ -20,21 +20,26 @@ and 5.6, which depend on it by construction. Some printed values of the
 paper are inputs to this work rather than targets: the reduced moments 31.1
 and 14.1 used for Table 2, and the frequencies and scale factors it quotes.
 
-An independent review of this work (OpenAI Codex, six rounds on 26 and
+An independent review of this work (OpenAI Codex, seven rounds on 26 and
 27 December 2026) found errors in earlier versions of this text and defects
 in the software. Its assessment has two parts, which are kept apart here.
 On the reproduction: a substantial partial reproduction of the 2007 paper,
 unchanged since its first round; the stored example and the sampled
 energies can be used within the limits stated in Sects. 3 and 7. On the
 software: the archived workflow passes (the tests, the regeneration, the
-reduced moments and the reporting cells it checked), but in its sixth
-round the reviewer did not accept the 0.4.0 candidate for release, because
-the library that builds species automatically still marked as "verified"
-three kinds of entry whose records did not support the thermochemistry (a
-Gaussian scan energy taken from an earlier optimisation step, a replaced
-mode that the normal modes left open, and a rotating group that had been
-changed after the build). This revision answers the sixth round, keeps the
-version number 0.4.0, and has not been retested. The review is not
+reduced moments and the reporting cells it checked), but neither 0.4.0
+candidate was accepted for release. In its sixth round the reviewer found
+that the library that builds species automatically still marked as
+"verified" three kinds of entry whose records did not support the
+thermochemistry (a Gaussian scan energy taken from an earlier optimisation
+step, a replaced mode that the normal modes left open, and a rotating
+group that had been changed after the build). In its seventh round, on the
+second candidate (commit `16a6443`), the named acceptance controls passed,
+and three further cases outside them gave a wrong species without a
+refusal: a library entry relabelled as another molecule, a rotor whose
+replaced mode changed when the species file was written, and a Gaussian
+frequency log with two different final energies. This revision answers the
+seventh round, keeps the version number 0.4.0, and has not been retested. The review is not
 finished, and no human scientist has yet checked the figure comparisons.
 Open scientific questions are listed in Sect. 7 and are not closed by
 these corrections. Sect. 9 describes the review; the record is in
@@ -860,11 +865,13 @@ than its geometry, an assignment of the replaced mode in which a duplicate
 hid an equally good different frequency, and a rotating group changed in
 the metadata after the build, each again marked verified). The third step
 is version 0.3.0, which the reviewer retested in its fifth round; the
-fourth is the 0.4.0 candidate it retested in its sixth; the fifth,
-described at the end of this section, keeps the version number 0.4.0 and
-has not been retested. The controls are in `tests/test_core.py` (section
-"input checks"), `tests/test_review_round4.py` to
-`tests/test_review_round7.py` and `tests/test_psi4_scan_geometry.py`; each
+fourth is the first 0.4.0 candidate, which it retested in its sixth; the
+fifth is the second 0.4.0 candidate (commit `16a6443`), which it retested
+in its seventh; the sixth, described at the end of this section, keeps the
+version number 0.4.0 and has not been retested. The controls are in
+`tests/test_core.py` (section "input checks"),
+`tests/test_review_round4.py` to `tests/test_review_round8.py` and
+`tests/test_psi4_scan_geometry.py`; each
 negative control has a positive one beside it. Statements in the
 description of the first four steps below that turned out too broad (that
 every value is checked for its type, that every warning is repeated at a
@@ -1266,8 +1273,11 @@ value is unchanged (Sect. 5.4), and none of the other inputs listed occurs
 in this work.
 
 **Fifth step (after the reviewer's sixth round; version number still
-0.4.0; not retested).** The reviewer's three release-blocking findings and
-the further ones, with what was done. Checks: `audit/checks/chk7.py`
+0.4.0; commit `16a6443`; retested in the reviewer's seventh round).** The
+reviewer's three release-blocking findings and the further ones, with what
+was done. The retest confirmed the named controls of this step and found
+that several of its statements were wider than the code (marked "round 7"
+below, and taken up in the sixth step). Checks: `audit/checks/chk7.py`
 (before and after in `audit/evidence/round7/`), tests in
 `tests/test_review_round7.py`.
 
@@ -1287,7 +1297,11 @@ finite number, makes the scan unusable, at whichever point it occurs. Only
 SCF energies (Hartree-Fock and density-functional) and MP2 energies are
 read, the second when the route asks for MP2; a log of another correlated
 or composite method is refused, because the reader does not know which of
-its energies belongs to the scan. Charge and multiplicity are no longer
+its energies belongs to the scan. (Round 7: that refusal held for the
+methods tested by name and not in general. A route written with commas,
+`#P Opt,CCSD(T)/STO-3G`, and the functional B2GPPLYP were read as SCF, the
+first even with a CCSD(T) energy printed after each SCF energy. See the
+sixth step.) Charge and multiplicity are no longer
 assumed to be 0 and 1 when a log does not state them. A termination is
 recognised by Gaussian's own line, not by the words "Normal termination"
 anywhere in the text. The three stored Opt+Freq logs and the four stored
@@ -1334,10 +1348,16 @@ and the permissions it needs) is what building the entry again from those
 records and its `meta.json` returns. The implementation is that sentence:
 one routine builds a species from an entry without writing anything; a
 lookup runs it and uses the stored files only if they are identical to its
-result, and writes the new result otherwise. The reviewer's cases are
-therefore no longer possible in that situation: a status changed to
-"verified" in the record alone, and a warning deleted from the record,
-are both replaced by the result of the build. When some or all source
+result, and writes the new result otherwise. The reviewer's two cases, a
+status changed to "verified" in the record alone and a warning deleted
+from the record, are then replaced by the result of the build. (Round 7:
+the rule as stated did not hold everywhere. A stored status changed to
+"unverified" made the lookup ask for consent that a fresh build did not
+need, because the permission was decided from the stored record before the
+build was repeated; a recorded charge changed from 0 to `false` survived a
+lookup, because the comparison was not sensitive to type; and a rotor list
+holding `null` ended in a Python error at lookup where collection refused
+it cleanly. None of the three gave a wrong number. See the sixth step.) When some or all source
 records are absent, the build cannot be repeated; the entry then stands
 on its stored record, and the lookup says so in a message that names
 what cannot be re-examined. A record that is altered together with its
@@ -1358,7 +1378,10 @@ species file by hand, where `top` remains available.
 *Types and completeness.* Coordinates, energies, frequencies and normal
 modes are checked as they stand in the file, before any conversion: text
 and `True`/`False` are not numbers. An external symmetry number must be a
-whole number (2.9 was written as 2 with a warning naming 2.9). A
+whole number (2.9 was written as 2 with a warning naming 2.9). (Round 7:
+this was checked for a number given by the user, not for the rotational
+symmetry number that a Gaussian log prints, of which only the leading
+digits were read: a printed 2.9 became 2. See the sixth step.) A
 frequency record must hold all vibrations of its molecule: 3N − 6, or
 3N − 5 for a linear one, with linearity decided from the structure; the
 reviewer's record with one frequency out of 18 was marked verified. A
@@ -1376,11 +1399,17 @@ energy zero at x = 710, S and Cv zero at 746, Cv "not a number" at 10¹⁵⁵).
 ln q is computed directly when q itself is not informative (q overflowed
 at x = 10⁻³¹², giving an infinite ln q where the value is 718.40655). The
 reference is a 420-digit decimal evaluation, independent of the package's
-exponential. For ln 2 ≤ x < 300 with the zero-point energy included, the
-only case the package itself uses, every returned number is bit for bit
-what it was. One deliberate change inside that range: with
-`include_zpe=False`, ln q is computed directly instead of as the logarithm
-of a rounded q and can differ in its last digits.
+exponential. For ln 2 ≤ x < 300 with the default scale factors and the
+zero-point energy included, every returned number is bit for bit what it
+was (the reviewer confirmed this at 4,097 points in its seventh round).
+That statement is about this comparison only: the package also evaluates
+oscillators outside that range (any mode below about 144 cm⁻¹ at 298.15 K
+has x < ln 2), where the values were compared with the high-precision
+reference and not bit for bit with the earlier code. One deliberate change
+inside the range: with `include_zpe=False`, ln q is computed directly
+instead of as the logarithm of a rounded q and can differ in its last
+digits. (Round 7: at x = 10³⁰⁸ and at the largest finite number, with the
+zero-point energy off, S and Cv were "not a number". See the sixth step.)
 
 *Commands.* `hr1d rxn` prints, before anything is written or started, the
 settings in effect (with "no frequency scaling" spelled out when the level
@@ -1388,7 +1417,9 @@ is not B3LYP/CBSB7), the rotors of each species with atom numbers and
 symmetry numbers, and whether a calculation will start; `--plan` prints
 this and stops. `hr1d smiles run` refuses an entry that was not prepared
 for Psi4, and so does the backend itself (before, it started Psi4 in a
-Gaussian entry). `hr1d g16` refuses a frequency log whose frequency job
+Gaussian entry). (Round 7: the plan did not check the request as the real
+command does, and `hr1d smiles run` set up the optimiser in entries that
+collection would refuse. See the sixth step.) `hr1d g16` refuses a frequency log whose frequency job
 did not end normally; before, a normal ending of the optimisation earlier
 in the same file was enough, and a species file was written without a
 warning. The status of a species is shown as "record checks passed" with
@@ -1418,8 +1449,9 @@ new behaviour of each case, and what to do, in the migration table of
 `audit/response_round6.md` (Sect. 8), which replaces the one in
 `audit/response_round5.md` and corrects it; it was made by running the
 same inputs on copies of the two commits, of the first 0.4.0 candidate
-and on this revision (`audit/checks/chk6_migrate.py`,
-`chk7_migrate.py`). In short: a reaction with a species that
+and on the fifth step (`audit/checks/chk6_migrate.py`,
+`chk7_migrate.py`); the reviewer's corrections to that table, and the
+changes of the sixth step, are in `audit/response_round7.md`, Sect. 8. In short: a reaction with a species that
 has no electronic energy stops (0.2.0 used zero); `pressure` in a species
 file is read, and a reaction between species of different standard
 pressures stops; `scale_zpe = 0` and an imaginary frequency of zero are
@@ -1445,7 +1477,20 @@ record without the full number of vibrations; a Gaussian log without its
 charge and multiplicity (unverified), with an energy that is not SCF or
 MP2 (refused), or with a scan point lacking its own final energy
 (refused); a frequency job that did not end normally in `hr1d g16`
-(refused); `hr1d smiles run` in a Gaussian entry (refused). A Psi4 entry
+(refused); `hr1d smiles run` in a Gaussian entry (refused). New in the
+sixth step: a library entry whose structures, charge, atoms or index do
+not agree with its SMILES (refused), or whose bonds agree with it only
+under another distance criterion (unverified); a scan point whose bonds
+are not those of the frequency structure (refused); a scan record without
+a rotor in `meta.json` (refused); a Gaussian log with no, or more than
+one, energy for its final geometry (no energy is taken; the library and
+`hr1d g16` then stop); a route whose method the reader does not recognise,
+including density functionals that are not on its list (refused; they
+were read as SCF before); a printed rotational symmetry number that is not
+a whole number (refused); an `--energy-log` file that did not end
+normally, has another charge or multiplicity, or more than one final
+energy (refused); a harmonic-oscillator result that a floating-point
+number cannot hold (an error where "not a number" was returned). A Psi4 entry
 whose run was interrupted is not continued by repeating `hr1d rxn`; that
 has been so in every version, and the message now names the command that
 continues it (`hr1d smiles run DIRECTORY`). Not a change against 0.2.0:
@@ -1453,6 +1498,140 @@ continues it (`hr1d smiles run DIRECTORY`). Not a change against 0.2.0:
 scan unit had been inserted in the middle in an unpublished intermediate
 state of the review and now comes after the older arguments, followed by
 `mode`.
+
+**Sixth step (after the reviewer's seventh round; version number still
+0.4.0; not retested).** In its seventh round the reviewer confirmed the
+named controls of the fifth step and then found, outside them, three cases
+in which supported input gave a wrong species without a refusal, and a
+number of smaller ones. Each was repeated here on an untouched copy of
+commit `16a6443` before anything was changed (`audit/checks/chk8.py`, with
+its output before and after in `audit/evidence/round8/`); the tests are in
+`tests/test_review_round8.py`.
+
+*The entry is the molecule its SMILES names.* The library had compared the
+records of an entry with its `meta.json`, and never the `meta.json` with
+the molecule. The reviewer changed the SMILES in the `meta.json` of the
+real ethanol entry to that of dimethyl ether (the same atoms) and added
+the entry to the index under that name; a reaction of dimethyl ether was
+then computed from ethanol's records, marked "record checks passed"
+(ΔH 20.273 and ΔG 11.053 kcal/mol, ΔS 30.922 cal mol⁻¹ K⁻¹ at 298.15 K
+for the stored example reaction; repeated here). A nine-atom record was
+also accepted for the SMILES `C`. Now an entry is compared with its SMILES
+in what a structure can show: the elements and their counts, the formal
+charge, and the bonds, which are found from the interatomic distances
+(below 1.3 times the sum of the covalent radii, the criterion that already
+decides the rotating groups) and matched to the graph of the SMILES in any
+atom order. This is done for the starting structure, for the structure of
+the frequency record and for the structure in the species file, and every
+scan point must have the bonds of the frequency structure (a bond longer
+than 1.5 times the sum of the radii, or a new contact below 1.15 times,
+counts as a change). Where a library has an index, the directory must be
+listed there under the SMILES of the entry and under no other. A
+contradiction is a refusal. Two outcomes are kept apart from it. If the
+bonds agree with the SMILES only under a tighter or looser criterion (1.2
+or 1.4), the identity is not established, and the entry is unverified
+with that reason. If RDKit is not installed, nothing can be compared, and
+the entry is unverified likewise. Another spelling of the same SMILES
+(`OCC` for `CCO`) is the same molecule, and so is a record with the atoms
+in another order than RDKit would give. What is not compared:
+stereochemistry, isotopes, bond orders and the spin state. Two
+stereoisomers are one entry as far as these checks go; a SMILES that names
+stereochemistry or an isotope produces a note that says so, stored with
+the build and repeated at a lookup. The check rests on a distance
+criterion and cannot be better than it; it was tested on the molecules of
+the stored libraries and on made-up controls, not on strained rings,
+hydrogen-bonded complexes or transition structures. One of this work's own
+earlier tests contained a structure that was not its molecule (a carbon
+dioxide written with the atoms in the order C, O, O at the coordinates of
+O, C, O); the new check refused it, and the test's input was corrected.
+
+*One rounding rule for frequencies.* A rotor in a species file names the
+mode it replaces by its frequency to two decimals. The frequency list was
+rounded with NumPy and the rotor's own frequency with Python's `round`,
+which differ for some values that lie between two hundredths as binary
+numbers: 250.015 became 250.01 in the rotor and 250.02 in the list. With
+neighbouring modes at 250.01 and 250.015 cm⁻¹ the species file then
+removed the mode next to the one the normal modes had singled out, and the
+entry was marked verified. In this work's four-atom control the entropy at
+300 K was 58.6791721267 where the assigned mode gives 58.6792427346
+cal mol⁻¹ K⁻¹ (the reviewer's own control has other numbers); with two
+rotors, modes 1 and 2 were removed in place of 2 and 3. Now one function
+rounds every frequency that is written or compared, with the rule the
+lists always used, so the files written before are unchanged. In addition
+every species that the library or `build_species` produces is read back
+as a user would read it, and the frequencies it removes are compared with
+the assignment; a difference stops the build. The mode's position is not
+written to the file: with one rule the frequency determines the set of
+removed frequencies, and the read-back check tests exactly that.
+
+*One energy for the final geometry of a Gaussian frequency log.* The
+reader for frequency logs took the last SCF energy before the frequencies.
+The reviewer added a second, different SCF line after the final one of the
+stored log of C: the library built a verified species with −1077.09021028
+in place of −1077.09025028 hartree (repeated on the local log). And
+`hr1d g16 --energy-log` accepted a log whose final termination line had
+been cut, on the strength of the termination of the optimisation before
+it. The reader now divides a file into its jobs at Gaussian's termination
+lines, takes the job that printed the frequencies (without frequencies:
+the last job that holds a geometry or an energy), and in it the energies
+of the job's kind printed after its last geometry. Exactly one must be
+there. None, or two or more even if equal, and no energy is taken, with
+the line numbers in the message; the library and `hr1d g16` then stop.
+The energies of the earlier optimisation steps are passed over as before,
+and the three stored frequency logs give the species files they gave. An
+energy log must end normally in the job that printed its energy, state the
+charge and multiplicity of the frequency log, and hold one final energy;
+if its geometry differs from the frequency structure (interatomic
+distances by more than 0.001 Å) it is used with a note. Limits: the first
+route of a file decides the level and the kind of energy for the whole
+file, so a file that chains jobs at different levels is not supported; a
+log of an optimisation alone gives no energy.
+
+*Which energy a route asks for.* The kind of energy is no longer assumed
+to be SCF when nothing else is recognised. The route is read at blanks and
+at commas; the method must be Hartree-Fock, one of the density functionals
+the reader lists (`hr1d.gaussian.SCF_METHODS`) or MP2. An unrecognised
+method, no method, or both kinds is a refusal, and so is a log that prints
+an energy of another kind than its route (CCSD(T), MP3 to MP5, a
+double-hybrid correction, CBS, ONIOM, an excited state, or an MP2 energy
+in an SCF job). This is recognition of what the reader supports and a
+refusal of what it cannot place. It is not a guarantee about every route
+that Gaussian accepts: the spellings tested are those in the test file,
+and a functional that is missing from the list is refused although its
+energy is an SCF energy.
+
+*Smaller corrections.* The rotational symmetry number printed by Gaussian
+is read as a whole token and must be a whole number of at least 1 (2.9 is
+refused, where 2 had been taken). When all source records are present, the
+permission a lookup needs is decided from the species it has just rebuilt
+and no longer from the stored status. Stored and rebuilt records are
+compared with their types, so that `false` is not 0. The shape of
+`meta.json` is checked before anything in it is used (a rotor list holding
+`null` is a refusal, where it had been a Python error). A scan record for
+which `meta.json` names no rotor makes the entry unusable, which separates
+a rotor that was taken out of the metadata after its scan from a rotor
+list that is deliberately empty. `--plan` checks the request with the code
+the real command uses: a step of 0 or −30 and a Gaussian request over a
+Psi4 entry are refused with the same message as in a run (before: a
+division by zero, a plan of −12 optimisations, and an announcement of
+Psi4). `hr1d smiles run`, the automatic run of `hr1d rxn` and the backend
+itself examine the entry and the records already in it before Psi4 is set
+up, and refuse what collection would refuse (before, the optimiser was
+reached with Hartree-Fock frequencies in a B3LYP entry, with an orphaned
+scan, and with an unknown field). The harmonic oscillator returns zero for
+the vanishing tails at any finite x, and an error if a result cannot be
+held by a floating-point number; it does not return "not a number".
+
+*What this step refuses that was accepted before*, apart from the faulty
+cases: Gaussian logs of density functionals that are not on the reader's
+list; a Gaussian log that prints the energy of its final geometry twice; a
+library entry with scan files that no rotor refers to; an entry whose
+directory the index lists under another SMILES; and a hand-made library
+entry without a starting structure. Each gives a message that names the
+reason.
+
+No value of the stored examples changes in this step
+(`audit/evidence/round8/values_compare.txt`).
 
 Unchanged: the physical model and its defaults, the definitions of I(2,1),
 I(2,2) and I(2,3), and the numerical settings (I(2,3), 1001 grid points,
@@ -1620,8 +1799,11 @@ paper-pair experiment), and about 0.31 million model output tokens.
 
 This section describes how this work was reviewed and what the review
 changed. The review is not finished: the corrections made in answer to its
-sixth round have not been retested, and nothing in this revision should be
-read as verified by the reviewer unless it says so. This work's side of the
+seventh round have not been retested, and nothing in this revision should
+be read as verified by the reviewer unless it says so. Statements such as
+"this revision" and "uncommitted" in the table of Sect. 9.2 describe each
+state at the time its response was written; the state the reviewer
+examined in its seventh round is a commit (`16a6443`, not pushed). This work's side of the
 record (responses, check scripts, evidence files) is in `AUDIT.md` and
 `audit/`. The reviewer's own record (its calculations, logs, digitised
 figures and source images) is in its audit directory, which is not part of
@@ -1643,10 +1825,10 @@ several discrepancies may never be resolved without the 2007 records.
   examined the implementation and the results, and its technical
   assessment preceded its reading of this manuscript; diagnostics it
   developed later (shifted angles, other atomic masses, truncation instead
-  of rounding) were exploratory, and rounds 2 to 5 were informed
+  of rounding) were exploratory, and rounds 2 to 7 were informed
   follow-ups. From its second round on it also read the author's checkout,
   including local files that are not in the repository, without writing to
-  it; in its fourth and fifth rounds it ran its tests and replays in copies.
+  it; from its fourth round on it ran its tests and replays in copies.
 * **Respondent.** Claude Fable 5.2, the model that produced this work, in a
   session other than the one that built it. It was instructed to treat each
   finding as a claim to test and not to defend the earlier work. That the
@@ -1690,8 +1872,10 @@ done in 2007.
 | 5, review | commit `8bbe6cd` (version 0.3.0), in the reviewer's own copies | 106 tests, the 40 new controls, two regeneration passes, 510 inertia comparisons and 134 reporting cells confirmed; most round-4 software findings resolved; stored data, examples and results unchanged. New counterexamples in the library, three of which ended in a species marked verified (a Gaussian scan with a repeated block; a frequency record without normal modes; a build record whose reasons had been removed); smaller findings on scan restart, the harmonic oscillator at extreme arguments, the gate and the meaning of `mode`; corrections to this text. Decision: the archived workflow passes; library validation to be revised before automatic collection is relied on for new data; the reproduction assessment unchanged. |
 | 5, response and corrections | this revision: version 0.4.0, uncommitted changes on `8bbe6cd` when the response was written | Round-5 claims repeated (`audit/checks/chk6.py`); 88 tests written first, then the software changes; text corrected (`audit/response_round5.md`). |
 | 6, review | that working tree (HEAD `8bbe6cd` with uncommitted changes, version 0.4.0), identified by the reviewer's file hashes and by `audit/evidence/round6/end_state.txt` | 207 tests under both thread settings (204 and three skipped without the local logs), two regeneration passes and the value comparisons confirmed; the thread-dependent differences isolated to the `eigvalsh` call. Most round-5 findings resolved. Not accepted for release: three new cases ended in a species marked verified (a scan energy from an earlier optimisation step than its geometry; a duplicate mode hiding an equally good different frequency; a rotating group changed in the metadata after the build), with further findings on value types, incomplete frequency records, undefined dihedrals, the oscillator at the ends of the number range, the standalone Gaussian command, the documentation for a new user and the migration table. |
-| 6, response and corrections | this revision: uncommitted changes on `8bbe6cd`, version number kept at 0.4.0, identified by `audit/evidence/round7/end_state.txt` | Round-6 claims repeated (`audit/checks/chk7.py`); 99 tests written first and run against a preserved copy of the candidate, then the software changes; README rewritten as the starting document; text corrected (`audit/response_round6.md`). No electronic-structure calculation. |
-| 7, retest | pending | By the reviewer, as a final acceptance review against a finite list (`audit/response_round6.md`, Sect. 11). |
+| 6, response and corrections | uncommitted changes on `8bbe6cd` when the response was written, version number kept at 0.4.0, identified by `audit/evidence/round7/end_state.txt`; then committed without change, on the first author's instruction, as `16a6443` (not pushed) | Round-6 claims repeated (`audit/checks/chk7.py`); 99 tests written first and run against a preserved copy of the candidate, then the software changes; README rewritten as the starting document; text corrected (`audit/response_round6.md`). No electronic-structure calculation. |
+| 7, review | commit `16a6443` (the second 0.4.0 candidate), whose tree the reviewer found identical to that manifest | An acceptance review against the finite list of `audit/response_round6.md`, Sect. 11. The identity and workflow checks and every named control of the list passed, among them the six real library entries, the reviewer's own enumeration of 12,738 assignment problems and the bit-for-bit comparison of the oscillator. Decision: hold. Outside the named controls, three cases gave a wrong species without a refusal (an entry relabelled as another molecule; a replaced mode that changed when the file was written, from two rounding rules; a frequency log with two final energies), and one acceptance condition failed as worded (the oscillator at the largest finite arguments). Further findings on method recognition, record comparison, the printed symmetry number, planning and execution; corrections to the migration table and to this text. The reviewer accepted the finite stopping rule, with the distinction between a named test passing and a general condition holding. |
+| 7, response and corrections | this revision: uncommitted changes on `16a6443` when the response was written, version number kept at 0.4.0, identified by `audit/evidence/round8/end_state.txt` | Round-7 claims repeated on an untouched copy of `16a6443` (`audit/checks/chk8.py`); 231 tests written first and run against that copy, then the software changes; text and migration history corrected (`audit/response_round7.md`). No electronic-structure calculation. |
+| 8, retest | pending | By the reviewer, on a frozen commit, against the same finite list with the three cases and their intact neighbours added. |
 
 A commit number does not identify the versions reviewed in rounds 3 and
 4, which were uncommitted states between `41b1f09` (version 0.2.0) and
@@ -1826,6 +2010,30 @@ Sect. 5.7 under the fifth step. The reviewer made each damaged or altered
 copy itself; none occurs in the stored data, and no stored value is
 affected.
 
+Software, round 7 (on the second 0.4.0 candidate, commit `16a6443`): the
+three cases named in Sect. 9.2 and those listed in Sect. 5.7 under the
+sixth step. Again the reviewer made each case itself, and no stored value
+is affected. The second of the three is different in kind from the
+earlier ones: it needs no damaged or edited record, only two neighbouring
+frequencies that the two rounding rules treat differently, which ordinary
+input can contain.
+
+* In the text of the second candidate (round 7): the response and
+  Sect. 9.5 said the reviewer had found "at least five more" test
+  failures that show no behaviour, where its finding was at least five in
+  total against the two claimed; the migration table compared an `lnq`
+  value for 0.2.0, whose `ModeThermo` has no such attribute; it gave the
+  history of a scan in seven steps wrongly (0.2.0 accepted it, 0.3.0
+  refused the step, the first candidate refused the closure, the second
+  accepts it, so the fault arose after 0.2.0); it did not separate Psi4
+  records of 0.2.0 (no level and no scan geometries) from those of 0.3.0
+  (level, no scan geometries); `AUDIT.md` said the earlier README had not
+  served as a starting document, which it had, with caveats; Sect. 5.7
+  called the range ln 2 ≤ x < 300 "the only case the package itself
+  uses"; and Sect. 5.7, `AUDIT.md` and `CLAUDE.md` made statements about
+  value types, repeated warnings, refused methods and the agreement of a
+  lookup with a fresh build as if they held without exception.
+
 A result about the paper that needs no calculation from this work: its
 Tables 2 and 3 cannot both describe the same rotor with the same inputs
 (F4; Sect. 3.5). The reviewer found the contradiction. The explicit
@@ -1905,8 +2113,8 @@ finding it first, and the two are listed apart.
 
 What the respondent reproduced itself, and what it took from the reviewer.
 Recomputed or repeated with its own code: the software counterexamples of
-rounds 1 to 6 that Sect. 5.7 lists (each is a test, or a line of `chk2`,
-`chk4`, `chk5`, `chk6` or `chk7`, that gives the faulty result on the earlier
+rounds 1 to 7 that Sect. 5.7 lists (each is a test, or a line of `chk2`,
+`chk4`, `chk5`, `chk6`, `chk7` or `chk8`, that gives the faulty result on the earlier
 code; some of the tests that fail on the earlier code fail because a
 function or option did not exist yet, and those show nothing about
 behaviour); the numbers of Sects. 3.4 and 3.5 marked "check"; the counts
@@ -1951,7 +2159,9 @@ are reported in this text as the reviewer's.
   of it was confirmed, and the library validation was not (Sect. 9.3). The
   step after round 5 (the first 0.4.0 candidate) was retested in round 6:
   most of it was confirmed, and three new cases were not caught. The step
-  after round 6 has not been retested by the reviewer.
+  after round 6 (the second candidate) was retested in round 7: its named
+  controls passed, and three further cases were not caught. The step after
+  round 7 has not been retested by the reviewer.
 * **One addition to the package.** `hr1d` offers, under a separate name, a
   two-axis estimate that approximates the two equilibrium values in the
   paper's Fig. 7b (Sect. 3.5; `hr1d inertia --two-axis`, or
@@ -1960,7 +2170,7 @@ are reported in this text as the reviewer's.
   implemented it; the reviewer then verified the implementation against a
   separate formula. It is inferred from the figure, not a definition from
   the paper's text, and no historical identification follows from it.
-* **Tests.** 275 added, 306 in all (302 and four skipped without the
+* **Tests.** 506 added, 537 in all (531 and six skipped without the
   local Gaussian logs). Run against the code as it was before the
   corrections of each step, 11 of the first 14, 19 of the next 21, 39 of
   the next 40 and 60 of the following 88 fail; the 28 of that step that
@@ -1972,9 +2182,17 @@ are reported in this text as the reviewer's.
   that the candidate already handled. The response classifies the 70 one
   by one (`audit/response_round6.md`, Sect. 2). For the fourth step the
   reviewer found the respondent's count of failures that show no
-  behaviour too low (at least five more). Some of the failures show a defect and some only
+  behaviour too low: at least five in total, against the two the
+  respondent had claimed (an earlier version of this sentence, and of the
+  response, said "at least five more", which overstated the finding). For
+  the fifth step the reviewer accepted the division into 57 and 13 under
+  the stated rubric, and noted that three of the 13 are crashes, which are
+  defects of use although they are not counted among the 57. Of the
+  231 of the sixth step, 126 fail on an untouched copy of the second
+  candidate and 105 pass (`audit/response_round7.md`, Sect. 2, with the
+  classification). Some of the failures show a defect and some only
   that a function or option did not exist yet, so the counts are not
-  counts of defects. Earlier tests were changed twice. After round 4: four
+  counts of defects, and they say nothing about when a test was written. Earlier tests were changed twice. After round 4: four
   tests and the fixture they share (one encoded a refusal that the
   reviewer asked to be replaced by a stable calculation, one asserted the
   old Kp label, and two used made-up records in the earlier format;
@@ -1987,7 +2205,12 @@ are reported in this text as the reviewer's.
   records of two fixtures were given the geometries that the backend now
   stores; `audit/response_round5.md`,
   Sect. 4). After round 6: no earlier test, fixture or assertion was
-  changed.
+  changed. After round 7: the inputs of two earlier tests were corrected
+  and their assertions kept and extended (a carbon dioxide whose atoms
+  were in the wrong order for its coordinates, which the new identity
+  check refused; and a made-up `meta.json` without a structure, which is
+  now made by the preparation routine, with the old form asserted to be
+  refused).
 * **Text.** The Summary table, Sects. 3.1, 3.3–3.8, 4, 5.1, 5.3, 5.4, 5.6,
   6 and 7, with new Sects. 5.7 and 9. The revisions separate three things
   that earlier versions ran together: agreement within a stated tolerance,
@@ -1997,8 +2220,9 @@ are reported in this text as the reviewer's.
 What did not change: the stored inputs and outputs of the electronic
 calculations; the stored example files; the values computed from them,
 apart from changes of at most 3 × 10⁻¹⁴ in a few of 581 values, smaller
-than the effect of the thread settings (Sect. 5.7; the fifth step changes
-none of them, `audit/evidence/round7/values_compare.txt`);
+than the effect of the thread settings (Sect. 5.7; the fifth and sixth
+steps change none of them, `audit/evidence/round7/values_compare.txt` and
+`audit/evidence/round8/values_compare.txt`);
 the default physical model, the definitions of I(2,1), I(2,2), I(2,3) and
 the numerical settings. What did change beyond wording: the handling of a
 missing energy (now an error), the behaviours listed in Sect. 5.7, and the
@@ -2023,21 +2247,23 @@ yet compared the figure panels, the conventions and a sample of the
 residuals directly, and the reviewer recommends that one does, with the
 person's name, the date, what was compared and any disagreement recorded.
 
-The reviewer's assessment after six rounds, in its two parts. The
+The reviewer's assessment after seven rounds, in its two parts. The
 reproduction: a substantial partial reproduction of the 2007 paper under
 the reviewer's original criteria, which it has not changed; the stored
 example and the sampled energies can be reported within the limits of
 Sects. 3 and 7; a claim of full reproduction would exceed the evidence;
 the software versions since 0.3.0 supplied no new evidence about the
-calculation choices of 2007. The software, as of the first 0.4.0
-candidate: the archived workflow passes (the tests under both thread
-settings, the regeneration, the value comparisons); a claim of general
-reliability is not supported; and the candidate was not accepted for
-release, because three kinds of altered or damaged entry were still marked
-verified (Sect. 9.2). The corrections in this revision answer those
-findings and are untested by the reviewer. A passing test suite does not
-establish general reliability, and has four times in this review been
-followed by new counterexamples. For that reason the reviewer asked for,
-and the response proposes, a finite list of acceptance conditions for the
-next round, with what remains outside it stated as limitations
-(`audit/response_round6.md`, Sect. 11).
+calculation choices of 2007. The software, as of the second 0.4.0
+candidate (commit `16a6443`): the archived workflow passes (the tests
+under both thread settings, the regeneration, the value comparisons), and
+so does every named control of the finite acceptance list; a claim of
+general reliability is not supported; and the candidate was not accepted
+for release, because outside the named controls three cases still gave a
+wrong species without a refusal (Sect. 9.2). The corrections in this
+revision answer those findings and are untested by the reviewer. A passing
+test suite does not establish general reliability, and has five times in
+this review been followed by new counterexamples; the fifth time the
+suite included the agreed acceptance list. The reviewer accepted a finite
+stopping rule for the next round (`audit/response_round7.md`, Sect. 11),
+with the distinction between a named test passing and a general condition
+holding, and with what remains outside the list stated as limitations.

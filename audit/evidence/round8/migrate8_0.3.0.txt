@@ -1,0 +1,22 @@
+# hr1d 0.3.0
+
+## the harmonic oscillator's result: has it an attribute lnq?
+fields: Cv, E, S, T, lnq, q | lnq: True
+
+## the same seven-interval Gaussian scan (step printed as 51.4286), read by `hr1d g16`
+accepted: 8 points, last angle 360.0
+   stderr: # note: external symmetry number 1 used; the geometry alone suggests 6
+
+## the same scan in a library entry (meta.json: step 360/7), read by smiles.collect
+refused: ethane_scan1.log was scanned in steps of 51.4286 deg, meta.json says 51.4286 deg: the entry is not used
+
+## what the Psi4 backend of this version writes (source lines of psi4_backend.py)
+   92: freq = {"symbols": meta["symbols"], "coords": xyz.tolist(), "energy_hartree": float(e),
+   94: "method": meta["method"], "basis": meta["basis"], "charge": meta["charge"]}
+   95: fp.write_text(json.dumps(freq))
+   96: step = float(meta["step_deg"])
+   111: sp.write_text(json.dumps({
+   113: "step_deg": step, "method": meta["method"], "basis": meta["basis"],
+frequency record names its level: True
+scan record names its level: True
+scan record holds the geometry of every point: False

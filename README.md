@@ -22,13 +22,15 @@ molecule and one reaction used Gaussian 16.
 > **Review in progress.** An independent review of this repository (OpenAI
 > Codex, December 2026) found errors in the text and defects in the
 > software. Corrections are being made and have not all been retested by
-> the reviewer. Its assessment after six rounds has two parts. The
+> the reviewer. Its assessment after seven rounds has two parts. The
 > reproduction: a substantial partial reproduction of the paper. The
-> software: the archived workflow passes its checks; the 0.4.0 candidate
-> the reviewer examined was not accepted for release, because in its
-> automatic library a scan energy taken from an earlier optimisation step,
-> an ambiguous choice of the replaced mode and an out-of-date rotating
-> group each still gave a species marked "verified". The corrections of
+> software: the archived workflow passes its checks and the named
+> acceptance controls passed; the 0.4.0 candidate the reviewer examined
+> (commit `16a6443`) was not accepted for release, because outside those
+> controls three cases still gave a wrong species without a refusal: a
+> library entry relabelled as another molecule, a rotor whose replaced
+> mode changed when the species file was written, and a Gaussian
+> frequency log with two different final energies. The corrections of
 > those findings are in this tree, still as version 0.4.0, and have not
 > been retested by the reviewer.
 > See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
@@ -92,8 +94,9 @@ conda activate hr1d
 pytest -q
 ```
 
-The tests take about a minute and should end with a line such as
-`302 passed, 4 skipped`. The four skips are expected: those tests read
+The tests take a few minutes (three to seven in the recorded runs,
+`audit/evidence/round8/tests_after.txt`) and should end with a line such as
+`531 passed, 6 skipped`. The skips are expected: those tests read
 Gaussian log files that are not in the repository. Every command below is
 run from the `calck-redux` directory with the `hr1d` environment active.
 
@@ -211,13 +214,18 @@ To see what a command would do without writing or starting anything, add
 `--plan`:
 
 ```bash
-hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib_psi4 --plan
+hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib_psi4 --species -T 298.15 600 --plan
 ```
 
 It prints the settings in effect, the rotors of every species with their
 atom numbers and symmetry numbers, and for every species whether a
-calculation would start. The same lines are printed (marked `# plan:`) at
-the start of a real run, before Psi4 is called:
+calculation would start. A request that cannot be carried out (a scan
+step that is not usable, an unknown scale request, a library entry of
+another program or level) is refused here with the message the real
+command would give. The plan looks at the request and at what the library
+holds; it does not predict whether a calculation will succeed. The same
+lines are printed (marked `# plan:`) at the start of a real run, before
+Psi4 is called. The real run is the same command without `--plan`:
 
 ```bash
 hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib_psi4 --species -T 298.15 600
@@ -244,7 +252,7 @@ first:
 | Step | Command | What it does |
 |---|---|---|
 | prepare | `hr1d smiles prepare "SMILES" --lib DIR --backend psi4` (or `g16`) | Writes the entry (`meta.json`; for Gaussian also the input files and a batch script). Starts no calculation |
-| run | `hr1d smiles run DIR/NAME` | Psi4 entries only: runs what is not yet there (optimisation and frequencies, then each scan), then collects. For Gaussian entries you run the jobs yourself (`run_g16.sh`) |
+| run | `hr1d smiles run DIR/NAME` | Psi4 entries only: checks the entry and the records already there (an entry that `collect` would refuse is refused here, before Psi4 is set up), runs what is not yet there (optimisation and frequencies, then each scan), then collects. For Gaussian entries you run the jobs yourself (`run_g16.sh`) |
 | collect | `hr1d smiles collect DIR/NAME` | Reads the records, checks them and writes `species.json` with its build record. Starts no calculation |
 
 An interrupted Psi4 run keeps the pieces it finished (the frequency
@@ -295,22 +303,34 @@ Every library species has a status, stored as a word in
 `species.provenance.json` and shown in words when the species is built or
 used.
 
-- **record checks passed** (stored as `verified`). The records name the
-  level of theory, charge, multiplicity, atoms, dihedrals and scan grid of
-  the entry; every number is finite; the frequency record holds the
-  complete set of vibrations; every scan geometry is on its grid and
-  every scan energy belongs to its final geometry; each hindered rotor
-  replaces one harmonic mode that the normal modes single out.
+- **record checks passed** (stored as `verified`). The structures in the
+  entry have the atoms, the charge and the bonds of its SMILES (bonds are
+  found from interatomic distances; the atom order is free), and the
+  library index, where there is one, lists the entry under that SMILES.
+  The records name the level of theory, charge, multiplicity, atoms,
+  dihedrals and scan grid of the entry; every number is finite; the
+  frequency record holds the complete set of vibrations and one final
+  energy; every scan geometry is on its grid and has the bonds of the
+  frequency structure, and every scan energy belongs to its final
+  geometry; each hindered rotor replaces one harmonic mode that the
+  normal modes single out, and the species file, read back, removes
+  those frequencies.
 - **incomplete** (`partial`): a rotor was left harmonic at your request
   (`--allow-missing`), because it has no usable scan or no mode could be
   singled out for it. Needs `--allow-missing` each time it is used.
 - **not verified** (`unverified`): something the checks need is not in
   the records and rests on your word (`--accept-unverified`), for example
-  a mode named by hand, or records of an earlier version (below).
+  a mode named by hand, records of an earlier version (below), or a
+  structure whose bonds agree with the SMILES only under another distance
+  criterion than the usual one.
 
 None of these says that the calculation was right for your purpose. The
 conformer, the convergence, the method and basis, the rotor symmetry
 numbers and the choice of rotors are not checked and are yours to judge.
+Stereochemistry (cis/trans, R/S), isotopes, bond orders and the spin
+state are not compared with the SMILES: two stereoisomers are the same
+entry as far as these checks can tell, and a SMILES that names
+stereochemistry or an isotope gives a note saying so.
 The checks compare records with each other and with the entry; they are
 not a defence against records that were deliberately made to agree.
 
@@ -322,9 +342,14 @@ not a defence against records that were deliberately made to agree.
 | `the Psi4 calculation in ... is not complete` | A Psi4 run was interrupted | `hr1d smiles run` on the directory named, then repeat |
 | `... computed with different settings` | The library holds this molecule at another level, step or program | Use another `--lib` |
 | `the normal modes fit two modes equally well` | No single mode can be named for a rotor | Name it in `meta.json` (`"mode"`, then `--accept-unverified`), or leave the rotor harmonic (`--allow-missing`) |
+| `whether the structure is the molecule ... is not established` | The bonds found from the distances fit the SMILES only under a tighter or looser criterion than the usual one | Look at the structure; `--accept-unverified` if it is the molecule |
 | `holds no geometries` (Psi4 scan of version 0.3.0 or earlier) | The scan stored its energies but not its structures, so its angles cannot be measured | `--accept-unverified`, or compute the entry again in a new `--lib` |
 | `does not state its level of theory` (Psi4 records of version 0.2.0) | The records do not say what they are | as above |
 | `is not used: ...` for a Gaussian log | The file is incomplete or inconsistent (the message says where) | Rerun that job; a damaged file is never repaired or partly used |
+| `the structure is not the molecule ...`, `the atoms listed ... are not those of ...` or `index.json of the library records ... as ...` | A structure or the library index contradicts the SMILES of the entry | The entry is not used. Find out which is right; prepare the molecule again in a new `--lib` if in doubt |
+| `energies are printed for the final geometry` | A Gaussian frequency log holds more than one final energy of the kind the route asks for | Rerun the job, or split the file so that it holds one calculation |
+| `the route names the method ..., which hr1d does not recognise` or `no method is named in the route` | The Gaussian reader knows Hartree-Fock, a list of density functionals and MP2, and refuses a route it cannot place. A functional that is not on the list, and a semi-empirical method, are refused too | Only SCF and MP2 energies are read (list: `hr1d.gaussian.SCF_METHODS`) |
+| `holds scan record(s) for which meta.json names no rotor` | A rotor was removed from `meta.json` while its scan is still in the entry | Restore the rotor, or move the scan file out if the rotor is meant to stay harmonic |
 
 Records made by earlier versions are never upgraded silently. A build
 record of version 0.3.0 is rebuilt from its source records when they are
@@ -409,10 +434,18 @@ hr1d g16 mol_optfreq.log --scan mol_scan1.log mol_scan2.log --sigma 3 1 -o mol.j
 ```
 
 A log is used only if the frequency job ended normally, states its charge
-and multiplicity, and, for a scan, every point has a whole geometry on
-the requested grid and one energy evaluated at that geometry. Only SCF
-(Hartree-Fock, density-functional) and MP2 energies are read; a log of
-another correlated or composite method is refused.
+and multiplicity, prints exactly one energy for its final geometry, and,
+for a scan, every point has a whole geometry on the requested grid and
+one energy evaluated at that geometry. Only SCF (Hartree-Fock and the
+density functionals the reader knows by name) and MP2 energies are read.
+The method is taken from the route line: a route whose method the reader
+does not recognise is refused, and so is a log that prints an energy of
+another correlated or composite method; this recognition was tested on
+the spellings listed in `tests/test_review_round8.py`, not on every
+route Gaussian accepts. The first route of a file decides; a file that
+chains jobs at different levels is not supported. `--energy-log` takes
+the energy from another log, which must itself end normally, state the
+same charge and multiplicity and print exactly one final energy.
 
 From SMILES: see [Install](#install) above for the commands
 (`hr1d smiles show`, `prepare`, `run`, `collect`, and `hr1d rxn`), their

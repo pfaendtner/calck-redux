@@ -1,0 +1,11 @@
+Stored files after the round-8 corrections
+git status --short -- data examples results experiments resources reproduce qm (empty = unchanged since commit 16a6443):
+ M examples/04_gaussian_and_smiles.md
+(end; examples/04_gaussian_and_smiles.md is a guide, changed in this round)
+
+Regenerated copy (two passes of reproduce/run_all.sh, see f1_replay.txt) against the checkout, results/ and examples/data/:
+Files results/tables/grid_convergence.md and <copy>/results/tables/grid_convergence.md differ
+(end; files only in the checkout are not listed)
+
+diff of results/tables/grid_convergence.md with the timing column removed (checkout < > regenerated copy):
+(no difference apart from the timing column)

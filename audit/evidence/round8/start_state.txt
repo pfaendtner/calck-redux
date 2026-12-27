@@ -1,0 +1,8 @@
+start state, round 8 (response to the reviewer's seventh round)
+2026-12-27T16:22:28Z
+HEAD 16a6443dd4573c5a30a9566ca609855ae1083fba  (the commit the reviewer examined; version files 0.4.0)
+git status --short, play/ left out (empty = clean):
+?? audit/evidence/round8/
+(end)
+sha256 of audit/evidence/round7/end_state.txt: 904715ceca17c268116bcb4be2f013c667497030879a617254cb74d57d6953e7
+The tree of this commit is the one listed in that manifest (verified before the commit and by the reviewer, W1).

@@ -66,8 +66,15 @@ def _optimize(psi4, meta, coords, frozen_dihedral=None):
 
 def run(d, threads: int = 4, memory: str = "4 GB", log=print):
     d = Path(d)
+    # checked before Psi4 is loaded or set up: what a collection of this entry would
+    # refuse (meta.json, the identity of the molecule, records already there) is a
+    # reason not to compute in it
+    from .smiles import run_problems
+    bad = run_problems(d)
+    if bad:
+        raise ValueError(f"no Psi4 calculation is started in {d}: " + "; ".join(bad))
     meta = json.loads((d / "meta.json").read_text())
-    # checked before Psi4 is loaded: this backend works only in its own entries
+    # this backend works only in its own entries
     if meta.get("backend") != "psi4":
         raise ValueError(
             f"{d} is not a Psi4 entry (meta.json names the backend {meta.get('backend')!r}"

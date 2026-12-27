@@ -9,6 +9,30 @@ which is not part of this repository), made on the uncommitted 0.4.0
 candidate on HEAD `8bbe6cd1b41a91be21f421e659490eaa8f55b614`
 (`audit/evidence/round6/end_state.txt`).
 
+> **Corrections added on 27 December 2026, after the reviewer's seventh
+> round** (`audit/response_round7.md`, Sects. 7 and 8). The text below is
+> left as it was sent; these statements in it are wrong or too wide.
+> (1) Sects. 2 and 7 say the reviewer found "at least five more"
+> non-behavioural failures than I had named. Its finding was at least five
+> in total against the two I had claimed, a shortfall of at least three.
+> (2) Sect. 8, the row "`include_zpe=False`, ln q": version 0.2.0 has no
+> `lnq` attribute (`audit/evidence/round8/migrate8_0.2.0.txt`); the
+> comparison with a logarithm of a rounded q applies to 0.3.0 and the
+> first candidate, not to 0.2.0. (3) Sect. 8, the row "Step 360/7 with
+> Gaussian": 0.2.0 read such a scan; 0.3.0 refused it in the library
+> because of the step; the first candidate refused it because of the
+> closure; the second candidate reads it. The refusal arose after 0.2.0
+> and is not a property of the baseline (`migrate8_*.txt`). (4) Sect. 8
+> does not keep apart Psi4 records of 0.2.0, which hold neither the level
+> nor the scan geometries, and those of 0.3.0, which hold the level and
+> not the geometries. (5) Sects. 5, 10 and 11 state without qualification
+> that Gaussian energies of other methods are refused, that values are
+> checked for their type, that warnings are repeated at a lookup and that
+> a lookup agrees with a fresh build. Each held for the named cases and
+> failed for others found in the seventh round. (6) The acceptance list of
+> Sect. 11 passed in full on commit `16a6443` and the candidate was held
+> for three cases outside it.
+
 Two assessments are kept apart throughout, as before. **(a) Software
 reliability** is what this response is about. **(b) The reproduction of
 the 2007 paper** is unchanged: a substantial partial reproduction. Nothing

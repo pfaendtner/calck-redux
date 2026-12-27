@@ -246,13 +246,33 @@ def cmd_g16(args):
         except ValueError as err:
             sys.exit(str(err))
         e = elog["energy_hartree"]
-        ends_ok = elog["normal_termination"] and not elog["error_termination"] and not elog["truncated"]
+        # the job that printed the energy must itself have ended normally: a
+        # termination line of an earlier job in the same file says nothing about it
+        ends_ok = (elog["energy_ended_normally"] and not elog["error_termination"]
+                   and not elog["truncated"])
         if e is None or not ends_ok:
             sys.exit(f"{args.energy_log} is not used: " + (
                 "no energy is printed for its final geometry" if e is None
-                else "the job did not end normally"))
+                else "the job that printed the energy did not end normally (no normal "
+                     "termination line of Gaussian after it)"))
         if list(elog["symbols"]) != list(freq["symbols"]):
             sys.exit(f"{args.energy_log}: atoms differ from {args.log}")
+        if (elog["charge"], elog["mult"]) != (freq["charge"], freq["mult"]):
+            sys.exit(f"{args.energy_log} is not used: its charge and multiplicity "
+                     f"({elog['charge']}, {elog['mult']}) are not those of {args.log} "
+                     f"({freq['charge']}, {freq['mult']})")
+        # The energy is not tied to the frequency structure by anything in the two
+        # files; what can be compared is the geometry.  Interatomic distances do not
+        # depend on the orientation the program printed.
+        def dist(x):
+            x = np.asarray(x, float)
+            return np.linalg.norm(x[:, None, :] - x[None, :, :], axis=-1)
+        dmax = float(np.max(np.abs(dist(elog["coords"]) - dist(freq["coords"]))))
+        if not dmax <= 1e-3:
+            msgs.append(f"the energy of {args.energy_log} is for another geometry than the "
+                        f"frequencies of {args.log}: interatomic distances differ by up to "
+                        f"{dmax:.4f} A.  It is used as given; whether it belongs to this "
+                        "structure is for you to judge")
     try:
         sp = build_species(freq, scans, label=args.label or f"{args.log} ({freq['route']})",
                            scale=SCOTT_RADOM_B3LYP_CBSB7 if args.scale == "b3lyp-cbsb7" else {},
@@ -313,6 +333,11 @@ def cmd_smiles(args):
         except (OSError, ValueError):
             sys.exit(f"{args.target}: no readable meta.json; `hr1d smiles run` takes the directory "
                      "of a species prepared with `hr1d smiles prepare ... --backend psi4`")
+        # the entry is checked as a collection would check it, before anything is
+        # announced or set up
+        bad = S.run_problems(args.target)
+        if bad:
+            sys.exit(f"no Psi4 calculation is started in {args.target}: " + "; ".join(bad))
         if meta.get("backend") != "psi4":
             sys.exit(f"{args.target} was prepared for the backend {meta.get('backend')!r}, not for "
                      "Psi4. `hr1d smiles run` starts Psi4 calculations and is not used in it: "
@@ -365,7 +390,8 @@ def cmd_rxn(args):
         say("these settings apply to species that are not in the library yet; a species already "
             "there keeps the settings it was made with, and a different request is refused")
         for smi in dict.fromkeys(reac + prod):
-            for line in S.plan(smi, args.lib, backend=args.backend, step=args.step):
+            for line in S.plan(smi, args.lib, backend=args.backend, scale=args.scale,
+                               method=args.method, basis=args.basis, step=args.step):
                 say(line)
     except ValueError as e:
         sys.exit(str(e))

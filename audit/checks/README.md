@@ -89,6 +89,27 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
   the first 0.4.0 candidate and the working tree
   (`../evidence/round7/migrate_*.txt`); with `chk6_migrate.py` the basis
   of the table in `../response_round6.md`, Sect. 8.
+- `chk8.py` (round 7): this work's own versions of the reviewer's
+  seventh-round counterexamples: a library entry relabelled as another
+  molecule (with a copy of the real Psi4 library given as argument, and
+  with made-up records), the replaced mode at a rounding boundary, the
+  second final energy in a frequency log (needs the local Gaussian logs
+  for the real example) and the cut energy log, route recognition, the
+  printed symmetry number, record comparison, planning and execution
+  (with a stub in place of Psi4; the number of backend calls is printed),
+  and the oscillator at the largest arguments. `PYTHONPATH` selects the
+  code under test: `PYTHONPATH=<tree>/src python -B audit/checks/chk8.py
+  [LIBRARY]`. It writes into a temporary directory (set `CHK8_TMP` to
+  choose it) and leaves it there. Outputs: for an untouched copy of
+  `16a6443` `../evidence/round8/chk8_before.out`, for the corrected tree
+  `../evidence/round8/chk8_after.out`. No calculation is started.
+- `chk8_migrate.py make DIR`, then `chk8_migrate.py run DIR <tree>`: three
+  points of the migration history that the reviewer corrected (the `lnq`
+  attribute, a Gaussian scan in seven steps through `hr1d g16` and
+  through the library, and what the Psi4 backend of each version writes
+  into its records), on copies of `41b1f09`, `8bbe6cd`, both 0.4.0
+  candidates and the working tree (`../evidence/round8/migrate8_*.txt`);
+  the basis of `../response_round7.md`, Sect. 8.
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

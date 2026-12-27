@@ -1,0 +1,4 @@
+Harmonic oscillator, commit 16a6443 against the corrected tree, bit for bit (IEEE-754 bytes of q, ln q, S, Cv, E).
+4,097 values of x = hc nu / kT from ln 2 to the largest number below 300, T = 300 K, default scale factors,
+with the zero-point energy and without it: 4097 results each.  python 3.11.18, numpy 2.4.6, default threads.
+results that differ in any of the five quantities: 0 of 8194

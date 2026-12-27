@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .checks import is_real, is_whole, n_vibrations, numbers
+from .checks import cm2, is_real, is_whole, n_vibrations, numbers
 from .constants import HARTREE_KCAL
 from .inertia import find_top, masses_of, reduced_moment, rotate_top
 
@@ -52,7 +52,7 @@ def choose_modes(ov, fr, forced=None):
     is no ambiguity.
 
     How it is decided.  Columns are grouped by frequency (to the two decimals a
-    species file keeps).  Let the best assignment use c_g columns of group g.  Any
+    species file keeps, by the same rule: checks.cm2).  Let the best assignment use c_g columns of group g.  Any
     assignment with another multiset uses fewer than c_g columns of at least one
     group it shares with the best one (both choose the same number of columns).  So
     for every group in use the best assignment that takes at most c_g - 1 of its
@@ -66,7 +66,7 @@ def choose_modes(ov, fr, forced=None):
     from scipy.optimize import linear_sum_assignment
     ov = np.asarray(ov, float)
     n, m = ov.shape
-    key = [round(float(f), 2) for f in fr]
+    key = [cm2(f) for f in fr]
     forced = dict(forced or {})
     BAR = -10.0 * (n + 1)                            # worse than any real assignment
 
@@ -333,7 +333,7 @@ def build_species(freq: dict, scans=(), label: str = "", scale: dict | None = No
                 how[n] = "open"
                 continue
             nu, o = float(fr[cols[n]]), float(ov[n][cols[n]])
-            r["frequency"] = round(nu, 2)
+            r["frequency"] = cm2(nu)
             r["overlap2"] = round(o, 3)
             how[n] = "explicit" if (n in forced and was_open) else "modes"
             if n in forced:
@@ -348,7 +348,7 @@ def build_species(freq: dict, scans=(), label: str = "", scale: dict | None = No
     elif rot:
         for n, r in enumerate(rot):
             if n in forced:
-                r["frequency"] = round(float(real[forced[n]]), 2)
+                r["frequency"] = cm2(real[forced[n]])
                 r["mode"] = forced[n] + 1
                 how[n] = "explicit"
         if any(h == "none" for h in how):
@@ -365,8 +365,35 @@ def build_species(freq: dict, scans=(), label: str = "", scale: dict | None = No
         raise ValueError(f"the external symmetry number must be a whole number >= 1, got {sig!r}")
     if sig != geo:
         say(f"external symmetry number {sig} used; the geometry alone suggests {geo}")
-    return {"label": label, "symbols": list(sym), "coords": xyz.round(6).tolist(),
-            "frequencies": freqs.round(2).tolist(), "multiplicity": int(mult),
-            "sigma_ext": int(sig),
-            "energy_hartree": None if e_el is None else float(e_el),
-            "scale": scale or {}, "rotors": rot}
+    sp = {"label": label, "symbols": list(sym), "coords": xyz.round(6).tolist(),
+          "frequencies": [cm2(f) for f in freqs], "multiplicity": int(mult),
+          "sigma_ext": int(sig),
+          "energy_hartree": None if e_el is None else float(e_el),
+          "scale": scale or {}, "rotors": rot}
+    check_reload(sp, [r["frequency"] for r in rot if "frequency" in r])
+    return sp
+
+
+def check_reload(sp: dict, removed) -> None:
+    """Read the species back as a file would give it and compare the frequencies its
+    rotors remove with ``removed`` (the frequencies of the modes assigned to them, as
+    written).  Raises ValueError if they differ: the species would not compute what
+    the assignment says.  With one rounding rule (checks.cm2) for the list, the rotors
+    and the groups of the assignment they cannot differ; this is the check that they
+    do not."""
+    import json
+
+    from .species import Species
+    try:
+        # (a species without an electronic energy is written with null and reads back
+        # as having none)
+        back = Species.from_dict(json.loads(json.dumps(
+            {k: v for k, v in sp.items() if not (k == "energy_hartree" and v is None)})))
+        got = sorted(back.frequencies[k] for k in back._assign() if k is not None)
+    except (ValueError, TypeError, KeyError) as e:
+        raise ValueError(f"the species built cannot be read back ({e})") from None
+    if got != sorted(float(f) for f in removed):
+        raise ValueError(
+            f"the species built, read back, replaces the modes at {got} cm-1, but the modes "
+            f"assigned to its rotors are at {sorted(float(f) for f in removed)} cm-1; it is not "
+            "written")

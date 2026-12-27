@@ -430,10 +430,11 @@ def test_smiles_library_refuses_an_entry_made_at_another_level(tmp_path):
     pytest.importorskip("rdkit")
     import json
     from hr1d import smiles as S
-    d = tmp_path / "ethane"; d.mkdir()
     can = "CC"
-    (d / "meta.json").write_text(json.dumps({"canonical_smiles": can, "name": "ethane",
-                                             "method": "B3LYP", "basis": "CBSB7", "backend": "g16"}))
+    # (until round 8 of the review this meta.json was written by hand with five fields
+    # and no atoms; such a record is now refused as it stands, before the settings are
+    # compared: see the end of this test)
+    d = S.prepare(can, tmp_path, name="ethane", method="B3LYP", basis="CBSB7", backend="g16")
     (d / "species.json").write_text("{}")
     (tmp_path / "index.json").write_text(json.dumps({can: "ethane"}))
     # (this species.json has no provenance record and no source records: since the third
@@ -445,6 +446,10 @@ def test_smiles_library_refuses_an_entry_made_at_another_level(tmp_path):
             S.ensure("CC", tmp_path, backend="g16", **kw)
     with pytest.raises(ValueError, match="different settings"):
         S.ensure("CC", tmp_path, backend="psi4", method="B3LYP", basis="CBSB7")
+    (d / "meta.json").write_text(json.dumps({"canonical_smiles": can, "name": "ethane",
+                                             "method": "B3LYP", "basis": "CBSB7", "backend": "g16"}))
+    p, msgs = S.ensure("CC", tmp_path, backend="g16", method="b3lyp", basis="CBSB7")
+    assert p is None and any("no list of atoms" in m for m in msgs)
 
 
 def test_every_stored_species_file_carries_its_electronic_energy():

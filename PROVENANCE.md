@@ -163,7 +163,7 @@ G(T), because the derivatives are taken numerically. The
 one test on real Gaussian logs is skipped when the logs are absent, as they
 are in a clone.
 
-176 tests were added during the independent review: 14 after its
+506 tests were added during the independent review. The first 176: 14 after its
 second round (section "input checks" of `tests/test_core.py`), 21 in
 answer to its third (`tests/test_review_round4.py`; run against the code
 as it was before that step, 19 of the 21 fail and the two positive
@@ -185,10 +185,15 @@ sixth round 99 were added (`tests/test_review_round7.py`; on a preserved
 copy of the candidate the reviewer had examined, 70 fail and 29 pass, and
 of the 70, 57 show behaviour and 13 a missing interface or message or a
 crash in place of a refusal: `audit/evidence/round7/tests_round7_on_candidate.txt`);
-no earlier test was changed in that step. The whole suite is 306
-tests; in a clone, where the Gaussian logs are absent, 302 run and four
+no earlier test was changed in that step. In answer to the seventh round
+231 were added (`tests/test_review_round8.py`; on an untouched copy of
+commit `16a6443`, 126 fail and 105 pass:
+`audit/evidence/round8/tests_round8_on_candidate.txt`, classified in
+`audit/response_round7.md`, Sect. 2), and the inputs of two earlier tests
+were corrected (same response, Sect. 4). The whole suite is 537
+tests; in a clone, where the Gaussian logs are absent, 531 run and six
 are skipped. The tests cover the cases
-they name; four times during the review a passing suite was followed by
+they name; five times during the review a passing suite was followed by
 new counterexamples.
 The first fourteen are described next. Most are negative controls: they check that
 invalid input is refused or flagged (missing electronic energy, invalid

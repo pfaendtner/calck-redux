@@ -177,20 +177,23 @@ def harmonic_oscillator(freq_cm: float, T: float, include_zpe: bool = True,
             first = xs / np.expm1(xs) if xs < 700.0 else xs * np.exp(-xs) / -np.expm1(-xs)
             S = R_CAL * (first - log_term)
         else:
+            # h = 0 from x = 1490 on, where the true value is far below the smallest
+            # float: the result is 0, and is not formed as (R x) * 0, in which R x
+            # overflows for x near the largest float (inf * 0 is not a number)
             h = np.exp(-0.5 * xs)
-            S = (R_CAL * (xs + 1.0) * h) * h
+            S = (R_CAL * (xs + 1.0) * h) * h if h > 0.0 else 0.0
         if xe < _TAIL:
             E = (kT * xe / np.expm1(xe) + zpe) / KCAL_TO_CM
         else:
             h = np.exp(-0.5 * xe)
-            E = (kT / KCAL_TO_CM * xe * h) * h + zpe / KCAL_TO_CM
+            E = ((kT / KCAL_TO_CM * xe * h) * h if h > 0.0 else 0.0) + zpe / KCAL_TO_CM
         if 1e-3 <= xc < 300.0:
             Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
         elif xc < _TAIL:
             Cv = R_CAL * (xc / np.expm1(-xc)) ** 2 * np.exp(-xc)
         else:
             h = np.exp(-0.5 * xc)
-            Cv = (R_CAL * xc * h) * (xc * h)
+            Cv = (R_CAL * xc * h) * (xc * h) if h > 0.0 else 0.0
         q = np.exp(-zpe / kT) / (-np.expm1(-xs))
     # ln q = -zpe/kT - ln(1 - e^-x).  With the zero-point energy (the form every
     # species uses) it is taken from q where q is an ordinary number, as before, and
@@ -202,6 +205,16 @@ def harmonic_oscillator(freq_cm: float, T: float, include_zpe: bool = True,
         lnq = np.log(q)
     else:
         lnq = -zpe / kT - log_term
+    # Every finite input gives finite results or this error.  A result leaves the
+    # range of a float only at the ends of that range: x = nu/kT itself overflows or
+    # rounds to 0 (S and ln q are then infinite), or the zero-point term nu/2, or its
+    # ratio to kT, is larger than the largest float.  q is not part of the promise: it
+    # may be 0 or infinite where ln q is an ordinary number.
+    if not all(np.isfinite(v) for v in (S, Cv, E, lnq)):
+        raise ValueError(
+            f"harmonic oscillator: the result for frequency {freq_cm!r} cm^-1 at {T!r} K cannot be "
+            "held by a floating-point number (S, Cv, E, ln q = "
+            f"{float(S)!r}, {float(Cv)!r}, {float(E)!r}, {float(lnq)!r})")
     return ModeThermo(T=T, q=float(q), S=float(S), Cv=float(Cv), E=float(E), lnq=float(lnq))
 
 

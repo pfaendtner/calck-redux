@@ -651,3 +651,61 @@ the paper. "Finding" marks something learned about the paper itself.
   directions.
 - Not committed. The corrections have not been retested by the reviewer.
   Record: `AUDIT.md`, `audit/response_round6.md`.
+
+## 2026-12-27: seventh round of the review, and the response
+
+- On the first author's instruction the tree of the sixth-round response
+  was committed without change as `16a6443` (local, not pushed), so that
+  the reviewer could examine an identified state.
+- The reviewer (OpenAI Codex) ran its acceptance review on that commit
+  against the finite list agreed after round 6. Every named control on
+  the list passed. Recommendation: hold. Outside the list it found three
+  cases in which supported input gave a wrong species without a refusal.
+  (1) The real ethanol entry, relabelled as dimethyl ether in its
+  `meta.json`, was served as dimethyl ether with "record checks passed":
+  the library compared records with the metadata and never the metadata
+  with the molecule. (2) With modes at 250.01 and 250.015 cm-1 the
+  species file removed the neighbour of the mode the normal modes had
+  singled out: the frequency list was rounded by NumPy and the rotor's
+  own frequency by Python, and the two disagree for some values. This one
+  needs no damaged record. (3) A second SCF line after the final one of a
+  real frequency log changed the energy of a verified build; only the
+  scan reader had counted energies per geometry. Smaller findings: a
+  route written with commas read as SCF although it named CCSD(T), a
+  printed symmetry number 2.9 read as 2, consent decided from a stored
+  status, `--plan` crashing on a step of 0, `smiles run` reaching the
+  optimiser in entries that collection refuses, and "not a number" from
+  the oscillator at the largest arguments.
+- All reproduced on an untouched copy of `16a6443` before any change
+  (`audit/checks/chk8.py`). 231 tests written first
+  (`tests/test_review_round8.py`): 126 fail on that copy and 105 pass.
+- Corrections, all in version 0.4.0: an entry is compared with its SMILES
+  (elements, charge, bonds from interatomic distances in any atom order,
+  the index), with "contradicts" kept apart from "cannot be established";
+  one rounding function for every frequency, and every built species is
+  read back and compared with its assignment; the Gaussian reader divides
+  a file into jobs and takes exactly one energy for the final geometry;
+  the method is recognised from the route against a closed list and
+  nothing defaults to SCF; plan, lookup and run share one preflight; the
+  oscillator returns numbers or raises an error.
+- Result: 537 tests pass with the local logs under default and
+  single-thread settings (531 and six skipped without them). None of the
+  593 stored example values changes against `16a6443`; the three real
+  Gaussian entries and the real Psi4 library are byte for byte the same;
+  two regeneration passes leave the examples unchanged. The inputs of two
+  earlier tests were corrected; one of them was a "carbon dioxide" of my
+  own with its atoms in the wrong order, which the new identity check
+  refused. No calculation was run.
+- Errors of mine in the last response, corrected: "at least five more"
+  test failures where the reviewer had found at least five in total; an
+  `lnq` comparison for 0.2.0, which has no such attribute; the history of
+  the seven-step scan; several statements written as if they held without
+  exception.
+- What this round taught: the acceptance list passed in full and the
+  candidate was still held. A list measures what it names. All three
+  blocking cases were at joints between two pieces that had each been
+  tested alone: metadata and molecule, assignment and file, scan reader
+  and frequency reader. And a closed list of what is recognised refuses
+  some valid input; that is the price of not guessing.
+- Not committed. The corrections have not been retested by the reviewer.
+  Record: `AUDIT.md`, `audit/response_round7.md`.
