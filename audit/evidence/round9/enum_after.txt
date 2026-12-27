@@ -1,0 +1,3 @@
+audit/checks/chk9_enum.py on the tree after the round-8 corrections.  SYNTHETIC files.
+2 jobs: 16384 files, 1024 without any geometry (not counted); read 12672, refused 2688; records that are not the selected job's: 0; readable files refused: 0
+3 jobs: 4096 files, 512 without any geometry (not counted); read 2048, refused 1536; records that are not the selected job's: 0; readable files refused: 0

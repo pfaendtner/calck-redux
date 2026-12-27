@@ -1,0 +1,118 @@
+==================== A. Gaussian job boundaries: synthetic two-job N2 file
+correct S(300 K) at 1.15 A: 46.0121910302; at the 1.10 A of the first job: 45.8355215664
+--- first job Standard, frequency job Standard (control)
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages ['nitrogen_optfreq.log holds 2 jobs; the record is that of job 2, the job that printed the frequencies. The other job is not read']
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- first job Standard, frequency job Input
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages ['nitrogen_optfreq.log holds 2 jobs; the record is that of job 2, the job that printed the frequencies. The other job is not read']
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- first job Input, frequency job Input (control)
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages ['nitrogen_optfreq.log holds 2 jobs; the record is that of job 2, the job that printed the frequencies. The other job is not read']
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- frequency job without a geometry
+  reader    : ValueError: TMP/n2_4/nitrogen/nitrogen_optfreq.log: job 2 of 2 (lines 17-33), the jo
+  library   : not built: TMP/n2_4/nitrogen/nitrogen_optfreq.log: job 2 of 2 (lines 17-33), the job that printed the frequencies, prints no geometry of its own before the frequencies. The geometry of another job is not taken in its place: which structure the frequencies and the energy 
+  hr1d g16  : not written: SystemExit: TMP/n2_4/nitrogen/nitrogen_optfreq.log: job 2 of 2 (lines 17-33), the jo
+--- frequency job states charge +1, doublet
+  reader    : distance 1.1000 A, charge 1, multiplicity 2, E -108.6, symmetry number 2
+  library   : not built: nitrogen_optfreq.log: charge is 1, meta.json says 0: the entry is not used | nitrogen_optfreq.log: mult is 2, meta.json says 1: the entry is not used
+  hr1d g16  : S(300 K) = 47.2129465955, multiplicity 2, symmetry number 2
+--- frequency job states a triplet
+  reader    : distance 1.1000 A, charge 0, multiplicity 3, E -108.8, symmetry number 2
+  library   : not built: nitrogen_optfreq.log: mult is 3, meta.json says 1: the entry is not used
+  hr1d g16  : S(300 K) = 48.0186885851, multiplicity 3, symmetry number 2
+--- frequency job states no charge and multiplicity
+  reader    : distance 1.1500 A, charge None, multiplicity None, E -109.1, symmetry number 2
+  library   : not built: nitrogen cannot be verified: nitrogen_optfreq.log does not state its charge; nitrogen_optfreq.log does not state its mult. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverified): the species is then built and mark
+  hr1d g16  : not written: SystemExit: TMP/n2_7/nitrogen/nitrogen_optfreq.log is not used: the frequency job (j
+--- third job prints symmetry number 1
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages ['nitrogen_optfreq.log holds 3 jobs; the record is that of job 2, the job that printed the frequencies. The other jobs are not read']
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- HF job, then a B3LYP frequency job
+  reader    : ValueError: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds jobs at different
+  library   : not built: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds jobs at different levels of theory (job 1: '#P HF/STO-3G Opt'; job 2: '#P B3LYP/STO-3G Freq'). Only files whose jobs are at one level are read: give each calculation its own log file: the entry is not used
+  hr1d g16  : not written: SystemExit: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds jobs at different
+==================== A. energy override: which job's state is compared
+  override jobs state multiplicity 2 then 2 (energy from the second); frequency log is a doublet: written, E = -109.5
+  override jobs state multiplicity 2 then 4 (energy from the second); frequency log is a doublet: refused: SystemExit: TMP/over.log is not used: its charge and multiplicity (1, 4) are not tho
+  override jobs state multiplicity 4 then 2 (energy from the second); frequency log is a doublet: written, E = -109.5
+==================== A. the retained two-job log data/g16/C/C_optfreq.log (private copies, edited)
+  intact
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  line 2033: multiplicity 4
+      reader : ValueError: TMP/C_1/C_optfreq.log: job 2 of 2 (lines 2008-3738) continues the job be
+      library: not built: om=AllCheck) but states charge 0 and multiplicity 4, where that job states charge 0 and multiplicity 2: the file contradicts itself and is not used: the entry is not used
+  line 2033: charge 1, multiplicity 1
+      reader : ValueError: TMP/C_2/C_optfreq.log: job 2 of 2 (lines 2008-3738) continues the job be
+      library: not built: om=AllCheck) but states charge 1 and multiplicity 1, where that job states charge 0 and multiplicity 2: the file contradicts itself and is not used: the entry is not used
+  line 2033 removed
+      reader : charge None, multiplicity None, E -1077.09025028
+      library: not built: ate its mult. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverified): the species is then built and marked as not verified.
+  both geometry tables of the frequency job removed
+      reader : ValueError: TMP/C_4/C_optfreq.log: job 2 of 2 (lines 2008-3700), the job that printe
+      library: not built: eometry of another job is not taken in its place: which structure the frequencies and the energy belong to cannot be told, and the file is not used: the entry is not used
+  intact again
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  as override, lines 113 and 2033 state multiplicity 2 and 2: written
+  as override, lines 113 and 2033 state multiplicity 2 and 4: refused: SystemExit: TMP/real_over.log: job 2 of 2 (lines 2008-3738) continues the job before
+  as override, lines 113 and 2033 state multiplicity 4 and 2: refused: SystemExit: TMP/real_over.log: job 2 of 2 (lines 2008-3738) continues the job before
+==================== B. malformed metadata: a list as rotor label
+  psi4 plan       set-up calls 0:   next: nothing is built and nothing is started: the entry is not used (meta.json: rotor 1 has no label (a label is a text that is not empty; got []))
+  psi4 ensure     set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used', 'CCN: inputs are in TMP/label_psi4/C2H
+  psi4 collect    set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used'])
+  psi4 smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/label_psi4/C2H7N_495b6b: meta.json
+  psi4 backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/label_psi4/C2H7N_495b6b: meta.json
+  g16  plan       set-up calls 0:   next: nothing is built and nothing is started: the entry is not used (meta.json: rotor 1 has no label (a label is a text that is not empty; got []))
+  g16  ensure     set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used', 'CCN: inputs are in TMP/label_g16/C2H7
+  g16  collect    set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used'])
+  g16  smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/label_g16/C2H7N_495b6b: meta.json:
+  g16  backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/label_g16/C2H7N_495b6b: meta.json:
+==================== B. a new Psi4 calculation in an entry without a scan step
+  step_deg missing      plan       set-up calls 0:   next: nothing is started: meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is 
+  step_deg missing      ensure     set-up calls 0: (None, ['meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is not guessed and not
+  step_deg missing      smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/step_missing/C2H7N_495b6b: meta.js
+  step_deg missing      backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/step_missing/C2H7N_495b6b: meta.js
+  step_deg null         plan       set-up calls 0:   next: nothing is started: meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is 
+  step_deg null         ensure     set-up calls 0: (None, ['meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is not guessed and not
+  step_deg null         smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/step_null/C2H7N_495b6b: meta.json 
+  step_deg null         backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/step_null/C2H7N_495b6b: meta.json 
+  step_deg 30 (control) plan       set-up calls 0:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of 12 optimisations each
+  step_deg 30 (control) ensure     set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg 30 (control) smiles run set-up calls 1: SystemExit: stopped at the set-up trap
+  step_deg 30 (control) backend    set-up calls 1: ValueError: stopped at the set-up trap
+==================== B. MP2 routes: energy kind and level
+  #p opt,mp2=full/cc-pVDZ          kind mp2                                      level ('mp2=full', 'cc-pvdz')
+  #p Freq UMP2(FC)/6-31G(d,p)      kind mp2                                      level ('ump2(fc)', '6-31g(d,p)')
+  #p MP2=(Full,Direct)/cc-pVDZ     kind mp2                                      level ('mp2=(full,direct)', 'cc-pvdz')
+  #P MP2/cc-pVDZ                   kind mp2                                      level ('mp2', 'cc-pvdz')
+  #P HF/STO-3G                     kind scf                                      level ('hf', 'sto-3g')
+  #p CCSD(T)/STO-3G                kind ValueError: the energy of a CCSD(T) calc level None
+==================== B. EUMP2 markers with other spacing
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02'                      ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2= -1.204D+02'                       ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2  = -1.204D+02'                     ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ('mp2', [(0, -120.4), (1, -120.5)])
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02'                      ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+  #P HF/STO-3G     ' EUMP2= -1.204D+02'                       ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2=
+  #P HF/STO-3G     ' EUMP2  = -1.204D+02'                     ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+==================== B. a reaction with one species that cannot be used
+  hr1d rxn CCO>>CCO: set-up calls 0; directories in the library: ['C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/reaction/C2H6O_89b394): meta.json has field(s) this program does not use ('extra'): they would have no e
+  hr1d rxn CCO>>C=C.O: set-up calls 0; directories in the library: ['C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/reaction/C2H6O_89b394): meta.json has field(s) this program does not use ('extra'): they would have no e
+==================== B. library index: a directory the index does not list
+  index lists nothing: []
+  index lists the directory under an equivalent SMILES: []
+  index lists the directory under another molecule: ['index.json of the library records C2H7N_495b6b as CCO, meta.json says CCN']
+backend set-up calls in the whole run that were not expected: see the counts above

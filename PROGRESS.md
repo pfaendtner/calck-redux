@@ -709,3 +709,65 @@ the paper. "Finding" marks something learned about the paper itself.
   some valid input; that is the price of not guessing.
 - Not committed. The corrections have not been retested by the reviewer.
   Record: `AUDIT.md`, `audit/response_round7.md`.
+
+## 2026-12-27: eighth round of the review, and the response
+
+- On the first author's instruction the tree of the seventh-round
+  response was committed without change as `15ce4ff` (local, not pushed).
+  He asked whether to push it too; it was left unpushed until a candidate
+  is accepted.
+- The reviewer (OpenAI Codex) ran a second acceptance review on that
+  commit. The three blocking cases of round 7 were found corrected and
+  every named control of the list passed. Recommendation: hold, for one
+  new case outside the list. A Gaussian log file can hold several jobs,
+  and the reader took the energy and the normal modes from the frequency
+  job but the structure, the charge and multiplicity and the symmetry
+  number from the file as a whole. With two N2 jobs (1.10 and 1.15
+  angstrom) the entropy at 300 K came out as 45.8355 where the frequency
+  job's own structure gives 46.0122 cal/mol/K, under "record checks
+  passed". Changing the multiplicity or the charge in the frequency job
+  of the stored log of C, or deleting the line, changed nothing in the
+  result. Smaller findings: a list as rotor label raised a Python error;
+  a new Psi4 calculation could be set up without a scan step; MP2
+  spellings accepted as energies gave no level; `EUMP2` markers with
+  other spacing were not seen; `hr1d rxn` started work on ethene when the
+  ethanol entry was unusable. Two sentences of my last response were
+  wrong: that an index must list every directory, and that the method's
+  thermochemistry does not use stereochemistry.
+- All reproduced on an untouched copy of `15ce4ff` before any change
+  (`audit/checks/chk9.py`). 218 tests written first
+  (`tests/test_review_round9.py`): 129 fail on that copy and 89 pass.
+- Corrections, all in version 0.4.0. The Gaussian reader selects one job,
+  the last that printed frequencies, and reads everything inside it:
+  structure, energy, state, symmetry number, frequencies, modes,
+  termination. Nothing is filled in from another job; a frequency job
+  without a geometry is refused. The one thing taken across jobs is the
+  name of the level for the frequency job Gaussian writes after an
+  optimisation, under stated conditions. Files with jobs at different
+  levels, numerical frequency jobs and scan files with a second job are
+  refused. A list as label is a refusal with a message. A run with scans
+  to make needs a scan step before anything is set up. MP2 spellings give
+  a level. One pattern finds the MP2 energy. `hr1d rxn` examines all
+  species before it starts anything.
+- My own control beyond the reviewer's: an enumeration of 16,384 two-job
+  and 4,096 three-job files, each job with its own bond length, energy,
+  multiplicity and symmetry number. The held commit returned a record
+  that was not the selected job's for 7,680 and 2,688 of them; the
+  corrected reader for none (`audit/checks/chk9_enum.py`).
+- Result: 755 tests pass with the local logs under default and
+  single-thread settings (737 and 18 skipped without them). None of the
+  593 stored example values changes against `15ce4ff`; the three real
+  Gaussian entries and the real Psi4 library are byte for byte the same;
+  two regeneration passes leave the examples unchanged. One earlier test
+  fixture was changed (the made-up Opt+Freq log now has the lines a real
+  one has); no assertion. No calculation was run.
+- What this round taught: in round 7 I divided the file into jobs to find
+  the energy and left every other field reading the whole file. The
+  response then described the frequency job as the unit that is read,
+  which was true of one field. A boundary introduced for one quantity has
+  to be applied to all of them or the record is a mixture. The stored
+  logs hid this, because their frequency jobs repeat what the
+  optimisation printed.
+- Committed locally for the reviewer, as its instructions allow; not
+  pushed. The corrections have not been retested by the reviewer.
+  Record: `AUDIT.md`, `audit/response_round8.md`.

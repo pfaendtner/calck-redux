@@ -1,0 +1,5 @@
+audit/checks/chk9_enum.py on an untouched copy of commit 15ce4ff.  SYNTHETIC files.
+2 jobs: 16384 files, 1024 without any geometry (not counted); read 15072, refused 288; records that are not the selected job's: 7680; readable files refused: 0
+    fields taken from another job (a record can have several): {'geometry': 1536, 'multiplicity': 4320, 'read a job without a geometry': 2400}
+3 jobs: 4096 files, 512 without any geometry (not counted); read 3584, refused 0; records that are not the selected job's: 2688; readable files refused: 0
+    fields taken from another job (a record can have several): {'multiplicity': 1152, 'read a job without a geometry': 1536}

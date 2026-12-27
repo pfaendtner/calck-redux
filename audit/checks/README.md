@@ -110,6 +110,27 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
   into its records), on copies of `41b1f09`, `8bbe6cd`, both 0.4.0
   candidates and the working tree (`../evidence/round8/migrate8_*.txt`);
   the basis of `../response_round7.md`, Sect. 8.
+- `chk9.py` (round 8): this work's own versions of the reviewer's
+  eighth-round counterexamples: a Gaussian log with two jobs whose
+  frequency job has another structure, state or symmetry number than the
+  first, or no geometry; edits of line 2033 of the stored log of C (needs
+  the local Gaussian logs); the state compared for an energy log; a list
+  as rotor label; a missing scan step (with a stub in place of Psi4; the
+  number of set-up calls is printed); MP2 spellings and `EUMP2` markers;
+  a reaction with one refused entry; an entry the index does not list.
+  `PYTHONPATH=<tree>/src python -B audit/checks/chk9.py <tree> <scratch
+  directory>`. Outputs: for an untouched copy of `15ce4ff`
+  `../evidence/round9/chk9_before.out`, for the corrected tree
+  `../evidence/round9/chk9_after.out`. The made-up files are synthetic.
+  No calculation is started.
+- `chk9_enum.py` (round 8): the enumeration of two-job and three-job
+  Gaussian files of `tests/test_review_round9.py`, with counts of the
+  records that are not those of the selected job
+  (`../evidence/round9/enum_before.txt`, `enum_after.txt`).
+- `chk9_fuzz.py` (round 8): every field of the `meta.json` of a prepared
+  entry replaced by thirteen values of a wrong type, or removed, and the
+  entry used through six actions for both programs, with a trap in place
+  of Psi4 (`../evidence/round9/meta_fuzz.txt`).
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

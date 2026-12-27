@@ -115,11 +115,13 @@ def run(d, threads: int = 4, memory: str = "4 GB", log=print):
                 "frequencies": freqs, "modes": modes, "mult": meta["mult"], "program": "Psi4 " + psi4.__version__,
                 "method": meta["method"], "basis": meta["basis"], "charge": meta["charge"]}
         fp.write_text(json.dumps(freq))
-    step = float(meta["step_deg"])
     for k, r in enumerate(meta["rotors"], 1):
         sp = d / f"psi4_scan{k}.json"
         if sp.exists():
             continue
+        # a scan still to be made: its step was checked before anything was set up
+        # (run_problems); an entry without rotors, or with every scan there, needs none
+        step = float(meta["step_deg"])
         _setup(psi4, d, meta, threads, memory)
         a, b, c, _ = [i - 1 for i in r["dihedral"]]
         top = find_top((meta["symbols"], freq["coords"]), c, b)

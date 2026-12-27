@@ -1,0 +1,116 @@
+==================== A. Gaussian job boundaries: synthetic two-job N2 file
+correct S(300 K) at 1.15 A: 46.0121910302; at the 1.10 A of the first job: 45.8355215664
+--- first job Standard, frequency job Standard (control)
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- first job Standard, frequency job Input
+  reader    : distance 1.1000 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 45.8355215664 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 45.8355215664, multiplicity 1, symmetry number 2
+--- first job Input, frequency job Input (control)
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- frequency job without a geometry
+  reader    : distance 1.1000 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 45.8355215664 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 45.8355215664, multiplicity 1, symmetry number 2
+--- frequency job states charge +1, doublet
+  reader    : distance 1.1000 A, charge 0, multiplicity 1, E -108.6, symmetry number 2
+  library   : verified, S(300 K) = 45.8355215664 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 45.8355215664, multiplicity 1, symmetry number 2
+--- frequency job states a triplet
+  reader    : distance 1.1000 A, charge 0, multiplicity 1, E -108.8, symmetry number 2
+  library   : verified, S(300 K) = 45.8355215664 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 45.8355215664, multiplicity 1, symmetry number 2
+--- frequency job states no charge and multiplicity
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 46.0121910302 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 46.0121910302, multiplicity 1, symmetry number 2
+--- third job prints symmetry number 1
+  reader    : distance 1.1500 A, charge 0, multiplicity 1, E -109.1, symmetry number 1
+  library   : verified, S(300 K) = 47.3896160593 cal/mol/K; messages ['external symmetry number 1 used; the geometry alone suggests 2']
+  hr1d g16  : S(300 K) = 47.3896160593, multiplicity 1, symmetry number 1
+--- HF job, then a B3LYP frequency job
+  reader    : distance 1.1000 A, charge 0, multiplicity 1, E -109.1, symmetry number 2
+  library   : verified, S(300 K) = 45.8355215664 cal/mol/K; messages []
+  hr1d g16  : S(300 K) = 45.8355215664, multiplicity 1, symmetry number 2
+==================== A. energy override: which job's state is compared
+  override jobs state multiplicity 2 then 2 (energy from the second); frequency log is a doublet: written, E = -109.5
+  override jobs state multiplicity 2 then 4 (energy from the second); frequency log is a doublet: written, E = -109.5
+  override jobs state multiplicity 4 then 2 (energy from the second); frequency log is a doublet: refused: SystemExit: TMP/over.log is not used: its charge and multiplicity (1, 4) are not tho
+==================== A. the retained two-job log data/g16/C/C_optfreq.log (private copies, edited)
+  intact
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  line 2033: multiplicity 4
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  line 2033: charge 1, multiplicity 1
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  line 2033 removed
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  both geometry tables of the frequency job removed
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  intact again
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  as override, lines 113 and 2033 state multiplicity 2 and 2: written
+  as override, lines 113 and 2033 state multiplicity 2 and 4: written
+  as override, lines 113 and 2033 state multiplicity 4 and 2: refused: SystemExit: TMP/real_over.log is not used: its charge and multiplicity (0, 4) are no
+==================== B. malformed metadata: a list as rotor label
+  psi4 plan       set-up calls 0: TypeError: unhashable type: 'list'
+  psi4 ensure     set-up calls 0: TypeError: unhashable type: 'list'
+  psi4 collect    set-up calls 0: TypeError: unhashable type: 'list'
+  psi4 smiles run set-up calls 0: TypeError: unhashable type: 'list'
+  psi4 backend    set-up calls 0: TypeError: unhashable type: 'list'
+  g16  plan       set-up calls 0: TypeError: unhashable type: 'list'
+  g16  ensure     set-up calls 0: TypeError: unhashable type: 'list'
+  g16  collect    set-up calls 0: TypeError: unhashable type: 'list'
+  g16  smiles run set-up calls 0: TypeError: unhashable type: 'list'
+  g16  backend    set-up calls 0: TypeError: unhashable type: 'list'
+==================== B. a new Psi4 calculation in an entry without a scan step
+  step_deg missing      plan       set-up calls 0:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s)
+  step_deg missing      ensure     set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg missing      smiles run set-up calls 0: KeyError: 'step_deg'
+  step_deg missing      backend    set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg null         plan       set-up calls 0:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s)
+  step_deg null         ensure     set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg null         smiles run set-up calls 0: TypeError: unsupported format string passed to NoneType.__format__
+  step_deg null         backend    set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg 30 (control) plan       set-up calls 0:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of 12 optimisations each
+  step_deg 30 (control) ensure     set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg 30 (control) smiles run set-up calls 1: SystemExit: stopped at the set-up trap
+  step_deg 30 (control) backend    set-up calls 1: ValueError: stopped at the set-up trap
+==================== B. MP2 routes: energy kind and level
+  #p opt,mp2=full/cc-pVDZ          kind mp2                                      level None
+  #p Freq UMP2(FC)/6-31G(d,p)      kind mp2                                      level None
+  #p MP2=(Full,Direct)/cc-pVDZ     kind mp2                                      level None
+  #P MP2/cc-pVDZ                   kind mp2                                      level ('mp2', 'cc-pvdz')
+  #P HF/STO-3G                     kind scf                                      level ('hf', 'sto-3g')
+  #p CCSD(T)/STO-3G                kind ValueError: the energy of a CCSD(T) calc level None
+==================== B. EUMP2 markers with other spacing
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02'                      ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2= -1.204D+02'                       ('mp2', [])
+  #P MP2/cc-pVDZ   ' EUMP2  = -1.204D+02'                     ('mp2', [])
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ('mp2', [(0, -120.4)])
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02'                      ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+  #P HF/STO-3G     ' EUMP2= -1.204D+02'                       ('scf', [])
+  #P HF/STO-3G     ' EUMP2  = -1.204D+02'                     ('scf', [])
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+==================== B. a reaction with one species that cannot be used
+  hr1d rxn CCO>>CCO: set-up calls 0; directories in the library: ['C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+  hr1d rxn CCO>>C=C.O: set-up calls 1; directories in the library: ['C2H4_67f56f', 'C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+==================== B. library index: a directory the index does not list
+  index lists nothing: []
+  index lists the directory under an equivalent SMILES: []
+  index lists the directory under another molecule: ['index.json of the library records C2H7N_495b6b as CCO, meta.json says CCN']
+backend set-up calls in the whole run that were not expected: see the counts above

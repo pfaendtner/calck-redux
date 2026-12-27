@@ -1,6 +1,13 @@
 """Write files in the layout of Gaussian 16 log files from data computed with
 another program.  SYNTHETIC: used only to test hr1d.gaussian; the layout is
-reproduced from the documented Gaussian output format, not from a run."""
+reproduced from the documented Gaussian output format, not from a run.
+
+Round 8 of the review: the frequency job of freq_log() now opens the way Gaussian
+opens the second job of "Opt Freq" (a "Link1:" line, a route of its own with
+Geom=AllCheck, and its own statement of charge and multiplicity), and both jobs
+print a "Standard basis:" line.  Before, the second job had neither route nor
+state, which no Gaussian log does; the reader now takes both from the job it
+reads, as in the retained real logs."""
 import numpy as np
 
 from hr1d.gaussian import ELEMENTS
@@ -16,6 +23,9 @@ def _orientation(sym, xyz, kind="Standard"):
                       *rows, bar])
 
 
+BASIS = " Standard basis: 6-311G(2d,d,p) (5D, 7F)"
+
+
 def _head(route, charge, mult):
     return "\n".join([" Entering Gaussian System, Link 0=g16", " ******************************************",
                       " Gaussian 16:  ES64L-G16RevC.02  7-Dec-2021", " " + "-" * 70, f" {route}", " " + "-" * 70,
@@ -26,11 +36,14 @@ def freq_log(path, sym, xyz, energy, freqs, modes, charge=0, mult=1, hpmodes=Fal
     """modes: (n_modes, 3N) Cartesian displacements."""
     n = len(sym)
     out = [_head("#P B3LYP/CBSB7 Opt Freq" + (" Freq=HPModes" if hpmodes else ""), charge, mult),
-           _orientation(sym, xyz, "Input"), _orientation(sym, xyz),
+           _orientation(sym, xyz, "Input"), _orientation(sym, xyz), BASIS,
            f" SCF Done:  E(UB3LYP) =  {energy:.9f}     A.U. after   12 cycles",
            " Optimization completed.", "    -- Stationary point found.",
            " Normal termination of Gaussian 16 at Mon Dec  1 10:00:00 2026.",
-           _orientation(sym, xyz, "Input"), _orientation(sym, xyz),
+           " Link1:  Proceeding to internal job step number  2.", " " + "-" * 70,
+           " #P Geom=AllCheck Guess=TCheck SCRF=Check GenChk B3LYP/CBSB7 Freq", " " + "-" * 70,
+           f" Charge =  {charge} Multiplicity = {mult}",
+           _orientation(sym, xyz, "Input"), _orientation(sym, xyz), BASIS,
            f" SCF Done:  E(UB3LYP) =  {energy:.9f}     A.U. after    1 cycles",
            " Harmonic frequencies (cm**-1), IR intensities (KM/Mole), Raman scattering",
            " activities (A**4/AMU), depolarization ratios for plane and unpolarized",

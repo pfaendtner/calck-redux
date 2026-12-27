@@ -1,0 +1,496 @@
+tests/test_review_round9.py on an untouched copy of commit 15ce4ff (git archive, plus the seven local Gaussian logs),
+with the new test file and the changed fixture tests/fake_g16.py added and nothing else.
+python -B -m pytest tests/test_review_round9.py -q -p no:cacheprovider --tb=line -rf
+
+.F..F.F...FF.FFFFF...FFFFFFFFFFFFFFFFFF..FFF.FFFFFFFFFFFFF......FFFF.F.. [ 33%]
+FFFFFFFFFFFFFF........FFFFFFFF........FFFFFFFF........FFFFFFFF........FF [ 66%]
+FFFFFF........FFFFFFFF.........FFFFFF..F...FFFF.F.......F.FFF.FFFFFFFF.. [ 99%]
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 0.04999999999999982 < 1e-09
+     +  where 0.04999999999999982 = abs((1.1 - 1.15))
+     +    where 1.1 = _dist({'charge': 0, 'mult': 1, 'route': '#P HF/STO-3G Opt', 'sigma_ext': 2, ...})
+<copy of 15ce4ff>/tests/test_review_round9.py:152: AssertionError: assert 0.04999999999999982 < 1e-09
+E   AssertionError: assert 0.04999999999999982 < 1e-09
+     +  where 0.04999999999999982 = abs((1.1 - 1.15))
+     +    where 1.1 = _dist({'charge': 0, 'mult': 1, 'route': '#P HF/STO-3G Opt', 'sigma_ext': 2, ...})
+<copy of 15ce4ff>/tests/test_review_round9.py:152: AssertionError: assert 0.04999999999999982 < 1e-09
+E   AssertionError: assert 0.04999999999999982 < 1e-09
+     +  where 0.04999999999999982 = abs((1.1 - 1.15))
+     +    where 1.1 = _dist({'charge': 0, 'mult': 1, 'route': '#P HF/STO-3G Opt', 'sigma_ext': 2, ...})
+<copy of 15ce4ff>/tests/test_review_round9.py:152: AssertionError: assert 0.04999999999999982 < 1e-09
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:181: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:181: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:194: Failed: DID NOT RAISE ValueError
+E   AssertionError: assert PosixPath('TMP/pytest-221/test_stored_species_is_not_ser0/nitrogen/species.json') is None
+<copy of 15ce4ff>/tests/test_review_round9.py:206: AssertionError: assert PosixPath('TMP/pytest-221/test_stored_species_is_not_ser0/nitrogen/species.json') is None
+E   AssertionError: []
+    assert False
+     +  where False = any(<generator object test_a_later_job_does_not_replace_the_frequency_structure.<locals>.<genexpr> at 0x1121a3370>)
+<copy of 15ce4ff>/tests/test_review_round9.py:223: AssertionError: []
+E   assert False
+     +  where False = <function allclose at 0x10700a730>(array([[ 0.  ,  0.  , -0.55],\n       [ 0.  ,  0.  ,  0.55]]), array([[-0.575,  0.   ,  0.   ],\n       [ 0.575,  0.   ,  0.   ]]), atol=1e-09)
+     +    where <function allclose at 0x10700a730> = np.allclose
+<copy of 15ce4ff>/tests/test_review_round9.py:244: assert False
+E   AssertionError: assert (0.09999999999999987 < 1e-09)
+     +  where 0.09999999999999987 = abs((1.05 - 1.15))
+     +    where 1.05 = _dist({'charge': 0, 'mult': 1, 'route': '#P HF/STO-3G Opt Freq', 'sigma_ext': 2, ...})
+<copy of 15ce4ff>/tests/test_review_round9.py:259: AssertionError: assert (0.09999999999999987 < 1e-09)
+E   assert (0, 1, -108.6) == (1, 2, -108.6)
+      
+      At index 0 diff: 0 != 1
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:309: assert (0, 1, -108.6) == (1, 2, -108.6)
+E   assert (0, 1, -108.8) == (0, 3, -108.8)
+      
+      At index 1 diff: 1 != 3
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:309: assert (0, 1, -108.8) == (0, 3, -108.8)
+E   assert (0 is None)
+<copy of 15ce4ff>/tests/test_review_round9.py:324: assert (0 is None)
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:337: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:353: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:353: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:353: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:353: Failed: DID NOT RAISE ValueError
+E   assert 1 == 2
+<copy of 15ce4ff>/tests/test_review_round9.py:365: assert 1 == 2
+E   assert 1 is None
+<copy of 15ce4ff>/tests/test_review_round9.py:377: assert 1 is None
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:393: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:412: Failed: DID NOT RAISE ValueError
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:438: KeyError: 'level'
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:438: KeyError: 'level'
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:438: KeyError: 'level'
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:438: KeyError: 'level'
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:438: KeyError: 'level'
+E   KeyError: 'level'
+<copy of 15ce4ff>/tests/test_review_round9.py:451: KeyError: 'level'
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:489: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:489: Failed: DID NOT RAISE ValueError
+E   AssertionError: assert {'label': 'N#N (B3LYP/CBSB7)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None
+<copy of 15ce4ff>/tests/test_review_round9.py:502: AssertionError: assert {'label': 'N#N (B3LYP/CBSB7)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:526: Failed: DID NOT RAISE ValueError
+E   AssertionError: []
+    assert False
+     +  where False = any(<generator object test_last_frequency_job_is_the_one_read_and_must_have_ended.<locals>.<genexpr> at 0x1121a0790>)
+<copy of 15ce4ff>/tests/test_review_round9.py:542: AssertionError: []
+E   AssertionError: assert (0.04999999999999982 < 1e-09)
+     +  where 0.04999999999999982 = abs((1.1 - 1.15))
+     +    where 1.1 = _dist({'charge': 0, 'mult': 1, 'route': '#P HF/STO-3G Opt', 'sigma_ext': 2, ...})
+<copy of 15ce4ff>/tests/test_review_round9.py:558: AssertionError: assert (0.04999999999999982 < 1e-09)
+E   assert [np.float64(2...oat64(9999.0)] == [2350.0]
+      
+      Left contains one more item: np.float64(9999.0)
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:575: assert [np.float64(2...oat64(9999.0)] == [2350.0]
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:588: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:588: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:588: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:588: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:588: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:603: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:603: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:603: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:603: Failed: DID NOT RAISE ValueError
+E   AssertionError: assert ({'label': 'TMP/pytest-221/test_override_is_com...F/STO-3G Opt)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None)
+----------------------------- Captured stdout call -----------------------------
+wrote TMP/pytest-221/test_override_is_compared_by_t1/standalone.json: 2 atoms, 1 real modes, 0 imaginary, multiplicity 2, external symmetry number 2
+<copy of 15ce4ff>/tests/test_review_round9.py:676: AssertionError: assert ({'label': 'TMP/pytest-221/test_override_is_com...F/STO-3G Opt)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None)
+E   AssertionError: TMP/pytest-221/test_override_is_compared_by_t2/over.log is not used: its charge and multiplicity (1, 4) are not those of TMP/pytest-221/test_override_is_compared_by_t2/main.log (1, 2)
+    assert (None is not None)
+<copy of 15ce4ff>/tests/test_review_round9.py:674: AssertionError: TMP/pytest-221/test_override_is_compared_by_t2/over.log is not used: its charge and multiplicity (1, 4) are not those of TMP/pytest-221/test_override_is_compared_by_t2/main.log (1, 2)
+E   AssertionError: assert ({'label': 'TMP/pytest-221/test_override_file_w...F/STO-3G Opt)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None)
+----------------------------- Captured stdout call -----------------------------
+wrote TMP/pytest-221/test_override_file_whose_energ0/standalone.json: 2 atoms, 1 real modes, 0 imaginary, multiplicity 2, external symmetry number 2
+<copy of 15ce4ff>/tests/test_review_round9.py:686: AssertionError: assert ({'label': 'TMP/pytest-221/test_override_file_w...F/STO-3G Opt)', 'symbols': ['N', 'N'], 'coords': [[0.0, 0.0, -0.575], [0.0, 0.0, 0.575]], 'frequencies': [2350.0], ...} is None)
+E   AssertionError: assert ('another geometry' in '') is True
+     +  where '' = CaptureResult(out='wrote TMP/pytest-221/test_o...de_geometry_note_us0/o.json: 2 atoms, 1 real modes, 0 imaginary, multiplicity 2, external symmetry number 2\n', err='').err
+     +    where CaptureResult(out='wrote TMP/pytest-221/test_o...de_geometry_note_us0/o.json: 2 atoms, 1 real modes, 0 imaginary, multiplicity 2, external symmetry number 2\n', err='') = readouterr()
+     +      where readouterr = <_pytest.capture.CaptureFixture object at 0x1172aeb50>.readouterr
+<copy of 15ce4ff>/tests/test_review_round9.py:701: AssertionError: assert ('another geometry' in '') is True
+E   AssertionError: assert ({'label': '<copy of 15ce4ff>/data/g16/C/C_optfreq.log (#P B3LYP/CBSB7 Opt F...49557], [1.651446, -1.227341, -0.088319], ...], 'frequencies': [48.04, 87.46, 190.26, 242.71, 299.81, 325.3, ...], ...} is None)
+----------------------------- Captured stdout call -----------------------------
+wrote TMP/pytest-221/test_real_log_as_override_with1/standalone.json: 13 atoms, 33 real modes, 0 imaginary, multiplicity 2, external symmetry number 1
+<copy of 15ce4ff>/tests/test_review_round9.py:723: AssertionError: assert ({'label': '<copy of 15ce4ff>/data/g16/C/C_optfreq.log (#P B3LYP/CBSB7 Opt F...49557], [1.651446, -1.227341, -0.088319], ...], 'frequencies': [48.04, 87.46, 190.26, 242.71, 299.81, 325.3, ...], ...} is None)
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:763: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:763: Failed: DID NOT RAISE ValueError
+E   assert (0 is None)
+<copy of 15ce4ff>/tests/test_review_round9.py:777: assert (0 is None)
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:794: Failed: DID NOT RAISE ValueError
+E   KeyError: 'n_jobs'
+<copy of 15ce4ff>/tests/test_review_round9.py:805: KeyError: 'n_jobs'
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:824: Failed: DID NOT RAISE ValueError
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'list'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t80
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend g16; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t81
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t82
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'list'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend g16; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t83
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   TypeError: unhashable type: 'dict'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t84
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend g16; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t85
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t86
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   TypeError: unhashable type: 'dict'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend g16; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_rotor_label_that_is_not_t87
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'dict'
+E   RuntimeError: stopped at the optimiser
+----------------------------- Captured stdout call -----------------------------
+C2H7N_495b6b: optimising (B3LYP/CBSB7, Psi4)
+<copy of 15ce4ff>/tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+E   RuntimeError: stopped at the optimiser
+----------------------------- Captured stdout call -----------------------------
+C2H7N_495b6b: optimising (B3LYP/CBSB7, Psi4)
+<copy of 15ce4ff>/tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+E   KeyError: 'step_deg'
+<copy of 15ce4ff>/src/hr1d/cli.py:348: KeyError: 'step_deg'
+E   TypeError: unsupported format string passed to NoneType.__format__
+<copy of 15ce4ff>/src/hr1d/cli.py:347: TypeError: unsupported format string passed to NoneType.__format__
+E   RuntimeError: stopped at the optimiser
+<copy of 15ce4ff>/tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+E   RuntimeError: stopped at the optimiser
+<copy of 15ce4ff>/tests/test_review_round8.py:935: RuntimeError: stopped at the optimiser
+E   AssertionError: ['CCN: C2H7N charge 0, multiplicity 1, 10 atoms; entry TMP/pytest...mber 2', '  next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s)']
+    assert ('will start now' not in '  next: a P...axed scan(s)'
+      
+      'will start now' is contained here:
+          next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s)
+      ?                            ++++++++++++++)
+<copy of 15ce4ff>/tests/test_review_round9.py:919: AssertionError: ['CCN: C2H7N charge 0, multiplicity 1, 10 atoms; entry TMP/pytest...mber 2', '  next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s)']
+E   KeyError: 'step_deg'
+<copy of 15ce4ff>/src/hr1d/psi4_backend.py:118: KeyError: 'step_deg'
+E   AssertionError: assert None == ('mp2=full', 'cc-pvdz')
+     +  where None = <function route_level at 0x111faca40>('#p opt,mp2=full/cc-pVDZ')
+<copy of 15ce4ff>/tests/test_review_round9.py:979: AssertionError: assert None == ('mp2=full', 'cc-pvdz')
+E   AssertionError: assert None == ('ump2(fc)', '6-31g(d,p)')
+     +  where None = <function route_level at 0x111faca40>('#p Freq UMP2(FC)/6-31G(d,p)')
+<copy of 15ce4ff>/tests/test_review_round9.py:979: AssertionError: assert None == ('ump2(fc)', '6-31g(d,p)')
+E   AssertionError: assert None == ('mp2=(full,direct)', 'cc-pvdz')
+     +  where None = <function route_level at 0x111faca40>('#p MP2=(Full,Direct)/cc-pVDZ')
+<copy of 15ce4ff>/tests/test_review_round9.py:979: AssertionError: assert None == ('mp2=(full,direct)', 'cc-pvdz')
+E   AssertionError: assert None == ('romp2(full)', '6-311+g(2d,p)')
+     +  where None = <function route_level at 0x111faca40>('#P ROMP2(Full)/6-311+G(2d,p) SP')
+<copy of 15ce4ff>/tests/test_review_round9.py:979: AssertionError: assert None == ('romp2(full)', '6-311+g(2d,p)')
+E   AssertionError: ['nitrogen cannot be verified: nitrogen_optfreq.log does not state its level of theory. It is not used. If you know wh...records are, pass accept_unverified=True (--accept-unverified): the species is then built and marked as not verified.']
+    assert (None is not None)
+<copy of 15ce4ff>/tests/test_review_round9.py:998: AssertionError: ['nitrogen cannot be verified: nitrogen_optfreq.log does not state its level of theory. It is not used. If you know wh...records are, pass accept_unverified=True (--accept-unverified): the species is then built and marked as not verified.']
+E   assert [] == [(0, -120.4)]
+      
+      Right contains one more item: (0, -120.4)
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:1014: assert [] == [(0, -120.4)]
+E   assert [] == [(0, -120.4)]
+      
+      Right contains one more item: (0, -120.4)
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:1014: assert [] == [(0, -120.4)]
+E   assert [] == [(0, -120.4)]
+      
+      Right contains one more item: (0, -120.4)
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:1014: assert [] == [(0, -120.4)]
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:1028: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:1028: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:1028: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of 15ce4ff>/tests/test_review_round9.py:1035: Failed: DID NOT RAISE ValueError
+E   AssertionError: ('CCO>>C=C.O', [], 'Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-221/test_reaction_starts_no_calcul0/H2O_08a914
+      ')
+    assert ['C2H4_67f56f', 'H2O_08a914'] == []
+      
+      Left contains 2 more items, first extra item: 'C2H4_67f56f'
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:1077: AssertionError: ('CCO>>C=C.O', [], 'Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-221/test_reaction_starts_no_calcul0/H2O_08a914
+E   TypeError: unhashable type: 'list'
+----------------------------- Captured stderr call -----------------------------
+# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_reaction_starts_no_calcul1
+# plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+<copy of 15ce4ff>/src/hr1d/smiles.py:592: TypeError: unhashable type: 'list'
+E   AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_reaction_starts_no_calcul2
+      # plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+      TMP/pytest-221/test_reaction_starts_no_calcul2/C2H6O_89b394 holds COC, not CCO: index.json points at the wrong entry.
+    assert 'no calculation is started for any species' in '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, C...endt/pytest-221/test_reaction_starts_no_calcul2/C2H6O_89b394 holds COC, not CCO: index.json points at the wrong entry.'
+<copy of 15ce4ff>/tests/test_review_round9.py:1078: AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-221/test_reaction_starts_no_calcul2
+E   AssertionError: ('CCO>>C=C.O', [], 'Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-221/test_reaction_starts_no_calcul3/H2O_08a914
+      ')
+    assert ['C2H4_67f56f', 'H2O_08a914'] == []
+      
+      Left contains 2 more items, first extra item: 'C2H4_67f56f'
+      Use -v to get more diff
+<copy of 15ce4ff>/tests/test_review_round9.py:1077: AssertionError: ('CCO>>C=C.O', [], 'Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-221/test_reaction_starts_no_calcul3/H2O_08a914
+E   KeyError: 'job'
+<copy of 15ce4ff>/tests/test_review_round9.py:1180: KeyError: 'job'
+E   KeyError: 'job'
+<copy of 15ce4ff>/tests/test_review_round9.py:1180: KeyError: 'job'
+=========================== short test summary info ============================
+FAILED tests/test_review_round9.py::test_coordinates_are_those_of_the_frequency_job[first1-second1]
+FAILED tests/test_review_round9.py::test_coordinates_are_those_of_the_frequency_job[first4-second4]
+FAILED tests/test_review_round9.py::test_coordinates_are_those_of_the_frequency_job[first6-second6]
+FAILED tests/test_review_round9.py::test_frequency_job_without_a_geometry_is_refused[first0]
+FAILED tests/test_review_round9.py::test_frequency_job_without_a_geometry_is_refused[first1]
+FAILED tests/test_review_round9.py::test_geometry_printed_only_after_the_frequencies_is_not_taken
+FAILED tests/test_review_round9.py::test_stored_species_is_not_served_after_the_log_lost_its_geometry
+FAILED tests/test_review_round9.py::test_a_later_job_does_not_replace_the_frequency_structure
+FAILED tests/test_review_round9.py::test_coordinates_are_in_the_frame_of_the_normal_modes
+FAILED tests/test_review_round9.py::test_standard_orientation_of_an_earlier_step_is_not_preferred
+FAILED tests/test_review_round9.py::test_state_is_that_of_the_frequency_job[1-2--108.6]
+FAILED tests/test_review_round9.py::test_state_is_that_of_the_frequency_job[0-3--108.8]
+FAILED tests/test_review_round9.py::test_state_missing_in_the_frequency_job_is_not_inherited
+FAILED tests/test_review_round9.py::test_two_different_states_inside_one_job_are_refused
+FAILED tests/test_review_round9.py::test_continuation_job_that_contradicts_the_state_it_continues_is_refused[head0-cont0]
+FAILED tests/test_review_round9.py::test_continuation_job_that_contradicts_the_state_it_continues_is_refused[head1-cont1]
+FAILED tests/test_review_round9.py::test_continuation_job_that_contradicts_the_state_it_continues_is_refused[head2-cont2]
+FAILED tests/test_review_round9.py::test_continuation_job_that_contradicts_the_state_it_continues_is_refused[head3-cont3]
+FAILED tests/test_review_round9.py::test_symmetry_number_is_that_of_the_frequency_job
+FAILED tests/test_review_round9.py::test_symmetry_number_of_another_job_is_not_inherited
+FAILED tests/test_review_round9.py::test_jobs_at_different_levels_in_one_file_are_refused
+FAILED tests/test_review_round9.py::test_other_method_in_the_route_is_another_level_whatever_is_printed
+FAILED tests/test_review_round9.py::test_method_names_gaussian_writes_for_a_continuation[MP2/STO-3G-RMP2(FC)/STO-3G-True]
+FAILED tests/test_review_round9.py::test_method_names_gaussian_writes_for_a_continuation[MP2=Full/STO-3G-RMP2(Full)/STO-3G-True]
+FAILED tests/test_review_round9.py::test_method_names_gaussian_writes_for_a_continuation[MP2/STO-3G-RMP2(Full)/STO-3G-False]
+FAILED tests/test_review_round9.py::test_method_names_gaussian_writes_for_a_continuation[HF/STO-3G-RHF/STO-3G-True]
+FAILED tests/test_review_round9.py::test_method_names_gaussian_writes_for_a_continuation[B3LYP/STO-3G-UB3LYP/STO-3G-True]
+FAILED tests/test_review_round9.py::test_separate_jobs_named_differently_that_print_one_level_are_read
+FAILED tests/test_review_round9.py::test_linked_frequency_job_that_prints_another_level_is_refused[basis]
+FAILED tests/test_review_round9.py::test_linked_frequency_job_that_prints_another_level_is_refused[method]
+FAILED tests/test_review_round9.py::test_linked_frequency_job_whose_level_cannot_be_compared_needs_consent
+FAILED tests/test_review_round9.py::test_route_that_cannot_be_placed_anywhere_in_the_file_is_refused
+FAILED tests/test_review_round9.py::test_last_frequency_job_is_the_one_read_and_must_have_ended
+FAILED tests/test_review_round9.py::test_a_new_run_in_the_same_file_starts_a_new_job
+FAILED tests/test_review_round9.py::test_frequency_section_is_read_inside_its_job
+FAILED tests/test_review_round9.py::test_numerical_frequencies_are_refused[#P HF/STO-3G Freq=Numer]
+FAILED tests/test_review_round9.py::test_numerical_frequencies_are_refused[#P HF/STO-3G Opt Freq=(Numerical,Step=10)]
+FAILED tests/test_review_round9.py::test_numerical_frequencies_are_refused[#p hf/sto-3g freq=numer]
+FAILED tests/test_review_round9.py::test_numerical_frequencies_are_refused[#P HF/STO-3G Freq(Numer)]
+FAILED tests/test_review_round9.py::test_numerical_frequencies_are_refused[#P HF/STO-3G Freq=(Raman,Numerical)]
+FAILED tests/test_review_round9.py::test_continuation_is_recognised_in_the_spellings_of_the_option[Geom=AllCheck]
+FAILED tests/test_review_round9.py::test_continuation_is_recognised_in_the_spellings_of_the_option[geom=(allcheck)]
+FAILED tests/test_review_round9.py::test_continuation_is_recognised_in_the_spellings_of_the_option[Geom(AllCheck)]
+FAILED tests/test_review_round9.py::test_continuation_is_recognised_in_the_spellings_of_the_option[Geom=(AllCheck,NewDefinition)]
+FAILED tests/test_review_round9.py::test_override_is_compared_by_the_state_of_the_job_that_gives_the_energy[states1-False]
+FAILED tests/test_review_round9.py::test_override_is_compared_by_the_state_of_the_job_that_gives_the_energy[states2-True]
+FAILED tests/test_review_round9.py::test_override_file_whose_energy_job_states_nothing_is_refused
+FAILED tests/test_review_round9.py::test_override_geometry_note_uses_the_geometry_of_the_energy_job
+FAILED tests/test_review_round9.py::test_real_log_as_override_with_edited_states[states1-False]
+FAILED tests/test_review_round9.py::test_real_log_with_another_state_in_the_frequency_job_is_refused[edit0-multiplicity]
+FAILED tests/test_review_round9.py::test_real_log_with_another_state_in_the_frequency_job_is_refused[edit1-charge]
+FAILED tests/test_review_round9.py::test_real_log_without_the_state_of_the_frequency_job_needs_consent
+FAILED tests/test_review_round9.py::test_real_log_without_the_geometry_of_the_frequency_job_is_refused
+FAILED tests/test_review_round9.py::test_real_logs_are_read_as_two_linked_jobs
+FAILED tests/test_review_round9.py::test_scan_file_with_a_second_job_is_refused
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[plan-label3-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[ensure-label3-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[collect-label3-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[cli run-label3-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[backend-label3-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label0-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label0-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label1-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label1-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label2-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label2-g16]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label3-psi4]
+FAILED tests/test_review_round9.py::test_rotor_label_that_is_not_text_is_refused_without_a_crash[rxn-label3-g16]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[ensure-missing]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[ensure-null]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[cli run-missing]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[cli run-null]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[backend-missing]
+FAILED tests/test_review_round9.py::test_new_calculation_is_not_started_without_a_scan_step[backend-null]
+FAILED tests/test_review_round9.py::test_plan_says_that_an_entry_without_a_step_is_not_started
+FAILED tests/test_review_round9.py::test_interrupted_run_without_a_step_is_not_resumed
+FAILED tests/test_review_round9.py::test_level_of_an_mp2_route_is_recognised_where_its_energy_is[#p opt,mp2=full/cc-pVDZ-level0]
+FAILED tests/test_review_round9.py::test_level_of_an_mp2_route_is_recognised_where_its_energy_is[#p Freq UMP2(FC)/6-31G(d,p)-level1]
+FAILED tests/test_review_round9.py::test_level_of_an_mp2_route_is_recognised_where_its_energy_is[#p MP2=(Full,Direct)/cc-pVDZ-level2]
+FAILED tests/test_review_round9.py::test_level_of_an_mp2_route_is_recognised_where_its_energy_is[#P ROMP2(Full)/6-311+G(2d,p) SP-level4]
+FAILED tests/test_review_round9.py::test_library_entry_at_mp2_full_is_verified_without_consent
+FAILED tests/test_review_round9.py::test_mp2_energy_marker_is_read_whatever_its_spacing[ E2 = -0.2D+00 EUMP2= -0.1204D+03]
+FAILED tests/test_review_round9.py::test_mp2_energy_marker_is_read_whatever_its_spacing[ E2 = -0.2D+00 EUMP2  = -0.1204D+03]
+FAILED tests/test_review_round9.py::test_mp2_energy_marker_is_read_whatever_its_spacing[ E2=-0.2D+00 EUMP2=-0.1204D+03]
+FAILED tests/test_review_round9.py::test_two_mp2_energies_with_different_spacing_are_both_seen[ E2 = -0.2D+00 EUMP2= -0.1204D+03]
+FAILED tests/test_review_round9.py::test_two_mp2_energies_with_different_spacing_are_both_seen[ E2 = -0.2D+00 EUMP2  = -0.1204D+03]
+FAILED tests/test_review_round9.py::test_two_mp2_energies_with_different_spacing_are_both_seen[ E2=-0.2D+00 EUMP2=-0.1204D+03]
+FAILED tests/test_review_round9.py::test_unreadable_mp2_value_is_an_error - F...
+FAILED tests/test_review_round9.py::test_reaction_starts_no_calculation_when_one_species_cannot_be_used[unknown field]
+FAILED tests/test_review_round9.py::test_reaction_starts_no_calculation_when_one_species_cannot_be_used[list label]
+FAILED tests/test_review_round9.py::test_reaction_starts_no_calculation_when_one_species_cannot_be_used[another molecule]
+FAILED tests/test_review_round9.py::test_reaction_starts_no_calculation_when_one_species_cannot_be_used[foreign records]
+FAILED tests/test_review_round9.py::test_every_field_of_the_record_comes_from_the_selected_job[2]
+FAILED tests/test_review_round9.py::test_every_field_of_the_record_comes_from_the_selected_job[3]
+129 failed, 89 passed in 10.26s

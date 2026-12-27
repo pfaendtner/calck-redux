@@ -88,6 +88,14 @@ reviewer's and were obtained here too.
 | Contradictory against cannot be established | — | — | Bonds that fit the SMILES only at 1.2 or 1.4 × radii: unverified, with that reason. No RDKit: unverified. Neither is a refusal | `test_identity_that_one_bond_criterion_leaves_open_…`, `test_without_the_means_to_compare_…` |
 | Intact neighbours | — | — | Unchanged: the six real entries and every earlier fixture are served as before | `test_intact_neighbours_…`, `real_records.txt`, `psi4_real_records.txt` |
 
+*Note added after round 8 (27 December 2026).* The index row above says
+that where `index.json` exists "the directory must be listed". That is not
+what the code does, as the reviewer found: a directory the index does not
+list is used, found by its own `meta.json`; a directory listed under
+another molecule is refused. The reviewer accepted the behaviour and the
+wording is corrected in the documents (`audit/response_round8.md`,
+Sect. 4).
+
 Not compared, and said so by the software: stereochemistry, isotopes,
 bond orders, the spin state. A SMILES that names stereochemistry or an
 isotope gives a note stored with the build. Two stereoisomers are
@@ -182,6 +190,11 @@ changed.
    library would then mark every chiral molecule unverified for a property
    the method's thermochemistry does not use. This is for the reviewer and
    the first author to overrule.
+   *Note added after round 8:* the reason is wrong and is withdrawn.
+   Stereoisomers differ in structure, energy and vibrational spectra, and
+   the thermochemistry of an entry is that of the isomer computed. The
+   reviewer accepted the note as a stated limit of 0.4.0, not the reason
+   (`audit/response_round8.md`, Sect. 4).
 4. **A closed list of functionals.** The alternative to defaulting to SCF
    is to know which methods are SCF methods. The list holds the
    functionals of the Gaussian 16 keyword documentation as I know them,

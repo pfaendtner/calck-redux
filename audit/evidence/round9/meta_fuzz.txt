@@ -1,0 +1,60 @@
+audit/checks/chk9_fuzz.py: wrong values in meta.json through six actions and both programs; a trap in place of Psi4.
+CRASH = a Python error other than a refusal.  SETUP = the trap was reached (a calculation would have been set up).
+
+## untouched copy of commit 15ce4ff
+  18 psi4 ('rotors', 0, 'label') unhashable
+  18 g16 ('rotors', 0, 'label') unhashable
+  12 psi4 ('rotors', 0, 'label') TypeError
+  12 g16 ('rotors', 0, 'label') TypeError
+   1 psi4 ('step_deg',) None cli string
+   1 psi4 ('step_deg',) '<absent>' cli 'step_deg'
+3636 calls; 62 crashes; 145 reached setup
+
+SETUP lines of 15ce4ff that are gone after the corrections:
+< SETUP psi4 ('step_deg',) '<absent>' backend
+< SETUP psi4 ('step_deg',) '<absent>' ensure
+< SETUP psi4 ('step_deg',) None backend
+< SETUP psi4 ('step_deg',) None ensure
+
+## after the round-8 corrections
+3636 calls; 0 crashes; 141 reached setup
+
+SETUP after the corrections, by field and value (each is valid input, or a field the program does not interpret:
+smiles and formula are free text beside canonical_smiles; a coordinate of -1, a charge of 0, a step of 1.5 degrees,
+a name, a method or basis name, an empty rotor list and an absent optional field are valid):
+   3 SETUP psi4 ('basis',) 'x' 
+   4 SETUP psi4 ('charge',) 0 
+   4 SETUP psi4 ('coords', 0, 0) -1 
+   4 SETUP psi4 ('formula',) '' 
+   4 SETUP psi4 ('formula',) 'x' 
+   4 SETUP psi4 ('formula',) -1 
+   4 SETUP psi4 ('formula',) 0 
+   4 SETUP psi4 ('formula',) 1.5 
+   4 SETUP psi4 ('formula',) None 
+   4 SETUP psi4 ('formula',) True 
+   4 SETUP psi4 ('formula',) [1, 2] 
+   4 SETUP psi4 ('formula',) [[]] 
+   4 SETUP psi4 ('formula',) [] 
+   4 SETUP psi4 ('formula',) nan 
+   4 SETUP psi4 ('formula',) {'a': 1} 
+   4 SETUP psi4 ('formula',) {} 
+   3 SETUP psi4 ('method',) 'x' 
+   4 SETUP psi4 ('name',) 'x' 
+   4 SETUP psi4 ('rotors', 0, 'label') 'x' 
+   4 SETUP psi4 ('rotors', 0, 'mode') '<absent>' 
+   4 SETUP psi4 ('rotors', 0, 'sigma') '<absent>' 
+   4 SETUP psi4 ('rotors',) [] 
+   4 SETUP psi4 ('smiles',) '' 
+   4 SETUP psi4 ('smiles',) 'x' 
+   4 SETUP psi4 ('smiles',) -1 
+   4 SETUP psi4 ('smiles',) 0 
+   4 SETUP psi4 ('smiles',) 1.5 
+   4 SETUP psi4 ('smiles',) None 
+   4 SETUP psi4 ('smiles',) True 
+   4 SETUP psi4 ('smiles',) [1, 2] 
+   4 SETUP psi4 ('smiles',) [[]] 
+   4 SETUP psi4 ('smiles',) [] 
+   4 SETUP psi4 ('smiles',) nan 
+   4 SETUP psi4 ('smiles',) {'a': 1} 
+   4 SETUP psi4 ('smiles',) {} 
+   3 SETUP psi4 ('step_deg',) 1.5 

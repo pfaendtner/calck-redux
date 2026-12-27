@@ -209,7 +209,9 @@ def _identity_problems(d: Path, meta: dict):
     if (any(b.GetStereo() != Chem.BondStereo.STEREONONE for b in mol.GetBonds())
             or any(a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED for a in mol.GetAtoms())):
         notes.append(f"{smi} names a stereoisomer; the structures are compared with it by atoms, "
-                     "charge and bonds only, so that they have this configuration is not checked")
+                     "charge and bonds only, so that they have this configuration is not checked. "
+                     "Stereoisomers can differ in structure, energy and frequencies: the numbers "
+                     "are those of the isomer that was computed")
     if any(a.GetIsotope() for a in mol.GetAtoms()):
         notes.append(f"{smi} names isotopes; hr1d uses the mass of the most abundant isotope of "
                      "every element")
@@ -582,8 +584,10 @@ def _meta_problems(meta) -> list[str]:
                 "are found from the structure and are not taken from meta.json; a rotor with a "
                 "hand-made top belongs in a species file of your own (see the README)")
         if not (isinstance(r.get("label"), str) and r["label"]):
-            out.append(f"meta.json: rotor {k} has no label")
-        labels.append(r.get("label"))
+            out.append(f"meta.json: rotor {k} has no label (a label is a text that is not "
+                       f"empty; got {r.get('label')!r})")
+        else:
+            labels.append(r["label"])          # only texts are compared: a list cannot be
         if not (_int(r.get("sigma", 1)) and r.get("sigma", 1) >= 1):
             out.append(f"meta.json: rotor {k}: sigma must be a whole number >= 1")
         if "mode" in r and not (_int(r["mode"]) and r["mode"] >= 1):
@@ -847,8 +851,15 @@ def _examine(d: Path, meta: dict) -> dict:
         molecule(log.name, freq["coords"])
         if refuse:
             return out
-        level(log.name, _route_level(freq.get("route", "")))
+        # the level, the state and the structure are those of the job the reader
+        # selected (the frequency job), never of another job of the file
+        if freq.get("level") is None and freq.get("level_open"):
+            unknown.append(f"{log.name}: the level of theory of the frequency job is not "
+                           f"established ({freq['level_open']})")
+        else:
+            level(log.name, freq.get("level"))
         state(log.name, freq.get("charge"), freq.get("mult"))
+        out["warnings"] += list(freq.get("notes") or [])
         for k, r in enumerate(meta["rotors"], 1):
             p = d / f"{name}_scan{k}.log"
             s = None
@@ -1333,7 +1344,42 @@ def run_problems(d) -> list[str]:
     if not bad and not (d / "psi4_freq.json").exists() and left:
         bad.append(f"{d} holds {', '.join(left[:4])} but no psi4_freq.json: the entry is incomplete "
                    "in a way a run does not leave behind")
+    # a scan that is still to be made needs its step before anything is set up (the
+    # backend reaches the step only after the frequencies).  Records that are complete
+    # are read with the step they hold: that needs no declared step and starts nothing.
+    todo = [r for k, r in enumerate(meta["rotors"], 1) if not (d / f"psi4_scan{k}.json").exists()]
+    if not bad and todo and (meta.get("step_deg") is None or _step_problem(meta["step_deg"])):
+        bad.append(
+            f"meta.json declares no scan step (step_deg) and {len(todo)} scan(s) are still to be "
+            f"made (rotor {', '.join(str(r.get('label')) for r in todo)}): the step is not guessed "
+            "and not taken from another scan. Add \"step_deg\" to meta.json (30 is the default "
+            "of `hr1d smiles prepare`)")
     return bad
+
+
+def reaction_problems(smiles_list, lib, backend="g16", scale="auto", **prep) -> list[str]:
+    """Why no calculation should be started for a set of species that are needed
+    together (the species of one reaction): one line for every species whose library
+    entry cannot be used as it is (empty list: nothing stands in the way).
+
+    ensure() and plan() judge one species.  A reaction needs all of its species, so
+    `hr1d rxn` asks this first and starts nothing for any of them when one cannot be
+    used: a calculation for the others would be work for a reaction that cannot be
+    evaluated.  "Cannot be used" is what a collection of the entry would refuse (see
+    run_problems) or what _locate() reports; a species that only waits for its
+    calculation, for Gaussian jobs, or for `hr1d smiles run` is not a reason.  A
+    request that _locate() refuses with an error (another molecule, other settings)
+    raises ValueError here as it does there.  Writes nothing and starts nothing."""
+    out = []
+    for smi in dict.fromkeys(smiles_list):
+        can, d, meta, stop = _locate(smi, lib, backend, scale, prep)
+        if d is not None and not stop and meta is not None and _backend_of(d, meta) == "psi4":
+            stop = run_problems(d)
+            if not stop and not (d / "psi4_freq.json").exists() and _results(d):
+                stop = [f"{d} holds results but no psi4_freq.json"]
+        if stop:
+            out.append(f"{can} ({d}): " + "; ".join(stop))
+    return out
 
 
 def scale_text(method, basis, scale) -> str:
@@ -1381,6 +1427,8 @@ def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), scale="a
         if (d / "species.json").exists():
             todo = ("a species is stored: it is checked against its records and reused, or rebuilt "
                     "from them; no calculation is started")
+        elif _backend_of(d, meta) == "psi4" and not res and compute and run_problems(d):
+            todo = ("nothing is started: " + "; ".join(run_problems(d)))
         elif _backend_of(d, meta) == "psi4" and not res:
             n = int(round(360.0 / float(meta["step_deg"]))) if meta.get("step_deg") else None
             todo = ("a Psi4 calculation will start now, on this machine: optimisation, frequencies"
@@ -1537,6 +1585,10 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
                 "that directory away (or use another --lib) to compute the species again.")
         if not compute:
             return None, [f"{can}: not computed (compute=False); inputs are in {d}"]
+        stop = run_problems(d)
+        if stop:
+            return None, ([m + ": no calculation is started and the entry is not used" for m in stop]
+                          + [f"{can}: inputs are in {d}"])
         from . import psi4_backend
         psi4_backend.run(d, threads=threads)
     sp, msgs, reason = _collect(d, scale=scale, strict=not allow_partial,

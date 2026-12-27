@@ -218,8 +218,12 @@ def cmd_g16(args):
                  "termination line of Gaussian after the frequencies"
                  + (", and an error termination" if freq["error_termination"] else "") + ")")
     if freq["mult"] is None or freq["charge"] is None:
-        sys.exit(f"{args.log} is not used: it does not state its charge and multiplicity "
-                 "(they are not assumed)")
+        sys.exit(f"{args.log} is not used: "
+                 + ("it" if freq["n_jobs"] == 1 else f"the frequency job (job {freq['job']} of "
+                    f"{freq['n_jobs']} in the file)")
+                 + " does not state its charge and multiplicity (they are not assumed, and not "
+                 "taken from another job)")
+    msgs += freq["notes"]
     if freq["energy_hartree"] is None and not args.energy_log:
         msgs.append(f"{args.log}: no energy is printed for the final geometry; the species has "
                     "no electronic energy (reactions will refuse it)")
@@ -257,6 +261,14 @@ def cmd_g16(args):
                      "termination line of Gaussian after it)"))
         if list(elog["symbols"]) != list(freq["symbols"]):
             sys.exit(f"{args.energy_log}: atoms differ from {args.log}")
+        # charge and multiplicity of the job that printed the energy (not of another
+        # job of that file) against those of the frequency job
+        if elog["charge"] is None or elog["mult"] is None:
+            sys.exit(f"{args.energy_log} is not used: the job that printed the energy"
+                     + (f" (job {elog['job']} of {elog['n_jobs']})" if elog["n_jobs"] > 1 else "")
+                     + " does not state its charge and multiplicity, so that they cannot be "
+                     f"compared with those of {args.log}")
+        msgs += elog["notes"]
         if (elog["charge"], elog["mult"]) != (freq["charge"], freq["mult"]):
             sys.exit(f"{args.energy_log} is not used: its charge and multiplicity "
                      f"({elog['charge']}, {elog['mult']}) are not those of {args.log} "
@@ -344,9 +356,11 @@ def cmd_smiles(args):
                      "records of two programs are not mixed. Run the Gaussian jobs there "
                      "(run_g16.sh) and then `hr1d smiles collect`, or prepare a Psi4 entry in "
                      "another library directory (--backend psi4 --lib OTHER_DIRECTORY).")
+        step = meta.get("step_deg")
         print(f"# plan: starting Psi4 in {args.target}: {meta['method']}/{meta['basis']}, "
-              f"{len(meta['rotors'])} relaxed scan(s) in steps of {meta['step_deg']:g} deg; pieces "
-              "already finished are kept", file=sys.stderr)
+              f"{len(meta['rotors'])} relaxed scan(s)"
+              + (f" in steps of {step:g} deg" if meta["rotors"] and step is not None else "")
+              + "; pieces already finished are kept", file=sys.stderr)
         try:
             psi4_backend.run(args.target, threads=args.threads)
         except ValueError as e:
@@ -393,11 +407,22 @@ def cmd_rxn(args):
             for line in S.plan(smi, args.lib, backend=args.backend, scale=args.scale,
                                method=args.method, basis=args.basis, step=args.step):
                 say(line)
+        # the reaction as a whole: if one species cannot be used, nothing is started
+        # for the others either (each "next:" line above speaks of its species alone)
+        blocked = S.reaction_problems(reac + prod, args.lib, backend=args.backend, scale=args.scale,
+                                      method=args.method, basis=args.basis, step=args.step)
     except ValueError as e:
-        sys.exit(str(e))
+        sys.exit(f"{e} (no calculation is started for any species of the reaction)")
+    for line in blocked:
+        say("reaction: no calculation is started for any species, because one of them cannot "
+            "be used: " + line)
     if args.plan:
         say("--plan: nothing was written and nothing was started")
         return
+    if blocked:
+        sys.exit("The reaction is not evaluated and no calculation is started for any species: "
+                 + " | ".join(blocked) + ". Repair or move that entry (or use another --lib), "
+                 "then repeat this command.")
     paths, missing = {}, []
     for smi in dict.fromkeys(reac + prod):
         p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,

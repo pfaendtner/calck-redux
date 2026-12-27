@@ -1,0 +1,17 @@
+Stored files after the round-8 corrections
+git status --short -- data examples results experiments resources reproduce qm (empty = unchanged since commit 15ce4ff):
+(end)
+
+Regenerated copy (two passes of reproduce/run_all.sh, see f1_replay.txt) against the checkout, results/ and examples/data/:
+Files results/tables/grid_convergence.md and <copy>/results/tables/grid_convergence.md differ
+(end; files only in the checkout are not listed)
+
+diff of results/tables/grid_convergence.md with the timing column removed (checkout < > regenerated copy):
+(no difference apart from the timing column)
+
+git diff --stat 15ce4ff -- src (the only source files changed in this round):
+ src/hr1d/cli.py          |  35 +++-
+ src/hr1d/gaussian.py     | 479 +++++++++++++++++++++++++++++++++++++++--------
+ src/hr1d/psi4_backend.py |   4 +-
+ src/hr1d/smiles.py       |  60 +++++-
+ 4 files changed, 486 insertions(+), 92 deletions(-)

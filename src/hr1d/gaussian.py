@@ -7,6 +7,12 @@ What is read
   parse_scan(path)  relaxed scan (Opt=ModRedundant with an "S" line):
                     energy and geometry at every converged scan point
 
+A log file may hold several jobs.  parse_log() selects one of them (the last that
+printed frequencies) and reads every part of the record inside that job; nothing
+is put together from two jobs.  All jobs of a file must be at one level of theory,
+and a scan file must hold the scan job alone.  See _jobs(), _place_jobs() and
+parse_log().
+
 What is written
   optfreq_input(...) and scan_input(...) return the text of .gjf files.
 
@@ -44,6 +50,114 @@ def _terminations(lines):
             any(_ERROR_END.match(ln) for ln in lines))
 
 
+_NEW_RUN = re.compile(r"^\s*(Entering Gaussian System\b|Link1:\s+Proceeding to internal job step)")
+#: Frequencies by numerical differentiation: the job prints the displaced structures
+#: and their energies before the frequencies, so that "the last geometry before the
+#: frequencies" is not the structure they belong to.
+_NUMERICAL = re.compile(r"(^|[\s,])freq\s*=?\s*\([^)]*numer|(^|[\s,])freq\s*=\s*numer", re.I)
+_STATE = re.compile(r"Charge\s*=\s*(-?\d+)\s+Multiplicity\s*=\s*(\d+)")
+_SIGMA = re.compile(r"Rotational symmetry number\s*(\S*)")
+_MP2_E = re.compile(r"EUMP2\s*=\s*(\S*)")              # "EUMP2 =", "EUMP2=", "EUMP2  ="
+_SCF_LABEL = re.compile(r"SCF Done:\s+E\(([^)]+)\)")
+_BASIS_LINE = re.compile(r"^\s*Standard basis:\s*(.+?)\s*$")
+_CONTINUES = re.compile(r"(^|[\s,])geom\s*=?\s*\([^)]*allcheck|(^|[\s,])geom\s*=\s*allcheck", re.I)
+_TABLES = ("Standard orientation:", "Input orientation:", "Z-Matrix orientation:")
+_FREQ_HEAD = "Harmonic frequencies (cm**-1)"
+
+
+def _substance(ln: str) -> bool:
+    """A line that only a job prints: its route, a geometry, an energy, frequencies."""
+    return (ln.startswith(" #") or ln.strip() in _TABLES or "SCF Done:" in ln
+            or _MP2_E.search(ln) is not None or _FREQ_HEAD in ln)
+
+
+def _route_at(lines, n) -> str:
+    """The route that starts at line n (it may run over several lines, up to the
+    dashed line that closes it)."""
+    r = lines[n][1:].rstrip("\n")
+    for more in lines[n + 1:n + 6]:
+        if more.strip().startswith("-----"):
+            break
+        r += more[1:].rstrip("\n")
+    return r.strip()
+
+
+def _jobs(lines) -> list:
+    """The jobs of a log file, in order.
+
+    A log may hold several jobs one after the other: the optimisation and the
+    frequency job that "Opt Freq" makes of one input, jobs chained with --Link1--,
+    or runs appended to one file.  A job ends at its termination line (normal or
+    error); the start of a new run or job step ("Entering Gaussian System",
+    "Link1:  Proceeding to internal job step") inside a job that never printed one
+    starts the next job.  Stretches that hold nothing a job prints (the lines
+    after the last termination, a second error line) are not jobs.
+
+    Each job is a dict: first, last (line numbers), end ("normal", "error" or None),
+    route (its own, "" if it prints none), states [(line, charge, multiplicity)],
+    sigmas [(line, text)], labels (the E(...) names of its "SCF Done" lines, without
+    the R, U or RO in front), bases (its "Standard basis:" lines)."""
+    spans, start = [], 0
+    for n, ln in enumerate(lines):
+        if _NORMAL_END.match(ln) or _ERROR_END.match(ln):
+            spans.append((start, n, "normal" if _NORMAL_END.match(ln) else "error"))
+            start = n + 1
+        elif _NEW_RUN.match(ln) and any(_substance(x) for x in lines[start:n]):
+            spans.append((start, n - 1, None))
+            start = n
+    if start < len(lines):
+        spans.append((start, len(lines) - 1, None))
+    jobs = []
+    for a, b, end in spans:
+        part = lines[a:b + 1]
+        if not any(_substance(x) for x in part):
+            continue
+        j = {"first": a, "last": b, "end": end, "route": "", "states": [], "sigmas": [],
+             "labels": set(), "bases": set()}
+        for n, ln in enumerate(part, a):
+            if ln.startswith(" #") and not j["route"]:
+                j["route"] = _route_at(lines, n)
+            m = _STATE.search(ln)
+            if m:
+                j["states"].append((n, int(m.group(1)), int(m.group(2))))
+            m = _SIGMA.search(ln)
+            if m:
+                j["sigmas"].append((n, m.group(1)))
+            m = _SCF_LABEL.search(ln)
+            if m:
+                # E(RHF), E(UHF), E(ROHF) name one method: the letters in front say how
+                # the spins are treated, which follows from the multiplicity
+                j["labels"].add(re.sub(r"^(RO|R|U)", "", m.group(1).strip()))
+            m = _BASIS_LINE.match(ln)
+            if m:
+                j["bases"].add(" ".join(m.group(1).split()))
+        jobs.append(j)
+    return jobs
+
+
+def _one_state(job, path, k):
+    """(charge, multiplicity) stated by a job, (None, None) if it states none.  Two
+    different statements inside one job are refused."""
+    vals = sorted({(c, m) for _, c, m in job["states"]})
+    if len(vals) > 1:
+        raise ValueError(
+            f"{path}: job {k} states its charge and multiplicity more than once, with different "
+            f"values ({', '.join(f'{c} and {m}' for c, m in vals)}; lines "
+            f"{', '.join(str(n + 1) for n, _, _ in job['states'])}); the file is not used")
+    return vals[0] if vals else (None, None)
+
+
+def _same_printed(a, b):
+    """Do two jobs print the same method and basis?  True, False, or None if one of
+    them does not print both (an "SCF Done" line and a "Standard basis:" line)."""
+    if (a["labels"] and b["labels"] and a["labels"] != b["labels"]) or \
+            (a["bases"] and b["bases"] and a["bases"] != b["bases"]):
+        return False
+    if a["labels"] and b["labels"] and a["bases"] and b["bases"]:
+        return True
+    return None
+
+
 def _orientations(lines, path="log"):
     """All (line number, kind, symbols, coords) geometry blocks, and whether the file
     ends inside one.
@@ -56,7 +170,7 @@ def _orientations(lines, path="log"):
     out, cut = [], False
     for n, ln in enumerate(lines):
         t = ln.strip()
-        if t not in ("Standard orientation:", "Input orientation:", "Z-Matrix orientation:"):
+        if t not in _TABLES:
             continue
         sym, xyz, closed = [], [], False
         for row in lines[n + 5:]:
@@ -109,13 +223,37 @@ def route_tokens(route: str) -> list:
 
 def route_level(route: str):
     """(method, basis) in lower case from a Gaussian route line, or None if no
-    method/basis token can be read.  Parentheses are kept, so 6-31G(d,p) stays whole."""
+    method/basis token can be read.  Parentheses are kept, so 6-31G(d,p) stays whole.
+
+    The method is a plain name (B3LYP, HF) or one of the MP2 spellings energy_kind()
+    reads: MP2(Full), MP2=Full, UMP2(FC), MP2=(Full,Direct).  The level is the
+    keyword as it is written: MP2 and MP2=Full are different names (and different
+    calculations).  Any other keyword with "=" or "(" in front of a "/" is an option,
+    not a method (and CCSD(T) is not a method this program reads)."""
     for tok in route_tokens(route):
         tok = tok.lstrip("#")
         parts = tok.split("/")
-        if len(parts) >= 2 and parts[0] and parts[1] and "=" not in parts[0] and "(" not in parts[0]:
+        if len(parts) >= 2 and parts[0] and parts[1] and (
+                ("=" not in parts[0] and "(" not in parts[0]) or _MP2.fullmatch(parts[0].lower())):
             return parts[0].lower(), parts[1].lower()
     return None
+
+
+def _level_key(level):
+    """A level for comparison: (method, basis) with the method reduced to what names
+    the calculation.  The R, U or RO that Gaussian puts in front of a method in the
+    routes it writes itself is dropped; the options of MP2 are read as a set, in
+    either spelling (MP2(Full), MP2=Full), without FC, which is the default.  Two
+    keys that differ in the method name different calculations."""
+    m, b = level
+    listed = m in SCF_METHODS or (m.startswith("lc-") and m[3:] in SCF_METHODS)
+    short = re.sub(r"^(ro|r|u)", "", m)
+    if not listed and short and (_scf_method(short) or _MP2.fullmatch(short)):
+        m = short
+    if _MP2.fullmatch(m):
+        opts = sorted(o for o in re.split(r"[,\s]+", m[3:].strip("=()")) if o and o != "fc")
+        m = "mp2" + ("=" + ",".join(opts) if opts else "")
+    return m, b
 
 
 #: Methods whose final energy is neither the "SCF Done" value nor the MP2 value: the
@@ -154,7 +292,7 @@ def _scf_method(m: str) -> bool:
     return False
 
 
-def energy_kind(route: str, lines=()) -> str:
+def energy_kind(route: str, lines=(), first: int = 0) -> str:
     """Which printed energy is the energy of the job: "scf" (HF and the density
     functionals of SCF_METHODS: the "SCF Done" line) or "mp2" (the EUMP2 value).
 
@@ -163,7 +301,8 @@ def energy_kind(route: str, lines=()) -> str:
     method that is not recognised, no method at all, or both an SCF method and MP2, is
     refused; so is a file that prints an energy of another kind than its route names
     (MP2 or other correlated energies in an SCF job, other correlated energies in an
-    MP2 job)."""
+    MP2 job).  ``first``: the number of the first of ``lines`` in its file (for
+    messages)."""
     kinds, unknown = set(), []
     for tok in route_tokens(route):
         t = tok.lstrip("#").lower()
@@ -193,23 +332,25 @@ def energy_kind(route: str, lines=()) -> str:
             + ": which printed energy is the energy of the job cannot be told, and none is taken")
     (kind,) = kinds
     for n, ln in enumerate(lines):
-        if _OTHER_ENERGY.search(ln) or (kind == "scf" and "EUMP2 =" in ln):
+        if _OTHER_ENERGY.search(ln) or (kind == "scf" and _MP2_E.search(ln)):
             raise ValueError(
                 f"the route names {'an SCF' if kind == 'scf' else 'an MP2'} calculation, but the "
-                f"file prints an energy of another kind (line {n + 1}: {ln.strip()[:60]!r}): which "
+                f"file prints an energy of another kind (line {first + n + 1}: {ln.strip()[:60]!r}): which "
                 "energy belongs to the job cannot be told")
     return kind
 
 
 def _energies(lines, kind="scf"):
-    """(line number, energy in hartree) for every energy of the job's kind."""
+    """(line number, energy in hartree) for every energy of the job's kind.  The MP2
+    value is found by the pattern that energy_kind() uses to see it (any spacing
+    around the "=" of EUMP2)."""
     out = []
     for n, ln in enumerate(lines):
         try:
             if kind == "scf" and "SCF Done:" in ln:
                 out.append((n, float(ln.split("=")[1].split()[0])))
-            elif kind == "mp2" and "EUMP2 =" in ln:
-                out.append((n, _f(ln.split("EUMP2 =")[1].split()[0])))
+            elif kind == "mp2" and _MP2_E.search(ln):
+                out.append((n, _f(_MP2_E.search(ln).group(1))))
         except (IndexError, ValueError):
             raise ValueError(f"line {n + 1}: the energy cannot be read ({ln.strip()!r})") from None
         if out and out[-1][0] == n and not np.isfinite(out[-1][1]):
@@ -217,44 +358,133 @@ def _energies(lines, kind="scf"):
     return out
 
 
-def _header(lines) -> dict:
-    """Charge and multiplicity are None if the file does not state them: they are
-    not assumed."""
-    d = {"charge": None, "mult": None, "route": "", "sigma_ext": None, "version": ""}
-    for n, ln in enumerate(lines):
-        m = re.search(r"Charge\s*=\s*(-?\d+)\s+Multiplicity\s*=\s*(\d+)", ln)
-        if m and "charge_set" not in d:
-            d["charge"], d["mult"], d["charge_set"] = int(m.group(1)), int(m.group(2)), True
-        if ln.startswith(" #") and not d["route"]:
-            r = ln[1:].rstrip("\n")
-            for more in lines[n + 1:n + 6]:
-                if more.strip().startswith("-----"):
-                    break
-                r += more[1:].rstrip("\n")
-            d["route"] = r.strip()
-        m = re.search(r"Rotational symmetry number\s*(\S*)", ln)
+def _version(lines) -> str:
+    for ln in lines:
+        m = re.search(r"Gaussian (\d\d),\s+Revision\s+(\S+?),", ln)
         if m:
-            # the whole printed value, as Gaussian writes it ("  2."); the digits in
-            # front of a decimal point were once taken for it (2.9 read as 2)
-            tok = m.group(1)[:-1] if m.group(1).endswith(".") else m.group(1)
-            if not (re.fullmatch(r"\d+", tok) and int(tok) >= 1):
-                raise ValueError(f"line {n + 1}: the rotational symmetry number printed is not a "
-                                 f"whole number >= 1 ({m.group(1)!r})")
-            d["sigma_ext"] = int(tok)
-        if not d["version"]:
-            m = re.search(r"Gaussian (\d\d),\s+Revision\s+(\S+?),", ln)
-            if m:
-                d["version"] = f"Gaussian {m.group(1)} {m.group(2)}"
-    d.pop("charge_set", None)
-    return d
+            return f"Gaussian {m.group(1)} {m.group(2)}"
+    return ""
 
 
-def _frequencies(lines, natom):
-    """Frequencies and Cartesian normal modes from the last frequency section."""
-    starts = [n for n, ln in enumerate(lines) if "Harmonic frequencies (cm**-1)" in ln]
+def _sigma_of(job, path, k):
+    """The rotational symmetry number a job prints, None if it prints none.  The whole
+    printed value, as Gaussian writes it ("  2."): the digits in front of a decimal
+    point were once taken for it (2.9 read as 2).  Two different values in one job
+    are refused."""
+    vals = set()
+    for n, text in job["sigmas"]:
+        tok = text[:-1] if text.endswith(".") else text
+        if not (re.fullmatch(r"\d+", tok) and int(tok) >= 1):
+            raise ValueError(f"{path}: line {n + 1}: the rotational symmetry number printed is not a "
+                             f"whole number >= 1 ({text!r})")
+        vals.add(int(tok))
+    if len(vals) > 1:
+        raise ValueError(
+            f"{path}: job {k} prints more than one rotational symmetry number "
+            f"({', '.join(map(str, sorted(vals)))}; lines "
+            f"{', '.join(str(n + 1) for n, _ in job['sigmas'])}); the file is not used")
+    return vals.pop() if vals else None
+
+
+def _place_jobs(lines, jobs, path):
+    """Give every job of a file its energy kind and its level of theory, and refuse a
+    file whose jobs are not at one level.
+
+    kind    "scf" or "mp2", from the job's own route and lines (energy_kind).  A job
+            without a route, or with a route that cannot be placed, is refused,
+            wherever it stands in the file: nothing is passed over.
+    cont    the job continues the one before it: its route says Geom=AllCheck (title,
+            charge, multiplicity and structure from the checkpoint file) and the job
+            before it ended normally.  This is the frequency job Gaussian makes of
+            "Opt Freq".
+    level   (method, basis), or None if it is not established.  A job that stands
+            alone has the level of its own route.  A continuation has the level of
+            the job it continues, under the name written there (Gaussian writes the
+            route of the continuation itself: UB3LYP for B3LYP, the basis of a
+            compound keyword such as CBSB7 spelled out), if the two name the same
+            method and either the same basis set or two names for a basis set that
+            both jobs print alike ("SCF Done: E(...)" and "Standard basis:").  If
+            they print different ones, or name two different SCF methods, the file
+            is refused; if the names differ otherwise and the prints do not settle
+            it, the level is not established (level_open says why) and nothing is
+            assumed.
+    Jobs that stand alone are compared in the same way (_level_key, _same_printed):
+    another method, or another basis set that the prints do not show to be the same
+    one under another name, and the file is refused.
+    A continuation that states another charge or multiplicity than the job it
+    continues contradicts it, and the file is refused."""
+    for k, j in enumerate(jobs, 1):
+        where = f"job {k} of {len(jobs)} (lines {j['first'] + 1}-{j['last'] + 1})"
+        if not j["route"]:
+            raise ValueError(
+                f"{path}: {where} has no route section: which printed energy is its energy "
+                "cannot be told, and the file is not used")
+        try:
+            j["kind"] = energy_kind(j["route"], lines[j["first"]:j["last"] + 1], j["first"])
+        except ValueError as e:
+            raise ValueError(f"{path}: {where}: {e}" if len(jobs) > 1 else f"{path}: {e}") from None
+        j["state"] = _one_state(j, path, k)
+        own = route_level(j["route"])
+        prev = jobs[k - 2] if k > 1 else None
+        j["cont"] = bool(prev and prev["end"] == "normal" and _CONTINUES.search(j["route"]))
+        j["level"], j["level_route"], j["level_open"] = own, j["route"], None
+        if own is None:
+            j["level_open"] = "its route does not name a method and a basis set"
+        if j["cont"]:
+            if None not in j["state"] and None not in prev["state"] and j["state"] != prev["state"]:
+                raise ValueError(
+                    f"{path}: {where} continues the job before it (Geom=AllCheck) but states "
+                    f"charge {j['state'][0]} and multiplicity {j['state'][1]}, where that job "
+                    f"states charge {prev['state'][0]} and multiplicity {prev['state'][1]}: the "
+                    "file contradicts itself and is not used")
+            printed = _same_printed(j, prev)
+            if printed is False:
+                raise ValueError(
+                    f"{path}: {where} continues the job before it (Geom=AllCheck) but the two do "
+                    "not print the same method and basis set (" + "; ".join(
+                        f"{' '.join(sorted(x['labels'])) or '?'} with {' '.join(sorted(x['bases'])) or '?'}"
+                        for x in (prev, j)) + "): jobs at different levels of theory in one file "
+                    "are not read")
+            # named alike, or named with another word for the basis set that both print
+            ko = _level_key(own) if own is not None else None
+            kp = _level_key(prev["level"]) if prev["level"] is not None else None
+            if ko and kp and ko[0] != kp[0] and _scf_method(ko[0]) and _scf_method(kp[0]):
+                raise ValueError(
+                    f"{path}: {where} continues the job before it (Geom=AllCheck) but names "
+                    f"another method ({own[0]}, there {prev['level'][0]}): jobs at different "
+                    "levels of theory in one file are not read")
+            if ko and kp and ko[0] == kp[0] and (ko[1] == kp[1] or printed):
+                j["level"], j["level_route"], j["level_open"] = prev["level"], prev["level_route"], None
+            else:
+                j["level"] = None
+                j["level_open"] = prev["level_open"] or (
+                    "its level of theory cannot be compared with that of the job it continues: "
+                    f"the two are named differently ({'/'.join(own or ('?', '?'))} and "
+                    f"{'/'.join(prev['level'])}) and do not both print the method and the basis "
+                    "set they used")
+    for k, j in enumerate(jobs, 1):
+        for i, o in enumerate(jobs[:k - 1], 1):
+            kj = _level_key(j["level"]) if j["level"] is not None else None
+            ko = _level_key(o["level"]) if o["level"] is not None else None
+            # another kind of energy; other prints; another method by name; or another
+            # name for the basis set that the prints do not show to be the same one
+            different = j["kind"] != o["kind"] or _same_printed(j, o) is False or (
+                kj is not None and ko is not None and (
+                    kj[0] != ko[0] or (kj[1] != ko[1] and _same_printed(j, o) is not True)))
+            if different:
+                raise ValueError(
+                    f"{path}: the file holds jobs at different levels of theory (job {i}: "
+                    f"{o['route']!r}; job {k}: {j['route']!r}). Only files whose jobs are at one "
+                    "level are read: give each calculation its own log file")
+
+
+def _frequencies(lines, natom, stop=None):
+    """Frequencies and Cartesian normal modes from the last frequency section, read
+    up to line ``stop`` (the last line of the job that printed it)."""
+    starts = [n for n, ln in enumerate(lines) if _FREQ_HEAD in ln]
     if not starts:
         return None, None, None
-    sec = lines[starts[-1]:]
+    sec = lines[starts[-1]:None if stop is None else stop + 1]
     freqs, modes = [], []
     hp = any("Frequencies ---" in ln for ln in sec)
     n = 0
@@ -287,17 +517,37 @@ def _frequencies(lines, natom):
 
 
 def parse_log(path) -> dict:
-    """Parse an Opt+Freq, Freq or single-point log.  Coordinates are those the
-    normal modes refer to (the last geometry printed before the frequencies).
+    """Parse an Opt+Freq, Freq or single-point log.
 
-    The energy.  A log may hold several jobs one after the other (an optimisation and
-    then the frequencies; linked jobs), each closed by a termination line.  The energy
-    returned is that of one job: the one that printed the frequencies or, in a file
-    without frequencies, the last one that printed a geometry or an energy.  Within
-    that job it is the energy of the job's kind (SCF, or MP2) printed after the last
-    geometry (and before the frequencies).  Exactly one such energy must be there:
+    One job, the whole record.  A log may hold several jobs one after the other (see
+    _jobs).  One of them is selected:
 
-      none   energy_hartree is None.  The energies of earlier jobs and of earlier
+      the last job that printed frequencies, or,
+      in a file without frequencies, the last job that printed a geometry or an energy,
+
+    and every part of the record is read inside that job: the coordinates and the
+    atoms, the energy, charge and multiplicity, the rotational symmetry number, the
+    frequencies and normal modes, and how the job ended.  Nothing is taken from
+    another job in its place: what the selected job does not print is missing
+    (charge, mult, sigma_ext, energy_hartree are then None), and a selected job
+    without a geometry of its own is refused.  The one thing read from another job
+    is the *name* of the level of theory when the selected job continues that job
+    (see _place_jobs), and only where the two are shown to be at one level.
+
+    Coordinates.  Those of the evaluation the frequencies (or the energy) belong to:
+    the last geometry the job prints before its frequency section (in a file without
+    frequencies, its last geometry).  Gaussian prints the tables of one evaluation
+    together (input or Z-matrix orientation, then the standard orientation) and the
+    normal modes in the standard orientation when there is one, so of the tables of
+    that evaluation the standard orientation is returned if it is there, and the
+    last table otherwise (NoSymm).  A standard orientation of an earlier step, or of
+    an earlier job, is never preferred to it.
+
+    The energy.  Within the selected job it is the energy of the job's kind (SCF, or
+    MP2) printed after the last geometry (and before the frequencies).  Exactly one
+    such energy must be there:
+
+      none   energy_hartree is None.  The energies of other jobs and of earlier
              steps of an optimisation belong to other structures or other jobs and are
              not taken in its place.  (An optimisation alone prints its final geometry
              once more after the last energy, so it has none; use the frequency job or
@@ -305,47 +555,98 @@ def parse_log(path) -> dict:
       two    refused (ValueError), also when the values are equal: which of them is
              the energy of the structure cannot be told from the file.
 
-    energy_ended_normally says whether that job closed with a normal termination
-    line of its own; a termination line of an earlier job does not count."""
+    Refused (ValueError): a damaged geometry; jobs with different atoms; frequencies
+    by numerical differentiation (Freq=Numer: displaced structures are printed
+    before the frequencies); a job whose
+    route is missing or cannot be placed; jobs at different levels of theory in one
+    file; a continuation that contradicts the charge or multiplicity of the job it
+    continues; two different statements of charge and multiplicity, or of the
+    symmetry number, inside the selected job.
+
+    Returned besides the record: route (the route that names the level: the job's
+    own, or that of the job it continues), job_route (the job's own), level
+    ((method, basis) or None) and level_open (why it is None), job and n_jobs (which
+    job of how many), notes (said to the user: the file holds jobs that were not
+    read), energy_ended_normally and frequencies_ended_normally (the selected job
+    closed with a normal termination line of its own), normal_termination and
+    error_termination (counted over the whole file)."""
     lines = Path(path).read_text(errors="replace").splitlines()
-    try:
-        d = _header(lines)
-    except ValueError as e:
-        raise ValueError(f"{path}: {e}") from None
     geos, cut = _orientations(lines, path)
     if not geos:
         raise ValueError(f"{path}: no geometry found; is this a Gaussian log file?")
     natom = len(geos[-1][2])
+    jobs = _jobs(lines)
+    _place_jobs(lines, jobs, path)
+    scf = [n for n, ln in enumerate(lines) if "SCF Done:" in ln]
+    heads = [n for n, ln in enumerate(lines) if _FREQ_HEAD in ln]
+    fline = heads[-1] if heads else None
+
+    def inside(j, n):
+        return j["first"] <= n <= j["last"]
+    freqs = modes = None
+    if fline is not None:
+        k = next(i for i, j in enumerate(jobs) if inside(j, fline))
+        what = "printed the frequencies"
+        if _NUMERICAL.search(jobs[k]["route"]):
+            raise ValueError(
+                f"{path}: the frequencies were made by numerical differentiation "
+                f"({jobs[k]['route']!r}). Such a job prints displaced structures before its "
+                "frequencies, and the structure they belong to cannot be told from the others; "
+                "the file is not used")
+        try:
+            _, freqs, modes = _frequencies(lines, natom, jobs[k]["last"])
+        except (IndexError, ValueError):
+            raise ValueError(f"{path}: the frequency section cannot be read (it is cut off or "
+                             "damaged); the file is not used") from None
+    else:
+        marks = [g[0] for g in geos] + scf + [n for n, ln in enumerate(lines) if _MP2_E.search(ln)]
+        k = max(i for i, j in enumerate(jobs) if any(inside(j, n) for n in marks))
+        what = "is read (the last one with a geometry or an energy)"
+    job = jobs[k]
+    where = (f"job {k + 1} of {len(jobs)} (lines {job['first'] + 1}-{job['last'] + 1}), the job that "
+             f"{what}" if len(jobs) > 1 else "the job")
     try:
-        fline, freqs, modes = _frequencies(lines, natom)
-    except (IndexError, ValueError):
-        raise ValueError(f"{path}: the frequency section cannot be read (it is cut off or "
-                         "damaged); the file is not used") from None
-    before = [g for g in geos if fline is None or g[0] < fline]
-    std = [g for g in before if g[1] == "Standard"]
-    gline, _, sym, xyz = (std or before or geos)[-1]
-    try:
-        kind = energy_kind(d["route"], lines)
-        en = _energies(lines, kind)
+        en = [(n + job["first"], e)
+              for n, e in _energies(lines[job["first"]:job["last"] + 1], job["kind"])]
     except ValueError as e:
         raise ValueError(f"{path}: {e}") from None
-    ends, error = _terminations(lines)
-    stops = sorted(set(ends) | {n for n, ln in enumerate(lines) if _ERROR_END.match(ln)})
-    # the job the energy is taken from: lines (start, stop], closed by line ``stop``
-    anchor = fline if fline is not None else max([g[0] for g in geos] + [n for n, _ in en])
-    start = max((n for n in stops if n < anchor), default=-1)
-    stop = min((n for n in stops if n > anchor), default=None)
-    limit = fline if fline is not None else (len(lines) if stop is None else stop)
-    last_geo = max((g[0] for g in geos if start < g[0] < limit), default=start)
+    # the geometry: of this job, of the evaluation the frequencies belong to
+    limit = fline if fline is not None else job["last"] + 1
+    own = [g for g in geos if job["first"] <= g[0] < limit]
+    if not own:
+        raise ValueError(
+            f"{path}: {where}, prints no geometry of its own"
+            + (" before the frequencies" if fline is not None else "")
+            + ". The geometry of another job is not taken in its place: which structure the "
+            "frequencies and the energy belong to cannot be told, and the file is not used")
+    last_geo = own[-1][0]
+    before = max((n for n in scf if job["first"] <= n < last_geo), default=job["first"] - 1)
+    tables = [g for g in own if g[0] > before]               # the tables of the last evaluation
+    _, _, sym, xyz = ([g for g in tables if g[1] == "Standard"] or tables)[-1]
     found = [(n, e) for n, e in en if last_geo < n < limit]
     if len(found) > 1:
         raise ValueError(
             f"{path}: {len(found)} energies are printed for the final geometry (lines "
             f"{', '.join(str(n + 1) for n, _ in found)}): which of them is the energy of the "
             "structure cannot be told; the file is not used")
-    closed = stop is not None and stop in ends and not cut
+    ends, error = _terminations(lines)
+    closed = job["end"] == "normal" and not cut
+    # jobs of the file that are not the selected one nor the chain it continues
+    first = k
+    while jobs[first]["cont"]:
+        first -= 1
+    others = len(jobs) - (k - first + 1)
+    notes = [] if not others else [
+        f"{Path(path).name} holds {len(jobs)} jobs; the record is that of job {k + 1}, the job that "
+        f"{what}" + (f" (with job {first + 1}, which it continues)" if first != k else "")
+        + f". The other job{'s are' if others > 1 else ' is'} not read"]
+    d = {"charge": job["state"][0], "mult": job["state"][1],
+         "route": job["level_route"] if job["level"] is not None else job["route"],
+         "job_route": job["route"], "level": job["level"], "level_open": job["level_open"],
+         "job": k + 1, "n_jobs": len(jobs), "notes": notes,
+         "sigma_ext": _sigma_of(job, path, k + 1), "version": _version(lines)}
     d.update({"symbols": sym, "coords": xyz,
-              "energy_hartree": found[0][1] if found else None, "energy_kind": kind,
+              "energy_hartree": found[0][1] if found else None, "energy_kind": job["kind"],
               "energy_ended_normally": bool(found and closed),
               "frequencies": freqs, "modes": modes,
               "normal_termination": len(ends),
@@ -393,11 +694,25 @@ def parse_scan(path) -> dict:
     step of the optimisation and is never taken in its place.  Every geometry in the
     file must be whole (see _orientations).  Otherwise the file is refused.
 
+    The file must hold one job, the scan: a file with a second job (an optimisation
+    before the scan, a job appended after it) is refused, because the points, the
+    statement of charge and multiplicity and the route are read from the whole file.
+
     step_deg is 360/n when the printed increment is 360/n rounded to the four
     decimals Gaussian prints (51.4286 for seven steps); the printed value is kept in
     step_printed."""
     lines = Path(path).read_text(errors="replace").splitlines()
-    d = _header(lines)
+    # points, state and route are read from the file as a whole: it must be one job
+    jobs = _jobs(lines)
+    if len(jobs) > 1:
+        raise ValueError(
+            f"{path}: the file holds {len(jobs)} jobs (job 2 starts at line {jobs[1]['first'] + 1}). "
+            "A scan is read from a file that holds the scan job alone: which of the stationary "
+            "points, statements and energies belong to the scan cannot be told otherwise")
+    _place_jobs(lines, jobs, path)
+    job = jobs[0] if jobs else {"state": (None, None), "route": "", "kind": None}
+    d = {"charge": job["state"][0], "mult": job["state"][1], "route": job["route"],
+         "sigma_ext": None, "version": _version(lines)}
     scan = None
     for ln in lines:
         m = re.match(r"\s*D\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+S\s+(\d+)\s+(%s|-?\d+)" % _FLOAT, ln)
@@ -413,7 +728,7 @@ def parse_scan(path) -> dict:
         step = float(np.copysign(360.0 / nsteps, printed))      # 30.0000 -> 30, 51.4286 -> 360/7
     geos, cut = _orientations(lines, path)
     try:
-        kind = energy_kind(d["route"], lines)
+        kind = job["kind"] or energy_kind(d["route"], lines)
         en = _energies(lines, kind)
     except ValueError as e:
         raise ValueError(f"{path}: {e}") from None
