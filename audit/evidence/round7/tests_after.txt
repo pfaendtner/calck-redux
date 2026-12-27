@@ -1,0 +1,26 @@
+Tests after the round-7 corrections (python -m pytest -q tests; 306 tests).
+with logs = this checkout, which holds the local Gaussian logs of data/g16; without logs = a copy of the tracked and
+new untracked files only, as a clone would have. single = OMP_NUM_THREADS, OPENBLAS_NUM_THREADS,
+VECLIB_MAXIMUM_THREADS, MKL_NUM_THREADS all 1; default = none of them set.
+
+## with_logs_default
+306 passed in 59.23s
+
+## with_logs_single
+306 passed in 67.92s (0:01:07)
+
+## without_logs_default
+SKIPPED [1] tests/test_gaussian.py:120: Gaussian log files not present
+SKIPPED [1] tests/test_review_round5.py:387: Gaussian log files are not in the repository
+SKIPPED [1] tests/test_review_round6.py:192: Gaussian log files are not in the repository
+SKIPPED [1] tests/test_review_round7.py:305: Gaussian log files are not in the repository
+302 passed, 4 skipped in 61.52s (0:01:01)
+
+## without_logs_single
+SKIPPED [1] tests/test_gaussian.py:120: Gaussian log files not present
+SKIPPED [1] tests/test_review_round5.py:387: Gaussian log files are not in the repository
+SKIPPED [1] tests/test_review_round6.py:192: Gaussian log files are not in the repository
+SKIPPED [1] tests/test_review_round7.py:305: Gaussian log files are not in the repository
+302 passed, 4 skipped in 70.98s (0:01:10)
+
+The four skipped tests are the ones that read the local Gaussian logs.

@@ -1,0 +1,7 @@
+Real Psi4 library of 27 December 2026 (ethanol -> ethene + water, B3LYP/6-31G(d); audit/evidence/round6/
+psi4_real_run.txt), a copy; no calculation.  Its records were written by the 0.4.0 candidate before round 7;
+they are looked up, and collected again in a second copy, with the corrected code.
+CCO: C2H6O_89b394: status verified; stored files rewritten by the lookup: False; fresh collection: same species.json True, same record True, same messages True
+   message: rotor C2-O3: the scan finds a conformer 0.30 kcal/mol BELOW the optimised structure; consider re-optimising from that scan point
+C=C: C2H4_67f56f: status verified; stored files rewritten by the lookup: False; fresh collection: same species.json True, same record True, same messages True
+O: H2O_08a914: status verified; stored files rewritten by the lookup: False; fresh collection: same species.json True, same record True, same messages True

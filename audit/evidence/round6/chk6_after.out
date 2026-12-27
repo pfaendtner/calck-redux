@@ -1,0 +1,67 @@
+# tree <checkout>  hr1d 0.4.0
+
+## A. Gaussian scan: measured angles and termination (reviewer's Sect. 3, case A)
+original: 13 points, largest measured deviation 0.000237 deg, normal terminations 1 -> status verified, S(298.15) 92.995182
+   species.json identical to data/g16/C/species.json: True
+30 deg block in place of the 60 deg block: 13 points, largest measured deviation 30.000203 deg, normal terminations 1 -> not built; C_scan1.log: the measured dihedral is not on the requested grid: point 3 is 30.000 deg from the first, 60 deg was requested (largest deviation 30.000 deg, limit 0.05): the entry is not used
+cut after the last stationary point: 13 points, largest measured deviation 0.000237 deg, normal terminations 0 -> not built; C_scan1.log: no normal termination after the last scan point; scan not used | rotor 4-3: no usable scan
+largest measured deviation in the stored Gaussian scans:
+   C_scan1.log: 0.000237 deg, 13 points, step 30
+   C_scan2.log: 0.000130 deg, 13 points, step 30
+   C_scan3.log: 0.000253 deg, 13 points, step 30
+   chloroethyl_scan1.log: 0.000214 deg, 13 points, step 30
+
+## B. Frequency record without normal modes (case B)
+reference (modes present): collect: built, status verified; 
+reference: reuse: returned, status verified, 1 rotor(s), removed [0], S(300) 57.247259; 
+no modes: collect: not built, status -; rotor C1-C2: no mode could be assigned: the frequency record holds no normal modes. Give the mode it replaces as "mode" in meta.json (1-based position
+no modes: reuse: not available; rotor C1-C2: no mode could be assigned: the frequency record holds no normal modes. Give the mode it replaces as "mode" in meta.json (1-based position | CC: inputs are in <scratch>/nomodes/ethane
+no modes: collect, strict=False: built, status partial; rotor C1-C2: no mode could be assigned: the frequency record holds no normal modes; left harmonic
+no modes: reuse with allow_partial: returned, status partial, 0 rotor(s), removed [], S(300) 57.025838; ethane: incomplete: rotor C1-C2 is treated as a harmonic oscillator (no mode could be assigned: the frequency record holds no normal modes)
+
+## C. Unverified record with its reasons removed (case C)
+legacy records, accepted: returned, status unverified, 1 rotor(s), removed [0], S(300) 57.247259; ethane: used although not verified: psi4_freq.json does not state its level of theory; psi4_freq.json does not state its charge; psi4_scan1.json does 
+reasons list emptied, no consent: ValueError: ethane cannot be verified: psi4_freq.json does not state its level of theory; psi4_freq.json does not state its charge; psi4_scan1.json does not name the calculation it belongs to; psi4_scan1.json holds no geometries, so the angle
+
+## L. Other library cases (reviewer's table, L1-L8)
+L1 scan with NaN step and three points: not available; psi4_scan1.json: the scan step is not a finite, non-zero number (nan): the entry is not used | psi4_scan1.json does not hold one finite geometry for every scan point: the entry is not used
+L5 NaN electronic energy in the frequency record: not built, status -; psi4_freq.json: the electronic energy is not a finite number (nan): the entry is not used
+   energy written to species.json: no file
+L3 unknown backend name in meta.json: not built, status -; meta.json names the backend 'other'; known backends: g16, psi4: the entry is not used
+L3 verified entry: returned, status verified, 1 rotor(s), removed [0], S(300) 57.247259; 
+L3 a Gaussian log added afterwards: reuse: not available; ethane holds Gaussian records (ethane_optfreq.log) although meta.json names the Psi4 backend: records of two programs are not mixed: the entry is not  | CC: inputs are in <scratch>/mixed/ethane
+L2 scan missing: partial: returned, status partial, 0 rotor(s), removed [], S(300) 57.025838; rotor C1-C2: no usable scan; left harmonic
+L2 scan supplied afterwards: reuse: returned, status verified, 1 rotor(s), removed [0], S(300) 57.247259; ethane: species.json rebuilt from the source records (source records have been added since it was built (psi4_scan1.json))
+L8 empty digests, sources absent: ValueError: <scratch>/digest/ethane/species.json cannot be verified (its provenance record is malformed) and the source records it would be rebuilt from are not there. It is not used. Put t
+
+## M. Explicit mode index in a file with an imaginary frequency
+frequencies [-400, 100, 200], mode=1: removes 100.0 cm-1
+frequencies [-400, 100, 200], mode=2: removes 200.0 cm-1
+frequencies [-400, 100, 200], mode=3: ValueError: rotor (1, 2): mode must be a whole number from 1 to 2 (position among the real frequencies: imaginary ones in a file are left out before counting), got 3
+
+## N. Harmonic oscillator at extreme x = h c nu / kT
+reference, independent of the code tested, from the expansion that converges fastest:
+  x < 0.05:  S/R = 1 - ln x + x^2/24 - x^4/960 + x^6/60480,  Cv/R = 1 - x^2/12 + x^4/240 - x^6/6048
+  x >= 0.05: S/R = sum_n e^(-n x) (x + 1/n),  Cv/R = x^2 sum_n n e^(-n x)  (summed with math.fsum)
+  (the closed form with 1 - e^-x formed directly loses digits at large x and is not used)
+x=1e-300: reference S 1374.69927506 Cv 1.98720425864 | hr1d S 1374.69927506 Cv 1.98720425864 | relative difference S 0.0e+00 Cv 0.0e+00
+x=1e-200: reference S 917.128584795 Cv 1.98720425864 | hr1d S 917.128584795 Cv 1.98720425864 | relative difference S 0.0e+00 Cv 0.0e+00
+x=1e-17: reference S 79.7742216042 Cv 1.98720425864 | hr1d S 79.7742216042 Cv 1.98720425864 | relative difference S 0.0e+00 Cv 0.0e+00
+x=1e-12: reference S 56.8956870908 Cv 1.98720425864 | hr1d S 56.8956870908 Cv 1.98720425864 | relative difference S 0.0e+00 Cv 1.1e-16
+x=1e-06: reference S 29.4414456747 Cv 1.98720425864 | hr1d S 29.4414456747 Cv 1.98720425864 | relative difference S 1.2e-16 Cv 1.1e-16
+x=0.001: reference S 15.7143250495 Cv 1.98720409304 | hr1d S 15.7143250495 Cv 1.98720409304 | relative difference S 0.0e+00 Cv 1.1e-16
+x=0.3: reference S 4.38717943145 Cv 1.97236705607 | hr1d S 4.38717943145 Cv 1.97236705607 | relative difference S 2.0e-16 Cv 1.1e-16
+x=1: reference S 2.06798779257 Cv 1.82956648723 | hr1d S 2.06798779257 Cv 1.82956648723 | relative difference S 0.0e+00 Cv 2.4e-16
+x=30: reference S 5.76460754648e-12 Cv 1.6735957393e-10 | hr1d S 5.76460754648e-12 Cv 1.6735957393e-10 | relative difference S 3.4e-15 Cv 3.4e-15
+x=355: reference S 4.73316267986e-152 Cv 1.67555288407e-149 | hr1d S 4.73316267986e-152 Cv 1.67555288407e-149 | relative difference S 1.8e-16 Cv 1.3e-16
+x=400: reference S 1.52613910462e-171 Cv 6.08933308578e-169 | hr1d S 1.52613910462e-171 Cv 6.08933308578e-169 | relative difference S 0.0e+00 Cv 0.0e+00
+x=499: reference S 1.92427015375e-214 Cv 9.58290385108e-212 | hr1d S 1.92427015375e-214 Cv 9.58290385108e-212 | relative difference S 5.7e-14 Cv 5.7e-14
+x=500: reference S 7.09315227682e-215 Cv 3.53949714412e-212 | hr1d S 7.09315227682e-215 Cv 3.53949714412e-212 | relative difference S 0.0e+00 Cv 0.0e+00
+x=720: reference S 2.91172800538e-310 Cv 2.09353647433e-307 | hr1d S 2.91172800538e-310 Cv 2.09353647433e-307 | relative difference S 0.0e+00 Cv 3.8e-16
+x=800: reference S 0 Cv 0 | hr1d S 0 Cv 0 | relative difference S 0.0e+00 Cv 0.0e+00
+Boolean frequency True: ValueError: harmonic oscillator: frequency must be positive and finite, got True
+Boolean temperature True: ValueError: harmonic oscillator: temperature must be positive and finite, got True
+Boolean scale_S True: ValueError: harmonic oscillator: scale_S must be positive and finite, got True
+
+## F. Two-pass gate: a digest that is not a SHA-256 value
+files digest 'x' in all three states: ["baseline: example file 'species_C.json' has no SHA-256 digest", "pass 1: example file 'species_C.json' has no SHA-256 digest", "pass 2: example file 'species_C.json' has no SHA-256 digest"]

@@ -1,0 +1,76 @@
+tree: base040; hr1d 0.4.0; record schema 3
+
+1. Gaussian scans: energy and geometry of a point (report Sect. 2)
+  REAL C, logs as they are (S at 298.15 K)                   BUILT, status verified, S(298.15) = 92.995182 cal/mol/K [rotor 4-3 I=30.9478 replaces 87.46; rotor 2-3 I=14.0579 replaces 48.04; rotor 4-5 I=3.0994 replaces 242.71]
+  REAL C, line 11291 (final SCF of point 4) removed          BUILT, status verified, S(298.15) = 92.995217 cal/mol/K [rotor 4-3 I=30.9478 replaces 87.46; rotor 2-3 I=14.0579 replaces 48.04; rotor 4-5 I=3.0994 replaces 242.71]
+  synthetic ethane, as written                               BUILT, status verified, S(300) = 60.807851 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  final SCF line of point 5 removed                          BUILT, status verified, S(300) = 59.772940 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  second, different SCF line after the final geometry of point 5 BUILT, status verified, S(300) = 57.337580 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  point 7 geometry: row removed                              REFUSED: ethane_scan1.log: the measured dihedral is not on the requested grid: point 7 is 300.000 deg from the first, 180 deg was requested (largest deviation 120.000 deg, limit 0.05): the entry is not used
+  point 7 geometry: NaN outside dihedral                     BUILT, status verified, S(300) = 60.807851 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  point 7 geometry: element changed                          BUILT, status verified, S(300) = 60.807851 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  charge/multiplicity lines removed from both logs           BUILT, status verified, S(300) = 60.807851 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  no termination line, text 'No Normal termination was found' BUILT, status verified, S(300) = 60.807851 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  `hr1d g16`, logs as written                                species written: True; termination mentioned: False
+  `hr1d g16`, last termination of Opt+Freq removed           species written: True; termination mentioned: False
+  seven steps of 360/7 deg (Gaussian prints 51.4286)         REFUSED: ethane_scan1.log: 7 steps of 51.4286 deg are not one full turn: the entry is not used
+  dihedral() with an outer atom on its axis atom             0.0
+  last point, outer atom on its axis atom (Psi4 record)      REFUSED: psi4_scan1.json: the measured dihedral is not on the grid of its labels: point 13 is 180.000 deg from the first, its label says 0 deg (largest deviation 180.000 deg, limit 0.05): the entry is not used
+  last point, outer atom on its axis atom (Gaussian log)     REFUSED: ethane_scan1.log: the measured dihedral is not on the requested grid: point 13 is 180.000 deg from the first, 0 deg was requested (largest deviation 180.000 deg, limit 0.05): the entry is not used
+
+2. Mode assignment: a duplicate frequency and an equally good other one (report Sect. 3)
+  squared overlaps of the three modes with the torsion: [0.333333333333, 0.333333333333, 0.333333333333] at 300, 300, 494 cm-1
+  automatic assignment                                       BUILT, status verified, S(300) = 57.691340 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  automatic, rotor left harmonic on request                  BUILT, status verified, S(300) = 57.691340 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  mode 1 given by hand                                       BUILT, status verified, S(300) = 57.691340 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]  ||  with --accept-unverified: BUILT, status verified, S(300) = 57.691340 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  mode 3 given by hand                                       BUILT, status verified, S(300) = 58.436865 cal/mol/K [rotor C1-C2 I=1.5862 replaces 494.0]  ||  with --accept-unverified: BUILT, status verified, S(300) = 58.436865 cal/mol/K [rotor C1-C2 I=1.5862 replaces 494.0]
+  the same with 300, 300, 300 cm-1 (no ambiguity)            BUILT, status verified, S(300) = 58.436865 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  decision against exhaustive enumeration                    not run: this tree has no assign.choose_modes (the decision is not a function of its own)
+
+3. Library: cached lookup and fresh collection (report Sect. 4)
+  entry as built: lookup                                     SERVED, status verified, S(300) = 57.247259 [I=1.5862]; 0 message(s)
+  "top": [2, 6] added to the rotor in meta.json: lookup      SERVED, status verified, S(300) = 57.247259 [I=1.5862]; 0 message(s)
+      the same records, fresh collection                     BUILT, status verified, S(300) = 56.698208 cal/mol/K [rotor C1-C2 I=0.7715 replaces 300.0]
+  mode by hand, no normal modes: lookup without consent      raised ValueError: ethane cannot be verified: rotor C1-C2: the mode it replaces (mode 1, 300.0 cm-1) is given by hand in meta.json and is not confirmed by normal modes. 
+      with --accept-unverified                               SERVED, status unverified, S(300) = 57.247259 [I=1.5862]; 1 message(s): ethane: used although not verified: rotor C1-C2: the mode it replaces (mode 1, 300.0 cm-1) is given by hand in
+      record edited to status verified, reasons emptied: lookup SERVED, status verified, S(300) = 57.247259 [I=1.5862]; 0 message(s)
+      the same records, fresh collection                     REFUSED: fresh_relabel_ethane cannot be verified: rotor C1-C2: the mode it replaces (mode 1, 300.0 cm-1) is given by hand in meta.json and is not confirmed by normal modes. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverified): the species is then built and marked as not verified.
+  scan with a lower conformer: lookup                        1 lower-conformer warning(s) in 1 message(s)
+      warning deleted from the record: lookup                0 lower-conformer warning(s) in 0 message(s)
+
+4. Types, completeness and requests (report Sect. 5)
+  synthetic ethane (Psi4 records), as written                BUILT, status verified, S(300) = 57.247259 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  frequency record: sigma_ext 2.9                            BUILT, status verified, S(300) = 59.430426 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  frequency record: one frequency of 18                      BUILT, status verified, S(300) = 54.104613 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  frequency record: text coordinate                          BUILT, status verified, S(300) = 57.247259 cal/mol/K [rotor C1-C2 I=1.5862 replaces 300.0]
+  build_species with True as a coordinate                    built; first atom at [1.0, 1.0, 0.0]
+  Rotor(..., inertia=True).prepare(...).thermo(300)          q(300) = 0.501001
+  stored entry (30 deg); lookup asking for step NaN          SERVED, status verified, S(300) = 57.247259 [I=1.5862]; 0 message(s)
+  collect with scale "auto" (B3LYP/CBSB7)                    built with scale factors {'scale_S': 1.0015, 'scale_E': 0.9989, 'scale_Cv': 0.9989, 'scale_zpe': 0.9806}
+  collect with scale "atuo"                                  built with scale factors none
+  `hr1d smiles run` in an entry prepared for Gaussian        exit '1'; backend called: True
+
+5. Harmonic oscillator at its limits (report Sect. 5; kT = 1 cm-1, no zero-point energy)
+  x          quantity  returned                 420-digit reference      
+  1e-312     S         1429.6077578950108       1429.6077578950108      
+  1e-312     Cv        1.9872042586408316       1.9872042586408316      
+  1e-312     E_thermal 0.0028591435382097755    0.0028591435382097755   
+  1e-312     ln q      inf                      718.4065490141438          <-- differs
+  50         S         1.9547381549806448e-20   1.9547381549806445e-20  
+  50         Cv        9.582049779316885e-19    9.582049779316885e-19   
+  50         E_thermal 2.757286332314562e-23    2.757286332314561e-23   
+  50         ln q      0.0                      1.9287498479639178e-22     <-- differs
+  710        S         6.324554780945966e-306   6.324554780945965e-306  
+  710        Cv        4.4841182349857395e-303  4.4841182349857395e-303 
+  710        E_thermal 0.0                      9.086824834494694e-309     <-- differs
+  710        ln q      0.0                      4.47628622567513e-309      <-- differs
+  746        S         0.0                      1.54e-321                  <-- differs
+  746        Cv        0.0                      1.14825e-318               <-- differs
+  746        E_thermal 0.0                      0.0                     
+  746        ln q      0.0                      0.0                     
+  1e155      S         0.0                      0.0                     
+  1e155      Cv        nan                      0.0                        <-- differs
+  1e155      E_thermal 0.0                      0.0                     
+  1e155      ln q      0.0                      0.0                     
+
+electronic-structure calculations started by this script: 0

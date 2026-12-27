@@ -1,0 +1,88 @@
+end state, round 6 (response to the reviewer's fifth round)
+2026-12-27T13:19:52Z
+HEAD 8bbe6cd1b41a91be21f421e659490eaa8f55b614  (nothing committed; version files set to 0.4.0)
+git status --short, play/ left out:
+ M AUDIT.md
+ M CITATION.cff
+ M CLAUDE.md
+ M MANUSCRIPT.md
+ M PROGRESS.md
+ M PROVENANCE.md
+ M README.md
+ M audit/checks/README.md
+ M audit/checks/f1_compare.py
+ M audit/response_round4.md
+ M examples/04_gaussian_and_smiles.md
+ M pyproject.toml
+ M qm/driver.py
+ M src/hr1d/__init__.py
+ M src/hr1d/assign.py
+ M src/hr1d/cli.py
+ M src/hr1d/gaussian.py
+ M src/hr1d/psi4_backend.py
+ M src/hr1d/reaction.py
+ M src/hr1d/smiles.py
+ M src/hr1d/species.py
+ M src/hr1d/thermo.py
+ M tests/test_review_round4.py
+ M tests/test_review_round5.py
+?? audit/checks/chk6.out
+?? audit/checks/chk6.py
+?? audit/checks/chk6_compare.py
+?? audit/checks/chk6_migrate.py
+?? audit/evidence/round6/
+?? audit/response_round5.md
+?? tests/test_psi4_scan_geometry.py
+?? tests/test_review_round6.py
+sha256 of every file changed or added relative to HEAD (this file excluded):
+1ed1b3af79dfd4a1b370db38fc39aa66839a2f6d6d04d2edddc2037f3756ee97  AUDIT.md
+ae0f9d38118d911d5c5008b112a895ce8b7c67db61eea89c4576b5549cffe362  CITATION.cff
+c3c3a423030cd88488d3cc6624e89b6055992b7878155ed21ebc0e9559270136  CLAUDE.md
+52300de484cf07bf89256a98c91bf9fa685ecf6a42d071f823615d7e6693631d  MANUSCRIPT.md
+7664546e2b35fb324d4d7f8d6aaf898cc3ccfec163d6e32e81977274b0144e9e  PROGRESS.md
+d6c0d8c8a05149b4305b04b27c46a46f53afc5fcda37c88449e05aced73c25de  PROVENANCE.md
+39cc31a87d69bd187bf84283f8886d073972a2368e14ad3bf741a5865b26b6d9  README.md
+108053b7f4afde7b406e848b11a5c4eda25a68598a0d5fa1446ead5e9d5a7d9e  audit/checks/README.md
+14962424f2495c5a042b3a59ba640f309c36af80974a250dbf296a75eb3b3c9a  audit/checks/chk6.out
+9eb8d4d26cf844cfcb98d180a930990ea2b21461de98ce859ea31f0bbf820469  audit/checks/chk6.py
+0d9540e8f039cb7b60b27d47555f1ba4688f3ed0ab53c6026c142e0fc460fe5e  audit/checks/chk6_compare.py
+6283692ffcb3bf63e1f2e9a3af94c63576172ffb87c4f9eeb8c200cc7bf5c90d  audit/checks/chk6_migrate.py
+256658fced421a47a89405a340ad15836678682a167445072bc78ba5bf9d93c1  audit/checks/f1_compare.py
+14962424f2495c5a042b3a59ba640f309c36af80974a250dbf296a75eb3b3c9a  audit/evidence/round6/chk6_after.out
+59eead1061ef05035e8be5cc533bdac625e42d485415c378398236c33e947e72  audit/evidence/round6/chk6_before.out
+92704314fd24e64475e88e6eafe6e94c28f4fd1013c857bdaf9a35d242b32c04  audit/evidence/round6/f1_replay.txt
+bba714c867c9f449535ae7c35f58d1923eaf24f295201d0fd812534bddaf49ba  audit/evidence/round6/migrate_0.2.0.txt
+5425fe04f29c1f1ed001f45ba56df2a0530a8938d931220866f5917c9859752b  audit/evidence/round6/migrate_0.3.0.txt
+42587ea9ae424c3a9879b365a09a1c6504964df96323106fa39e90721a5c64c2  audit/evidence/round6/migrate_round6.txt
+1165bd7bfe0d6efb849b8019df8235b3324bbb847547e2746314fbad0a9a62ea  audit/evidence/round6/psi4_geometry_tests_before.txt
+ed68ee740be8d4760071e640ca934962fabfd1976d633bed718714eb5442a926  audit/evidence/round6/psi4_real_run.txt
+2ad234787b70fc079d48440090bd7e2144d050c430468c8b259dc0d7beacb496  audit/evidence/round6/start_state.txt
+e39b14532cdfb7f9d749090208e073284f7194c67538fa33b6388d1478cb1679  audit/evidence/round6/stored_files.txt
+b33d063b15190a5f835d226ce4a43e207a756e3ef2f894ee015cf346c714e571  audit/evidence/round6/tests_after_with_logs.txt
+9b70a96a5180dbee80bd92f3006afce992912d0510250bcaf617fde4d4431a1e  audit/evidence/round6/tests_after_without_logs.txt
+d6497eb79e34936c978060b31faf5131e9ab14e29e14a20c368ac311d79e381e  audit/evidence/round6/tests_before.txt
+cfa39b8a737276699b94e80efdafbe6b2aa1cb14c87fba35bdb8ef47342e5536  audit/evidence/round6/values/new_default.json
+3b6e3ba6c40c2edb9b9b2f94e055bfe9f975044fb7064e8a1a7726170fbf84db  audit/evidence/round6/values/new_single.json
+591545ae1092f427c7a7dd351a1238d3842710c95fc234107b644a65e5f25ece  audit/evidence/round6/values/r4_default.json
+8d0e4011cff713c042cb4c8f58da8f7266e01dc8f5dd06c7ec4943b0a2b3c1e4  audit/evidence/round6/values/r4_single.json
+e6d3cd0899c62cf1ddf8926f6918d917e3f95fe70620d948666d4fc6cbbc71b2  audit/evidence/round6/values/v030_default.json
+efc7ffaad05c698a16be9bbd33d1d1307c84c5efcd332564cd2165eb8368267e  audit/evidence/round6/values/v030_single.json
+3c64e0536485ea0d13814d1c2073aa2452eeab95b9bc7b37b5a3db14cc0de035  audit/evidence/round6/values_compare.txt
+c85bb25bdedb476340ddd127e58c7a534c6ac1d4d647fd1c5d4f9ef9c0f9565b  audit/response_round4.md
+f3c70ea7d67fa5193e000c0ad191ce6493ab71a1c457089acf43b314c4076f26  audit/response_round5.md
+e7301756d950be899aea86cdfbb731d3f9a97897a7173c75d8baacb78771c3d9  examples/04_gaussian_and_smiles.md
+2a7f67eb133987899df2da960bf82069e285e827d30df4ff3821d3a57f614cfa  pyproject.toml
+105d0f9679c6de0d08f136c8f809c17b167724bf14bc13f5b21710cc735b6912  qm/driver.py
+8e4cb6aa02f126cea33990230b9b740d626a469305360b848ac8c335410b96c2  src/hr1d/__init__.py
+826794252a2fba9ed718e7ee6cc5fcd5488aa2800fd0f02f425df641d04bd4cd  src/hr1d/assign.py
+3d9ae2546e35258ffd859c3a3e8b2a44ab4594e474cd3e04bd5dec8bf8b2cef5  src/hr1d/cli.py
+7101b8705175887c79242dc7bffca68b22f8a0966998e2dc02b10219f30afbf5  src/hr1d/gaussian.py
+6129ab39784c0c455ce420c233480322efa522e2702d49d3d2c3dbcc0fa9d400  src/hr1d/psi4_backend.py
+60146640d95765dc5c43a9a53e8cae311ed9f0072ebcba691d6d634c6b755ada  src/hr1d/reaction.py
+ce566f84bb7f621d0f98963be618d81baaf9863eff69984bce1193d9106cbbe5  src/hr1d/smiles.py
+fb47fd8840302c153d8e41b7b3f74f0cc2ac3322b01209e399ba865275bd260e  src/hr1d/species.py
+a90789c9232e6fd71c3320bbff0d16aee1023b5d19fdc6e6b9f2706a16783497  src/hr1d/thermo.py
+c253c88a5b56d276eb3b13d9fa374b1d95192bb8e917c6760b3b3d2d072e6988  tests/test_psi4_scan_geometry.py
+9c1956fdcbbee671cdaaf090dd2642001b63b7f6b0a84e5c5f2b27c89e8891ba  tests/test_review_round4.py
+95553777608ae8a8134639f01afc52a1f2a5218b064c4160c1c3c5686680b3f1  tests/test_review_round5.py
+2ad6b9f52f37b6c2cf42350170fd8f5242bcd6155e4a8d2dcfd14816650a36f8  tests/test_review_round6.py

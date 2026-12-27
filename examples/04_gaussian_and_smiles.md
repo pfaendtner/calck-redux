@@ -47,14 +47,17 @@ reactive coordinates in the scan input as well, as the paper recommends.
 hr1d smiles show "CC(Cl)C[CH]Cl"
 ```
 
-lists the rotors hr1d found and the symmetry number it will use for each.
+lists the rotors hr1d proposes, with atom numbers, and the symmetry number
+it will use for each. Nothing is written or computed. The defaults of the
+commands below (B3LYP/CBSB7, 30° steps, frequency scaling only at that
+level) and what they decide for you are in the README, section "Install".
 
 ```bash
 hr1d smiles prepare "CC(Cl)C[CH]Cl" --lib mylib --name C --method B3LYP --basis CBSB7 --nproc 8
 ```
 
-writes `mylib/C/` with a starting structure (lowest of 30 force-field
-conformers), `C_optfreq.gjf`, one `C_scanN.gjf` per rotor (each starts from
+writes `mylib/C/` with a starting structure (the lowest of up to 30
+force-field conformers), `C_optfreq.gjf`, one `C_scanN.gjf` per rotor (each starts from
 the optimised geometry in the checkpoint file) and a batch script
 `run_g16.sh` (`--scheduler slurm|lsf`, `--module "module load gaussian"`).
 Run the script on your cluster, copy the `.log` files back into the same
@@ -64,9 +67,14 @@ directory, then
 hr1d smiles collect mylib/C
 ```
 
-writes `mylib/C/species.json`. `--skip-rotors 2` at the prepare step leaves
-rotor 2 harmonic; `--allow-missing` at the collect step does the same for any
-rotor whose scan is missing or incomplete.
+writes `mylib/C/species.json` and prints the status of the species
+("record checks passed" with what was checked, or the reasons why not).
+`--skip-rotors 2` at the prepare step leaves rotor 2 harmonic (the option
+exists only there, not in `hr1d rxn`); `--allow-missing` at the collect
+step does the same for any rotor whose scan is missing or incomplete, or
+for which the normal modes do not single out one mode. A log is used only
+if it is whole: every scan point needs its final geometry and one energy
+evaluated at it, and only SCF and MP2 energies are read.
 
 The conformer is the force-field minimum, re-optimised by Gaussian. It is not
 guaranteed to be the global minimum at the quantum-chemical level; the
@@ -80,32 +88,48 @@ hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib -T 298.15 600 1000 --spe
 
 For every species the command looks in the library. If the results are there
 it uses them; if only the log files are there it collects them; if nothing
-is there it writes the inputs and tells you what to run. When all species
+is there it writes the inputs and tells you what to run. It first prints
+what it is going to do (lines marked `# plan:`); with `--plan` it prints
+that and stops. When all species
 are available it prints ΔH, ΔS, ΔG, Kp and Kc, as `hr1d reaction` does.
 
 Rate constants need a transition state, which cannot be derived from SMILES.
-Build it from your own logs with `hr1d g16` and pass it:
+Build it from your own logs with `hr1d g16` (which applies no frequency
+scaling unless you pass `--scale b3lyp-cbsb7`) and pass it:
 
 ```bash
 hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib --ts ts_species.json --tunneling wigner
 ```
 
-### Without Gaussian
+### With Psi4 instead of Gaussian
 
-`--backend psi4` runs the same steps locally with Psi4 (density-fitted) and
-geomeTRIC instead of writing Gaussian inputs:
+The program is your choice. Psi4 is open source and is what the
+reproduction in this repository was computed with; the Gaussian route above
+was added at the end for people who have Gaussian. `--backend psi4` runs
+the same steps locally with Psi4 (density-fitted) and geomeTRIC instead of
+writing Gaussian inputs:
 
 ```bash
-hr1d rxn "CCO>>C=C.O" --lib mylib --backend psi4 --method b3lyp --basis "6-31G(d)" --threads 8
+hr1d rxn "CCO>>C=C.O" --lib lib_psi4 --backend psi4 --method b3lyp --basis "6-31G(d)" --threads 8
 ```
+
+This starts the calculation at once (about 20 minutes on the laptop it was
+tested on). Use a library directory of its own for Psi4: an entry holds
+the records of one program. At this level no frequency scaling is
+applied, because `--scale auto` scales only B3LYP/CBSB7. If the run is
+interrupted, continue it with `hr1d smiles run lib_psi4/NAME` (the
+directory the message names) and then repeat the command; repeating
+`hr1d rxn` alone does not continue it.
 
 ## Limits
 
 * Symmetry numbers of rotors come from the molecular graph (methyl 3, a
   methyl on a phenyl ring 6). Check them with `hr1d smiles show`.
 * Rotors are every acyclic single bond between two atoms that each carry
-  another substituent. Partial double bonds (amides, allylic radicals) are
-  included and will simply show a high barrier; ring torsions are not rotors.
+  another substituent, except bonds to a linear centre. Partial double
+  bonds (amides, allylic radicals, conjugated dienes) are included; a high
+  barrier there may mean that a one-dimensional rotor is a poor model, and
+  that is for you to judge. Ring torsions are not rotors.
 * One conformer per species; no Boltzmann averaging over conformers beyond
   what the 1-D rotor potentials contain.
 * Each rotor is treated independently (the 1-D approximation of the paper).

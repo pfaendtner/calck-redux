@@ -1,0 +1,38 @@
+# tree v020  hr1d 0.2.0
+
+## species and reaction input
+1 reaction, one species without electronic energy: dG: 0.000000
+2 'pressure': 200000 in a species file is read as: 100000.000000
+2 reaction between species of 1 and 2 bar: dG: 0.000000
+3 harmonic_oscillator(scale_zpe=0): E: 0.464587
+3 Reaction(imaginary_frequency=0), tunnelling off: dG: 0.000000
+4 Fourier fit, 60 deg grid, 3 cosine/sine pairs: fitted, a = [0.0, 0.0, 0.0]
+5 rotor frequency 2.0, list [1.0] (unmatched): S: 55.194467
+5 two rotors with frequency 1.0, list [1.0] (one mode used twice): S: 47.356834
+5 rotor frequency 1.049, list [1.0] (approximate): S: 53.912110
+5 rotor frequency 1.0, list [1.0] (exact, for comparison): S: 53.817047
+5 no rotor frequency (additive rotor): S: 66.415903
+5 rotor frequency 100.02, list [100.0, 100.04] (two modes equally near): S: 57.283033
+6 coefficients in kcal/mol, barrier 0.2 kcal/mol, free_rotor_below=0.25: q(298.15): 13.895762
+6 scan arrays with 'unit': 'kcal/mol', barrier 0.1 kcal/mol: q(298.15): 13.895762
+6 coefficients in kJ/mol, barrier 0.2 kcal/mol, free_rotor_below=0.25: q(298.15): 12.793899
+6 scan arrays with 'unit': 'kJ/mol', barrier 0.1 kcal/mol: q(298.15): 10.067779
+8 frequencies [-400, 100, 200], rotor 'mode': 2 removes (cm-1): AttributeError: 'Species' object has no attribute '_replaced'
+9 harmonic_oscillator(True, 300): S: 12.598855
+9 harmonic_oscillator(100, True): S: 0.000000
+9 Reaction(path_degeneracy=True): True
+
+## library (hr1d smiles / hr1d rxn), synthetic records
+L1 complete Psi4 records: first lookup: returned (no record), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L1 second lookup: returned (no record), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L2 Psi4 records that do not name their level (as 0.2.0 wrote them): returned (no record), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L2 the same with accept_unverified: returned (no record), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L3 species.json alone (no record, no source records): returned (no record), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L4 frequency record without normal modes: returned (no record), 1 rotor(s), S(300) 58.672011, 1 message(s)
+L4 the same with allow_partial: returned (no record), 1 rotor(s), S(300) 58.672011, 0 message(s)
+L5 rotor scan missing: not available: rotor C1-C2: no usable scan | CC: inputs are in chk6m_6h0sd20i/noscan/ethane
+L5 the same with allow_partial, first lookup: not available: rotor C1-C2: no usable scan | CC: inputs are in chk6m_6h0sd20i/noscan/ethane
+L5 second lookup without allow_partial: not available: rotor C1-C2: no usable scan | CC: inputs are in chk6m_6h0sd20i/noscan/ethane
+L6 Gaussian scan on the requested grid: returned (no record), 1 rotor(s), S(300) 60.807851, 1 message(s)
+L6 Gaussian scan with the 30 deg geometry repeated at 60 deg: returned (no record), 1 rotor(s), S(300) 61.016611, 1 message(s)
+L6 Gaussian scan without normal termination: returned (no record), 1 rotor(s), S(300) 60.807851, 1 message(s)

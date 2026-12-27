@@ -2,7 +2,8 @@
 library entry with Psi4 (density-fitted) and geomeTRIC, instead of Gaussian.
 
 Writes psi4_freq.json and psi4_scan<k>.json next to meta.json; these are read
-by hr1d.smiles.collect().  Restartable: finished pieces are skipped.
+by hr1d.smiles.collect().  A scan record holds the energy and the geometry of
+every point.  Restartable: finished pieces are skipped.
 """
 from __future__ import annotations
 
@@ -64,9 +65,23 @@ def _optimize(psi4, meta, coords, frozen_dihedral=None):
 
 
 def run(d, threads: int = 4, memory: str = "4 GB", log=print):
-    import psi4
     d = Path(d)
     meta = json.loads((d / "meta.json").read_text())
+    # checked before Psi4 is loaded: this backend works only in its own entries
+    if meta.get("backend") != "psi4":
+        raise ValueError(
+            f"{d} is not a Psi4 entry (meta.json names the backend {meta.get('backend')!r}"
+            + ("; it was prepared for Gaussian" if meta.get("backend") == "g16" else
+               "; if it is one, written by hand or by an early version, add \"backend\": \"psi4\" "
+               "to meta.json" if meta.get("backend") is None else "")
+            + "). No Psi4 calculation is started in it: records of two programs are not mixed. "
+            "Prepare a Psi4 entry in another library directory: "
+            "hr1d smiles prepare SMILES --backend psi4 --lib OTHER_DIRECTORY")
+    logs = sorted(p.name for p in d.glob("*.log"))
+    if logs:
+        raise ValueError(f"{d} holds Gaussian output ({', '.join(logs[:3])}); no Psi4 calculation "
+                         "is started in it")
+    import psi4
     fp = d / "psi4_freq.json"
     if fp.exists():
         freq = json.loads(fp.read_text())
@@ -102,14 +117,17 @@ def run(d, threads: int = 4, memory: str = "4 GB", log=print):
         a, b, c, _ = [i - 1 for i in r["dihedral"]]
         top = find_top((meta["symbols"], freq["coords"]), c, b)
         xyz, th, en = np.array(freq["coords"]), [0.0], [freq["energy_hartree"]]
-        for n in range(1, int(round(360 / step)) + 1):
+        geoms = [xyz.tolist()]                  # the geometry of every point, the first
+        for n in range(1, int(round(360 / step)) + 1):          # being the minimum itself
             e, xyz = _optimize(psi4, meta, rotate_top(xyz, (b, c), top, step), r["dihedral"])
-            th.append(n * step); en.append(e)
+            th.append(n * step); en.append(e); geoms.append(np.asarray(xyz, float).tolist())
             log(f"{meta['name']}: rotor {r['label']} {n * step:5.0f} deg  "
                 f"{(e - en[0]) * 627.5095:7.3f} kcal/mol")
-        # the scan names the calculation it belongs to, so that it can be checked later
+        # the scan names the calculation it belongs to and holds its geometries, so that
+        # it can be checked later: the angles in theta_deg are labels, and the library
+        # measures the dihedral in "coords" (Angstrom) against them
         sp.write_text(json.dumps({
-            "theta_deg": th, "energy_hartree": en, "dihedral": list(r["dihedral"]),
+            "theta_deg": th, "energy_hartree": en, "coords": geoms, "dihedral": list(r["dihedral"]),
             "step_deg": step, "method": meta["method"], "basis": meta["basis"],
             "charge": meta["charge"], "mult": meta["mult"],
             "freq_sha256": hashlib.sha256(fp.read_bytes()).hexdigest()}))

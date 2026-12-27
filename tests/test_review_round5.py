@@ -31,18 +31,22 @@ def _sha(p):
 
 
 def _modes(meta):
-    from hr1d.inertia import find_top, rotate_top
+    """Made-up frequencies and an orthonormal set of mass-weighted mode vectors whose
+    first members are the torsions of the entry's rotors.  (Until round 6 the vectors
+    were single-atom displacements, some of them repeated at different frequencies;
+    real normal modes are orthogonal, and the library now refuses an assignment that
+    such repeated vectors leave open.)"""
+    from hr1d.assign import torsion_vector
+    from hr1d.inertia import find_top, masses_of
     sym, xyz = meta["symbols"], np.array(meta["coords"], float)
     nvib = 3 * len(sym) - 6
-    modes = np.zeros((nvib, len(sym), 3))
-    for k in range(nvib):                       # arbitrary unit displacements
-        modes[k, k % len(sym), k % 3] = 1.0
-    for n, r in enumerate(meta["rotors"]):      # ... and the torsion itself for each rotor
+    cols = []
+    for r in meta["rotors"]:
         a, b, c, _ = [i - 1 for i in r["dihedral"]]
-        top = find_top((sym, xyz), c, b)
-        dx = rotate_top(xyz, (b, c), top, 1.0) - xyz
-        modes[n] = dx / np.linalg.norm(dx)
-    return [300.0 + 97.0 * k for k in range(nvib)], modes.reshape(nvib, -1)
+        cols.append(torsion_vector(sym, xyz, b, c, find_top((sym, xyz), c, b)))
+    q, _ = np.linalg.qr(np.array(cols + list(np.eye(3 * len(sym)))).T)
+    modes = q[:, :nvib].T / np.sqrt(np.repeat(masses_of(sym), 3))[None, :]
+    return [300.0 + 97.0 * k for k in range(nvib)], modes
 
 
 def _psi4_sources(d, legacy=False):
@@ -56,10 +60,16 @@ def _psi4_sources(d, legacy=False):
         freq.update(method=meta["method"], basis=meta["basis"], charge=meta["charge"])
     (d / "psi4_freq.json").write_text(json.dumps(freq))
     th = np.arange(0.0, 360.0 + 1e-9, float(meta["step_deg"]))
+    from hr1d.inertia import find_top, rotate_top
     for k, r in enumerate(meta["rotors"], 1):
         e = -79.0 + 1.5 * (1 - np.cos(3 * np.radians(th))) / 627.5095
         rec = {"theta_deg": th.tolist(), "energy_hartree": e.tolist()}
         if not legacy:
+            # the geometry of every point, as the backend stores it since version 0.4.0
+            _, b, c, _ = [i - 1 for i in r["dihedral"]]
+            xyz = np.array(meta["coords"], float)
+            top = find_top((meta["symbols"], xyz), c, b)
+            rec["coords"] = [rotate_top(xyz, (b, c), top, t).tolist() for t in th]
             rec.update(dihedral=r["dihedral"], step_deg=meta["step_deg"], method=meta["method"],
                        basis=meta["basis"], charge=meta["charge"], mult=meta["mult"],
                        freq_sha256=_sha(d / "psi4_freq.json"))
@@ -121,7 +131,9 @@ def test_library_verified_entry_is_built_recorded_and_reused(tmp_path, monkeypat
     h = _sha(p)
     monkeypatch.setattr(S, "collect", lambda *a, **k: (_ for _ in ()).throw(AssertionError("rebuilt")))
     p2, msgs2 = S.ensure("C-C", tmp_path, backend=backend, **LVL)     # same molecule, written differently
-    assert p2 == p and _sha(p2) == h and msgs2 == []
+    # (round 6: the warnings of the build are repeated on every lookup; before, a reuse
+    # returned no message at all)
+    assert p2 == p and _sha(p2) == h and msgs2 == prov["warnings"]
 
 
 # ---------------------------------------------------------------- library: the source records are checked
@@ -778,7 +790,8 @@ def test_gate_refuses_malformed_states():
     sys.path.insert(0, str(ROOT / "audit" / "checks"))
     import f1_compare as G
     vals = {"dH": -18.6, "dG": -6.9, "lnk_f": -45.2, "lnk_r": -12.4}
-    good = {"files": {"a.json": "11", "b.json": "22"}, **{T: dict(vals) for T in G.TEMPERATURES}}
+    # (round 6: the gate accepts only SHA-256 digests, so the fixture uses 64-digit ones)
+    good = {"files": {"a.json": "1" * 64, "b.json": "2" * 64}, **{T: dict(vals) for T in G.TEMPERATURES}}
     assert G.compare(good, [good, good], [0, 0]) == []
 
     def variant(fn):

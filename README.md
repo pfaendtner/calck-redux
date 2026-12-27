@@ -22,16 +22,21 @@ molecule and one reaction used Gaussian 16.
 > **Review in progress.** An independent review of this repository (OpenAI
 > Codex, December 2026) found errors in the text and defects in the
 > software. Corrections are being made and have not all been retested by
-> the reviewer. Its assessment after four rounds has two parts: a
-> substantial partial reproduction of the paper, and software that is
-> verified for the stored example but not shown to be generally reliable.
+> the reviewer. Its assessment after six rounds has two parts. The
+> reproduction: a substantial partial reproduction of the paper. The
+> software: the archived workflow passes its checks; the 0.4.0 candidate
+> the reviewer examined was not accepted for release, because in its
+> automatic library a scan energy taken from an earlier optimisation step,
+> an ambiguous choice of the replaced mode and an out-of-date rotating
+> group each still gave a species marked "verified". The corrections of
+> those findings are in this tree, still as version 0.4.0, and have not
+> been retested by the reviewer.
 > See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
 > commands below on the committed versions up to and including `41b1f09`.
 > It is corrected from version 0.3.0 on (the commit after `41b1f09`; check
-> `pyproject.toml` or `hr1d.__version__`). Version 0.3.0 also stops some
-> input that 0.2.0 accepted; the migration table is in
-> `audit/response_round4.md`, Sect. 6. The code of 0.3.0 that answers the
-> reviewer's fourth round has not been retested by the reviewer.
+> `pyproject.toml` or `hr1d.__version__`). Versions 0.3.0 and 0.4.0 also
+> stop some input that earlier versions accepted; the migration table,
+> with 0.2.0 as its baseline, is in `audit/response_round6.md`, Sect. 8.
 > On the affected versions,
 > `bash reproduce/run_all.sh` removes an energy from an example file, and
 > `hr1d reaction` then prints a reaction enthalpy wrong by about 676 000
@@ -63,6 +68,18 @@ molecule and one reaction used Gaussian 16.
 
 ## Install
 
+You need `git` and a conda installation (Miniforge or Miniconda). Nothing
+else has to be installed beforehand: the environment brings Python 3.11,
+NumPy, SciPy, RDKit, Psi4 1.11 and geomeTRIC 1.1.1.
+
+```bash
+git clone https://github.com/pfaendtner/calck-redux.git
+```
+
+```bash
+cd calck-redux
+```
+
 ```bash
 conda env create -f environment.yml
 ```
@@ -75,17 +92,243 @@ conda activate hr1d
 pytest -q
 ```
 
-This environment includes Psi4, geomeTRIC and RDKit, so a reaction can be
-computed from SMILES on your own machine with nothing else installed:
+The tests take about a minute and should end with a line such as
+`302 passed, 4 skipped`. The four skips are expected: those tests read
+Gaussian log files that are not in the repository. Every command below is
+run from the `calck-redux` directory with the `hr1d` environment active.
+
+Tested on one platform only: macOS on Apple silicon (arm64), Python 3.11,
+Psi4 1.11, with the environment above (`environment.lock.yml` is the exact
+export). Installation on Linux or Windows has not been tested here, and a
+fresh installation was not part of the independent review.
+
+### Which program does the quantum chemistry?
+
+`hr1d` needs an optimised structure with frequencies and one relaxed
+torsional scan per rotor. You choose where they come from:
+
+| You have | Install | Use |
+|---|---|---|
+| No Gaussian | the conda environment above (it includes Psi4 and geomeTRIC) | `--backend psi4`: the calculations run on your machine |
+| Gaussian, on this machine or a cluster | the conda environment above, or `pip install -e ".[smiles]"` | `--backend g16` (the default): `hr1d` writes the inputs and a batch script, you run them, `hr1d` reads the logs |
+| Log files or scan tables you already made | `pip install -e .` (NumPy and SciPy only) | `hr1d g16`, `hr1d species`, `hr1d reaction` |
+
+If you have no Gaussian, install the conda environment, not the pip
+package alone: Psi4 is not installed by pip. `--backend g16` is the
+default only because it starts no calculation. Neither program is the
+reference for the other (`MANUSCRIPT.md`, Sect. 5.6).
+
+The reproduction of the 2007 paper was computed with Psi4 through the
+scripts in `qm/` (`qm/driver.py`) and analysed with the scripts in
+`reproduce/`. The SMILES commands described next are a separate workflow
+built on the same package and the same Psi4 settings; they were not used
+to produce the paper's tables.
+
+### What the SMILES commands do by themselves, and what they leave to you
+
+`hr1d smiles` and `hr1d rxn` take SMILES strings. For each molecule they
+
+1. build a starting structure: RDKit embeds up to 30 conformer candidates,
+   minimises each with a force field (MMFF, or UFF where MMFF has no
+   parameters) and takes the one of lowest force-field energy. Fewer than
+   30 may be produced, and a minimisation that did not converge is still
+   ranked. This is a starting point for the optimisation, not a search
+   for the lowest conformer at the quantum-chemical level;
+2. propose the internal rotors: every single bond that is not in a ring
+   and whose two atoms each carry at least one other atom, except bonds
+   to a linear (sp) centre;
+3. give each rotor a symmetry number from the equivalence of the atoms
+   attached at each end (ethane 3, toluene 6);
+4. take the charge from the SMILES and the multiplicity from its radical
+   electrons (singlet, or doublet for one radical centre);
+5. optimise the structure, compute the frequencies and scan every rotor
+   over 360° with all other coordinates relaxed (Psi4 runs these, or
+   Gaussian inputs are written for you to run);
+6. match each rotor to the one harmonic mode it replaces, from the normal
+   modes.
+
+The rotors found in step 2 are candidates, and the rule is deliberately
+simple. It does not know chemistry: it proposes the C–N bond of an amide
+and the central single bond of a conjugated diene, which have high
+barriers and may be poor one-dimensional rotors, and it cannot tell
+whether two rotors are strongly coupled. Neither the bond order nor the
+neighbour count establishes that a torsion is separable, that its
+symmetry number is right for the conformer at hand, or that the spin
+state is the one you want. Look before you compute:
 
 ```bash
-hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib mylib --species -T 298.15 600
+hr1d smiles show "CCO"
 ```
 
-The library itself needs only NumPy and SciPy (`pip install -e .`). In that
-case `hr1d` does not install or call any quantum-chemistry program: it reads
-Gaussian log files or scan tables that you supply. RDKit is needed for SMILES
-input; Psi4 and geomeTRIC for `--backend psi4`.
+lists the rotors with their atom numbers and symmetry numbers, before any
+quantum chemistry and without writing a file. To leave a proposed rotor
+as a harmonic oscillator, prepare the species yourself and name the
+rotors to skip by their number in that list:
+
+```bash
+hr1d smiles prepare "CCO" --lib mylib --backend psi4 --skip-rotors 2
+```
+
+`--skip-rotors` belongs to `hr1d smiles prepare`. `hr1d rxn` has no such
+option: it takes the rotors of an entry that is already in the library,
+and all proposed rotors for a molecule that is not.
+
+Not automatic, and yours to supply or judge: a transition state (from
+your own calculation, as a species file); a conformer search at the
+quantum-chemical level (you are warned if a scan finds a lower conformer
+than the optimised one); the external symmetry number when the geometry
+alone does not give it; and whether a one-dimensional rotor is a fair
+model of each torsion.
+
+### Defaults
+
+Read this table before the first command that starts a calculation.
+
+| Setting | Default | Note |
+|---|---|---|
+| Program (`--backend`) | `g16` | Writes Gaussian inputs and starts no calculation. `psi4` computes on your machine as soon as the command is given |
+| Level (`--method`, `--basis`) | B3LYP, CBSB7 | The level of the 2007 paper; CBSB7 is 6-311G(2d,d,p). A smaller basis such as `"6-31G(d)"` is much faster for a first try |
+| Scan step (`--step`) | 30° | 13 points per rotor (12 constrained optimisations); the step must divide 360 and lie between 1° and 120° |
+| Frequency scaling (`--scale`) | `auto` | The Scott and Radom factors (S 1.0015, E and Cv 0.9989, ZPE 0.9806) **only** at B3LYP/CBSB7. At any other level `auto` means no scaling. `none` and `b3lyp-cbsb7` set it by hand |
+| Reduced moment of inertia | I(2,3) | Not an option of the SMILES commands |
+| Standard pressure | 1 bar | A species file may give another (`pressure`, in Pa) |
+| Temperatures (`-T`) of `hr1d rxn` | 298.15, 500 and 1000 K | |
+| Threads for Psi4 (`--threads`) | 4 | |
+| Library directory (`--lib`) | `hr1d_lib` | One directory per species; see below |
+
+These apply to a species when it is first made. A species that is already
+in the library keeps the settings it was made with, and a command that
+asks for the same molecule with another program, level or step is
+refused, not recomputed: use another `--lib` for another set of settings.
+
+`hr1d g16`, which reads Gaussian log files you already have, is a
+different command with its own default: `--scale none`. It applies the
+Scott and Radom factors only if you ask (`--scale b3lyp-cbsb7`).
+
+### A first reaction with Psi4
+
+To see what a command would do without writing or starting anything, add
+`--plan`:
+
+```bash
+hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib_psi4 --plan
+```
+
+It prints the settings in effect, the rotors of every species with their
+atom numbers and symmetry numbers, and for every species whether a
+calculation would start. The same lines are printed (marked `# plan:`) at
+the start of a real run, before Psi4 is called:
+
+```bash
+hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib_psi4 --species -T 298.15 600
+```
+
+This example sets the basis to 6-31G(d) so that it finishes in minutes.
+Because the level is then not B3LYP/CBSB7, **no frequency scaling is
+applied** (the plan says so). On the laptop named above it took about 20
+minutes with 8 threads. While it runs, Psi4 prints one line per scan
+point. It is finished when the tables of H, S, G, Cp and of ΔH, ΔS, ΔG,
+Kp, Kc have been printed; before them, a line per species gives its
+status, for example `# status: CCO: record checks passed (status:
+verified)`. Lines starting with `# note:` are warnings about the
+chemistry or the records (for ethanol at this level: a scan finds a
+conformer 0.30 kcal/mol below the optimised structure). Read them; the
+calculation is not stopped for them.
+
+### Prepare, run, collect: the steps one at a time
+
+`hr1d rxn` does everything for species that are missing. The same steps
+can be taken singly, which is the way to inspect or change the rotors
+first:
+
+| Step | Command | What it does |
+|---|---|---|
+| prepare | `hr1d smiles prepare "SMILES" --lib DIR --backend psi4` (or `g16`) | Writes the entry (`meta.json`; for Gaussian also the input files and a batch script). Starts no calculation |
+| run | `hr1d smiles run DIR/NAME` | Psi4 entries only: runs what is not yet there (optimisation and frequencies, then each scan), then collects. For Gaussian entries you run the jobs yourself (`run_g16.sh`) |
+| collect | `hr1d smiles collect DIR/NAME` | Reads the records, checks them and writes `species.json` with its build record. Starts no calculation |
+
+An interrupted Psi4 run keeps the pieces it finished (the frequency
+record, and every scan that was completed). Repeating `hr1d rxn` does
+**not** continue it: once an entry holds results, `rxn` starts no
+calculation there and tells you so. Resume with
+
+```bash
+hr1d smiles run lib_psi4/NAME
+```
+
+where `NAME` is the directory the message names; finished pieces are
+kept and only the missing scans are computed. Then repeat the `rxn`
+command.
+
+### With Gaussian
+
+Use a separate library directory for each program; a library entry holds
+the records of one program only.
+
+```bash
+hr1d smiles prepare "CCO" --lib lib_g16 --name ethanol
+```
+
+writes `ethanol_optfreq.gjf`, one `ethanol_scanK.gjf` per rotor and
+`run_g16.sh` (a batch script; edit its module line for your cluster) into
+`lib_g16/ethanol`. `hr1d` never submits or runs Gaussian. Run the jobs,
+leave the `.log` files in that directory, then
+
+```bash
+hr1d smiles collect lib_g16/ethanol
+```
+
+`hr1d rxn ... --lib lib_g16` (the default backend) does the same for
+every species of a reaction: the first time it writes the inputs and
+stops; once the logs are there it reads them and prints the tables.
+
+For Gaussian logs that were not made this way, `hr1d g16` builds a
+species file from one Opt+Freq log and one scan log per rotor, with the
+rotor symmetry numbers given by you (see [Use](#use)). It applies the
+same checks to each file but keeps no library record: there is no stored
+level of theory or rotor definition to compare the logs with, so what the
+files are is on your word.
+
+### What "record checks passed" means
+
+Every library species has a status, stored as a word in
+`species.provenance.json` and shown in words when the species is built or
+used.
+
+- **record checks passed** (stored as `verified`). The records name the
+  level of theory, charge, multiplicity, atoms, dihedrals and scan grid of
+  the entry; every number is finite; the frequency record holds the
+  complete set of vibrations; every scan geometry is on its grid and
+  every scan energy belongs to its final geometry; each hindered rotor
+  replaces one harmonic mode that the normal modes single out.
+- **incomplete** (`partial`): a rotor was left harmonic at your request
+  (`--allow-missing`), because it has no usable scan or no mode could be
+  singled out for it. Needs `--allow-missing` each time it is used.
+- **not verified** (`unverified`): something the checks need is not in
+  the records and rests on your word (`--accept-unverified`), for example
+  a mode named by hand, or records of an earlier version (below).
+
+None of these says that the calculation was right for your purpose. The
+conformer, the convergence, the method and basis, the rotor symmetry
+numbers and the choice of rotors are not checked and are yours to judge.
+The checks compare records with each other and with the entry; they are
+not a defence against records that were deliberately made to agree.
+
+### If something stops
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `Not all species are available yet` after a Gaussian `rxn` | Inputs were written; the jobs have not been run | Run them, then repeat the command |
+| `the Psi4 calculation in ... is not complete` | A Psi4 run was interrupted | `hr1d smiles run` on the directory named, then repeat |
+| `... computed with different settings` | The library holds this molecule at another level, step or program | Use another `--lib` |
+| `the normal modes fit two modes equally well` | No single mode can be named for a rotor | Name it in `meta.json` (`"mode"`, then `--accept-unverified`), or leave the rotor harmonic (`--allow-missing`) |
+| `holds no geometries` (Psi4 scan of version 0.3.0 or earlier) | The scan stored its energies but not its structures, so its angles cannot be measured | `--accept-unverified`, or compute the entry again in a new `--lib` |
+| `does not state its level of theory` (Psi4 records of version 0.2.0) | The records do not say what they are | as above |
+| `is not used: ...` for a Gaussian log | The file is incomplete or inconsistent (the message says where) | Rerun that job; a damaged file is never repaired or partly used |
+
+Records made by earlier versions are never upgraded silently. A build
+record of version 0.3.0 is rebuilt from its source records when they are
+present and refused when they are not.
 
 ## Use
 
@@ -155,34 +398,36 @@ print(hindered_rotor(levels, T=298.15, sigma=1))
 
 More in [examples/](examples/).
 
-### Gaussian log files and SMILES input (new in 0.2)
+### Gaussian log files and SMILES input
 
-From your own Gaussian logs (one Opt+Freq log, one relaxed-scan log per rotor):
+From your own Gaussian logs (one Opt+Freq log, one relaxed-scan log per
+rotor; the rotor symmetry numbers are yours to give; no frequency scaling
+unless `--scale b3lyp-cbsb7`):
 
 ```bash
 hr1d g16 mol_optfreq.log --scan mol_scan1.log mol_scan2.log --sigma 3 1 -o mol.json
 ```
 
-From a SMILES string, writing Gaussian inputs and a batch script for you to run:
+A log is used only if the frequency job ended normally, states its charge
+and multiplicity, and, for a scan, every point has a whole geometry on
+the requested grid and one energy evaluated at that geometry. Only SCF
+(Hartree-Fock, density-functional) and MP2 energies are read; a log of
+another correlated or composite method is refused.
 
-```bash
-hr1d smiles prepare "CC(Cl)C[CH]Cl" --lib mylib --name C
-```
+From SMILES: see [Install](#install) above for the commands
+(`hr1d smiles show`, `prepare`, `run`, `collect`, and `hr1d rxn`), their
+defaults and what they decide for you, and
+`examples/04_gaussian_and_smiles.md` for a worked example. They need
+RDKit.
 
-Reaction thermochemistry straight from SMILES (uses what is in the library,
-prepares what is missing):
-
-```bash
-hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib -T 298.15 600 1000
-```
-
-Add `--backend psi4` to run everything locally with Psi4 instead of Gaussian.
-See `examples/04_gaussian_and_smiles.md`. The SMILES commands need RDKit.
-The Gaussian route has been run end to end once, with Gaussian 16 (Rev.
-A.03) on structure C and reaction B at UB3LYP/CBSB7; no other level,
-version or molecule was tested. There, rotor entropies agree with the
-Psi4 route within 0.012 cal/mol K and the reaction enthalpy within
-0.01 kcal/mol (`results/tables/gaussian_check.md`).
+The two routes have not been tested equally (`MANUSCRIPT.md`, Sect. 5.6).
+The library command with Psi4 was run end to end on one reaction (ethanol
+to ethene and water, B3LYP/6-31G(d)). The Gaussian route was run end to
+end once, with Gaussian 16 (Rev. A.03) on structure C and reaction B at
+UB3LYP/CBSB7; no other level, version or molecule was tested. There,
+rotor entropies agree with the Psi4 route within 0.012 cal/mol K and the
+reaction enthalpy within 0.01 kcal/mol
+(`results/tables/gaussian_check.md`).
 
 ## Reproduce the paper
 
@@ -198,11 +443,13 @@ Conventions and limits worth knowing before use. The standard pressure is
 1 bar by default; a species file may give another as `pressure`, in Pa.
 Kp is the dimensionless exp(−ΔG°/RT) for that pressure and is printed with
 it. A library made by `hr1d smiles` or `hr1d rxn` records what each species
-was built from and reuses a species only against that record: a species
-built with a rotor left harmonic needs `--allow-missing` again, and a
-library made with the Psi4 backend of an earlier version, whose records do
-not name their own level of theory, needs `--accept-unverified` or a rerun
-(`MANUSCRIPT.md`, Sect. 5.7).
+was built from. When the source records are present, a stored species is
+used only if building it again from them gives the same file and the same
+record; otherwise it is rebuilt, or refused. What its status means, and
+what it does not, is described under
+[What "record checks passed" means](#what-record-checks-passed-means);
+what the software refuses or only warns about is listed in
+`MANUSCRIPT.md`, Sect. 5.7.
 
 Outputs go to `results/figures` and `results/tables`. (On commit `41b1f09`
 or earlier, see the note on the review at the top first.) To regenerate the

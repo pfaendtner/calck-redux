@@ -1,0 +1,39 @@
+# hr1d 0.3.0
+
+## entries of a species frequency list (Species.from_dict)
+A frequencies [100.0, text 'abc']: list kept, S(300): ValueError: frequencies must be finite, non-zero numbers, got 'abc'
+A frequencies [100.0, +inf]: list kept, S(300): ValueError: frequencies must be finite, non-zero numbers, got inf
+A frequencies [100.0, zero]: list kept, S(300): ValueError: frequencies must be finite, non-zero numbers, got 0.0
+A frequencies [100.0, NaN]: list kept, S(300): ValueError: frequencies must be finite, non-zero numbers, got nan
+A frequencies [100.0, True]: list kept, S(300): ValueError: frequencies must be finite, non-zero numbers, got True
+
+## the oscillator function (hr1d.thermo.harmonic_oscillator), a separate interface
+B harmonic_oscillator(True, 300): S: 12.598855
+B harmonic_oscillator(100, 300, include_zpe=1): E: 0.607545
+B harmonic_oscillator(100, 300, include_zpe=True): E: 0.607545
+B harmonic_oscillator(100, 300, include_zpe=False): ln q (repr): 0.9650496769417428
+
+## rotor frequency that is not in the list
+C rotor frequency 100.02, list [100.0, 200.0]: S 55.961530; the oscillator entropy removed equals that of: listed 100.0
+C rotor frequency 100.02, list [100.0, 100.04]: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [100.0] and [100.04] cm^-1 fit equally well and give different thermodynamics. Give each such rotor its `mode` (1-based position in the frequency list).
+C rotor frequency 150.0, list [100.0, 200.0]: ValueError: rotor (1, 2) replaces 150.0 cm^-1, which is not in the frequency list (or is already replaced by another rotor)
+
+## a rotor changed in Python after its levels were computed
+D: q(I=5) 7.104866; after setting I=10 on the same object 10.067147; a new rotor with I=10 10.067147
+D Rotor(inertia=True): q(300): 3.131767
+
+## Species values
+E sigma_ext 2.9: stored value and S(300): 2.9, S 49.028983
+E sigma_ext 2: stored value and S(300): 2, S 49.767356
+E coordinate given as the text '1.5': accepted, x = 1.5
+E coordinate given as True: accepted, x = 1.0
+
+## library (hr1d smiles / hr1d rxn), synthetic records
+F complete entry, first lookup: returned (verified), S(300) 57.247259, 0 message(s)
+F then 'top': [2, 6] added to the rotor in meta.json, lookup: returned (verified), S(300) 57.247259, 0 message(s)
+F an unknown field in meta.json: returned (verified), S(300) 57.247259, 0 message(s)
+F 'sigma_ext': 2.9 in meta.json: returned (verified), S(300) 57.247259, 0 message(s)
+F scale='atuo' (a misspelling) in Python: returned (verified), S(300) 57.258311, 0 message(s)
+G Psi4 entry with its frequency record and no scan (an interrupted run), compute allowed: not available: rotor C1-C2: no usable scan | CC: inputs are in <tmp>/half/ethane
+G   calls of the Psi4 backend during that lookup: 0
+H the Psi4 backend's own run() on a Gaussian entry (psi4 replaced by a stand-in): RuntimeError: Psi4 would be called here (psi4.core)

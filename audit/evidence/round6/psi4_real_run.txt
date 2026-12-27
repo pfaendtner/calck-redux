@@ -1,0 +1,46 @@
+Real Psi4 run of 27 December 2026, made with the first author's approval to test the
+geometries that the Psi4 backend now stores for every scan point (response_round5.md, Sect. 13).
+Command, in an empty scratch directory (the library it wrote is not in the repository):
+  hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib lib --species -T 298.15 600 --threads 8
+Wall time 19 min 37 s (user 53 min 18 s) on a laptop busy with other work; not in the compute ledger.
+
+## output of the command (per-point progress lines left out)
+# note: rotor C2-O3: the scan finds a conformer 0.30 kcal/mol BELOW the optimised structure; consider re-optimising from that scan point
+C2H6O_89b394: optimising (b3lyp/6-31G(d), Psi4)
+C2H6O_89b394: frequencies
+Warning: used thermodynamics relations inappropriate for low-frequency modes: ['250.4857' '300.5183' '417.0215']
+C2H4_67f56f: optimising (b3lyp/6-31G(d), Psi4)
+C2H4_67f56f: frequencies
+H2O_08a914: optimising (b3lyp/6-31G(d), Psi4)
+H2O_08a914: frequencies
+# CCO>>C=C.O
+# CCO (b3lyp/6-31G(d)) -> C=C (b3lyp/6-31G(d)) + O (b3lyp/6-31G(d))
+# internal rotors: 1-D hindered rotors; standard pressure 1 bar
+# species: H, G in kcal/mol (incl. electronic energy); S, Cp in cal/mol/K
+     T/K species                                   H         S              G       Cp
+  298.15 CCO (b3lyp/6-31G(d))             -97231.700    66.593     -97251.555   15.467
+  298.15 C=C (b3lyp/6-31G(d))             -49279.735    52.352     -49295.343   10.078
+  298.15 O (b3lyp/6-31G(d))               -47931.693    45.163     -47945.158    7.984
+  600.00 CCO (b3lyp/6-31G(d))             -97225.515    80.526     -97273.831   25.106
+  600.00 C=C (b3lyp/6-31G(d))             -49275.680    61.480     -49312.568   16.522
+  600.00 O (b3lyp/6-31G(d))               -47929.210    50.891     -47959.745    8.556
+# reaction thermochemistry: dH, dG in kcal/mol; dS in cal/mol/K; Kp dimensionless (p0 = 1 bar); Kc in (molecule/cm^3)^1
+     T/K        dH        dS        dG           Kp           Kc
+  298.15    20.273    30.922    11.053   7.9037e-09   1.9201e+11
+  600.00    20.625    31.846     1.518   2.8006e-01   3.3807e+18
+# consistency checks (value of largest magnitude over the temperatures above)
+#   |dG - (dH - T dS)|         : 8.9e-12 kcal/mol
+#   |ln Kp - ln Kp(partition fn)|: 9.1e-12
+
+## the records it wrote, examined afterwards (no calculation)
+hr1d 0.4.0; Psi4 Psi4 1.11; B3LYP/6-31G(d), density-fitted
+C2H4_67f56f: status verified; sources ['psi4_freq.json']
+C2H6O_89b394: status verified; sources ['psi4_freq.json', 'psi4_scan1.json', 'psi4_scan2.json']
+   warning stored: rotor C2-O3: the scan finds a conformer 0.30 kcal/mol BELOW the optimised structure; consider re-optimising from that scan point
+   psi4_scan1.json: 13 geometries, dihedral [4, 1, 2, 3], largest |measured - label| 6.39e-04 deg, first geometry differs from the frequency record by 0.0e+00 A, closure +1.4e-06 kcal/mol
+   psi4_scan2.json: 13 geometries, dihedral [1, 2, 3, 9], largest |measured - label| 1.77e-03 deg, first geometry differs from the frequency record by 0.0e+00 A, closure +1.6e-06 kcal/mol
+H2O_08a914: status verified; sources ['psi4_freq.json']
+second lookup of ethanol, backend replaced by a function that raises: served True ; messages: 1
+control, real records with the 60 deg geometry replaced by the 30 deg one: not available; psi4_scan1.json: the measured dihedral is not on the grid of its labels: point 3 is 30.000 deg from the first, its label says 60 deg (largest deviation 30.000 deg, limit 0.05): the entry is not used
+control, real records with the geometries removed: ValueError C2H6O_89b394 cannot be verified: psi4_scan1.json holds no geometries, so the angles of its points rest on their labels and cannot be measured; psi4_scan2.json holds no geometries, so the angles of its
+   with accept_unverified: served True ; status unverified

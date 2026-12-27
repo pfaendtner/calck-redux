@@ -168,13 +168,28 @@ def reduced_moment(symbols, coords, axis: tuple[int, int], top,
 
 
 def dihedral(coords, i, j, k, l) -> float:
-    """Dihedral angle i-j-k-l in degrees (IUPAC sign convention)."""
+    """Dihedral angle i-j-k-l in degrees (IUPAC sign convention).
+
+    NaN where the angle is not defined: the two axis atoms coincide, or an outer
+    atom lies on the axis (its arm has no component perpendicular to it; this
+    includes an outer atom that coincides with its axis atom), or a coordinate is
+    not finite.  The limit is 1e-6 Angstrom, the precision of printed coordinates.
+    Before version 0.4.0 such a case returned 0 degrees."""
     p = np.asarray(coords, dtype=float)
     b0, b1, b2 = p[i] - p[j], p[k] - p[j], p[l] - p[k]
-    b1n = b1 / np.linalg.norm(b1)
+    n1 = np.linalg.norm(b1)
+    if not (np.all(np.isfinite([b0, b1, b2])) and n1 > DIHEDRAL_MIN_ARM):
+        return float("nan")
+    b1n = b1 / n1
     v = b0 - (b0 @ b1n) * b1n
     w = b2 - (b2 @ b1n) * b1n
+    if not (np.linalg.norm(v) > DIHEDRAL_MIN_ARM and np.linalg.norm(w) > DIHEDRAL_MIN_ARM):
+        return float("nan")
     return float(np.degrees(np.arctan2(np.cross(b1n, v) @ w, v @ w)))
+
+
+#: Shortest axis, and shortest perpendicular arm, for which a dihedral is defined (Angstrom).
+DIHEDRAL_MIN_ARM = 1e-6
 
 
 def rotate_top(coords, axis: tuple[int, int], top, angle_deg: float) -> np.ndarray:

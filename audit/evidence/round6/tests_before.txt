@@ -1,0 +1,69 @@
+The round-6 test module (tests/test_review_round6.py, with the test helpers as they are after round 6)
+run against the code of commit 8bbe6cd (version 0.3.0), local Gaussian logs present.
+=========================== short test summary info ============================
+FAILED tests/test_review_round6.py::test_gaussian_scan_whose_geometries_are_not_on_the_requested_grid_is_refused[duplicate block-angles0]
+FAILED tests/test_review_round6.py::test_gaussian_scan_whose_geometries_are_not_on_the_requested_grid_is_refused[opposite direction-angles1]
+FAILED tests/test_review_round6.py::test_gaussian_scan_whose_geometries_are_not_on_the_requested_grid_is_refused[one point off by 5 deg-angles2]
+FAILED tests/test_review_round6.py::test_gaussian_scan_whose_geometries_are_not_on_the_requested_grid_is_refused[constant offset after a point-angles3]
+FAILED tests/test_review_round6.py::test_gaussian_scan_whose_geometries_are_not_on_the_requested_grid_is_refused[half the step-angles4]
+FAILED tests/test_review_round6.py::test_gaussian_scan_that_did_not_finish_is_not_used
+FAILED tests/test_review_round6.py::test_gaussian_normal_termination_must_follow_the_last_point
+FAILED tests/test_review_round6.py::test_gaussian_point_without_its_own_geometry_is_refused
+FAILED tests/test_review_round6.py::test_g16_command_refuses_a_damaged_scan
+FAILED tests/test_review_round6.py::test_real_gaussian_scan_with_a_duplicated_block_or_cut_short
+FAILED tests/test_review_round6.py::test_library_rotor_without_a_replaced_mode_is_never_added_to_the_oscillators
+FAILED tests/test_review_round6.py::test_library_mode_given_by_hand_is_used_checked_and_stays_marked
+FAILED tests/test_review_round6.py::test_library_assignment_that_the_normal_modes_leave_open_is_refused
+FAILED tests/test_review_round6.py::test_library_mode_vectors_of_the_wrong_shape_are_a_refusal_not_a_crash
+FAILED tests/test_review_round6.py::test_library_warnings_of_the_build_are_repeated_on_every_lookup
+FAILED tests/test_review_round6.py::test_library_record_that_contradicts_itself_gives_no_way_past_consent
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change0]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change1]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change2]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change6]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change8]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change9]
+FAILED tests/test_review_round6.py::test_library_source_free_entry_needs_a_well_formed_record[change10]
+FAILED tests/test_review_round6.py::test_library_species_file_must_be_the_species_the_record_describes
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[scan step NaN]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[energy NaN]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[energy text]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[energy missing]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[frequency NaN]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[coords NaN]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[charge true]
+FAILED tests/test_review_round6.py::test_library_non_finite_or_mistyped_values_in_the_records_are_refused[meta step NaN]
+FAILED tests/test_review_round6.py::test_library_backend_name_must_be_one_that_is_known
+FAILED tests/test_review_round6.py::test_library_lookup_applies_the_same_rules_as_a_fresh_collection
+FAILED tests/test_review_round6.py::test_library_record_of_the_previous_schema_is_rebuilt_or_refused
+FAILED tests/test_review_round6.py::test_scan_restart_rebuilds_missing_relative_energies_from_the_points
+FAILED tests/test_review_round6.py::test_scan_restart_counts_a_repeated_constraint
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-300]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-200]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-100]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-17]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-12]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[1e-08]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[355.0]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[400.0]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_over_the_floating_point_range[499.0]
+FAILED tests/test_review_round6.py::test_harmonic_oscillator_ordinary_range_is_unchanged
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>0]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>1]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>2]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>3]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>4]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>5]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>6]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>7]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>8]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_frequency_temperature_symmetry_or_scale_factor[<lambda>9]
+FAILED tests/test_review_round6.py::test_a_boolean_is_not_a_temperature_or_degeneracy_in_a_reaction
+FAILED tests/test_review_round6.py::test_gate_requires_sha256_digests - Asser...
+FAILED tests/test_review_round6.py::test_mode_counts_real_frequencies_only_and_the_message_says_so
+60 failed, 28 passed, 6 warnings
+
+The whole suite as it is after round 6, against the same 0.3.0 code:
+FAILED tests/test_review_round5.py::test_library_verified_entry_is_built_recorded_and_reused[psi4]
+FAILED tests/test_review_round5.py::test_library_verified_entry_is_built_recorded_and_reused[g16]
+62 failed, 132 passed, 6 warnings (0:01:01)

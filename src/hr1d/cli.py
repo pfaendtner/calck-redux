@@ -202,28 +202,63 @@ def _report(msgs):
 
 def cmd_g16(args):
     from .assign import build_species
-    from .gaussian import parse_log, parse_scan
+    from .gaussian import parse_log, parse_scan, scan_problems
     from .species import SCOTT_RADOM_B3LYP_CBSB7
-    freq = parse_log(args.log)
+    try:
+        freq = parse_log(args.log)
+    except ValueError as e:
+        sys.exit(str(e))
     msgs = []
-    if freq["error_termination"] or not freq["normal_termination"]:
-        msgs.append(f"{args.log} did not terminate normally")
     if len(freq["frequencies"]) == 0:
         sys.exit(f"{args.log}: no frequencies found (need a Freq job)")
+    if not freq["frequencies_ended_normally"]:
+        # the frequency job itself must have ended: an earlier normal termination in
+        # the same file (the optimisation of an Opt+Freq job) says nothing about it
+        sys.exit(f"{args.log} is not used: the frequency job did not end normally (no normal "
+                 "termination line of Gaussian after the frequencies"
+                 + (", and an error termination" if freq["error_termination"] else "") + ")")
+    if freq["mult"] is None or freq["charge"] is None:
+        sys.exit(f"{args.log} is not used: it does not state its charge and multiplicity "
+                 "(they are not assumed)")
+    if freq["energy_hartree"] is None and not args.energy_log:
+        msgs.append(f"{args.log}: no energy is printed for the final geometry; the species has "
+                    "no electronic energy (reactions will refuse it)")
     sig = args.sigma or []
     scans = []
     for k, path in enumerate(args.scan or []):
-        s = parse_scan(path)
-        if not s["complete"]:
-            msgs.append(f"{path}: only {len(s['theta_deg'])} of {s['n_steps_requested'] + 1} points")
+        try:
+            s = parse_scan(path)
+        except ValueError as e:
+            sys.exit(str(e))
+        damaged, unfinished = scan_problems(s)
+        if damaged or unfinished:
+            # the angles of the potential are generated from the scan request, so a scan
+            # whose geometries are not on that grid, or that did not finish, is not used
+            sys.exit(f"{path} is not used: " + "; ".join(damaged + unfinished))
         if list(s["symbols"]) != list(freq["symbols"]):
             sys.exit(f"{path}: atoms differ from {args.log}")
         scans.append({"dihedral": s["dihedral"], "theta_deg": s["theta_deg"],
                       "energy_hartree": s["energy_hartree"], "sigma": sig[k] if k < len(sig) else 1})
-    e = parse_log(args.energy_log)["energy_hartree"] if args.energy_log else None
-    sp = build_species(freq, scans, label=args.label or f"{args.log} ({freq['route']})",
-                       scale=SCOTT_RADOM_B3LYP_CBSB7 if args.scale == "b3lyp-cbsb7" else {},
-                       sigma_ext=args.sigma_ext, energy_hartree=e, messages=msgs)
+    e = None
+    if args.energy_log:
+        try:
+            elog = parse_log(args.energy_log)
+        except ValueError as err:
+            sys.exit(str(err))
+        e = elog["energy_hartree"]
+        ends_ok = elog["normal_termination"] and not elog["error_termination"] and not elog["truncated"]
+        if e is None or not ends_ok:
+            sys.exit(f"{args.energy_log} is not used: " + (
+                "no energy is printed for its final geometry" if e is None
+                else "the job did not end normally"))
+        if list(elog["symbols"]) != list(freq["symbols"]):
+            sys.exit(f"{args.energy_log}: atoms differ from {args.log}")
+    try:
+        sp = build_species(freq, scans, label=args.label or f"{args.log} ({freq['route']})",
+                           scale=SCOTT_RADOM_B3LYP_CBSB7 if args.scale == "b3lyp-cbsb7" else {},
+                           sigma_ext=args.sigma_ext, energy_hartree=e, messages=msgs)
+    except ValueError as err:
+        sys.exit(f"{args.log} is not used: {err}")
     _report(msgs)
     out = args.output or str(args.log).rsplit(".", 1)[0] + "_species.json"
     with open(out, "w") as fh:
@@ -249,31 +284,69 @@ def cmd_smiles(args):
     if args.action == "show":
         m = S.from_smiles(args.target)
         print(f"{m['canonical_smiles']}: {m['formula']}, charge {m['charge']}, multiplicity {m['mult']}, "
-              f"{len(m['symbols'])} atoms, {len(m['rotors'])} rotor(s)")
+              f"{len(m['symbols'])} atoms, {len(m['rotors'])} rotor(s) proposed")
         for k, r in enumerate(m["rotors"], 1):
             print(f"  rotor {k}: {r['label']}, dihedral {r['dihedral']}, symmetry number {r['sigma']}")
+        print("  (from the SMILES and a force-field structure, before any quantum chemistry; nothing "
+              "was written. Atom numbers: heavy atoms in SMILES order, then hydrogens)")
     elif args.action == "prepare":
         d = S.prepare(args.target, args.lib, name=args.name, backend=args.backend,
                       skip_rotors=args.skip_rotors or (), **_prep_kw(args))
         meta = json.loads((d / "meta.json").read_text())
         print(f"{meta['canonical_smiles']} -> {d}  ({len(meta['rotors'])} rotor scan(s), "
-              f"{args.method}/{args.basis})")
+              f"{meta['method']}/{meta['basis']}, step {meta['step_deg']:g} deg, backend "
+              f"{meta['backend']})")
+        for r in meta["rotors"]:
+            a, b, c, e = r["dihedral"]
+            print(f"  rotor {r['label']}: dihedral {a}-{b}-{c}-{e} (atom numbers), symmetry "
+                  f"number {r['sigma']}")
+        print("  no calculation has been started")
         if args.backend == "g16":
             print(f"  run the jobs:  cd {d} && sbatch run_g16.sh   (or bsub < run_g16.sh)")
             print(f"  then:          hr1d smiles collect {d}")
         else:
             print(f"  then:          hr1d smiles run {d}")
     elif args.action == "run":
-        from .psi4_backend import run
-        run(args.target, threads=args.threads)
+        from . import psi4_backend
+        try:
+            meta = json.loads((Path(args.target) / "meta.json").read_text())
+        except (OSError, ValueError):
+            sys.exit(f"{args.target}: no readable meta.json; `hr1d smiles run` takes the directory "
+                     "of a species prepared with `hr1d smiles prepare ... --backend psi4`")
+        if meta.get("backend") != "psi4":
+            sys.exit(f"{args.target} was prepared for the backend {meta.get('backend')!r}, not for "
+                     "Psi4. `hr1d smiles run` starts Psi4 calculations and is not used in it: "
+                     "records of two programs are not mixed. Run the Gaussian jobs there "
+                     "(run_g16.sh) and then `hr1d smiles collect`, or prepare a Psi4 entry in "
+                     "another library directory (--backend psi4 --lib OTHER_DIRECTORY).")
+        print(f"# plan: starting Psi4 in {args.target}: {meta['method']}/{meta['basis']}, "
+              f"{len(meta['rotors'])} relaxed scan(s) in steps of {meta['step_deg']:g} deg; pieces "
+              "already finished are kept", file=sys.stderr)
+        try:
+            psi4_backend.run(args.target, threads=args.threads)
+        except ValueError as e:
+            sys.exit(str(e))
         args.action = "collect"
     if args.action == "collect":
-        sp, msgs = S.collect(args.target, scale=args.scale, strict=not args.allow_missing,
-                             accept_unverified=args.accept_unverified)
+        try:
+            sp, msgs = S.collect(args.target, scale=args.scale, strict=not args.allow_missing,
+                                 accept_unverified=args.accept_unverified)
+        except ValueError as e:
+            sys.exit(str(e))
         _report(msgs)
         if sp is None:
             sys.exit(1)
         print(f"wrote {Path(args.target) / 'species.json'} ({len(sp['rotors'])} hindered rotor(s))")
+        prov = json.loads((Path(args.target) / S.PROVENANCE).read_text())
+        meta = json.loads((Path(args.target) / "meta.json").read_text())
+        print(f"  {meta['method']}/{meta['basis']}, backend {meta.get('backend')}; "
+              f"{S.scale_text(meta['method'], meta['basis'], args.scale)}; reduced moment I(2,3); "
+              "standard pressure 1 bar")
+        for r in sp["rotors"]:
+            print(f"  rotor {r['label']}: symmetry number {r['sigma']}, I = {r['inertia']} amu A^2, "
+                  f"barrier {max(r['energy']) - min(r['energy']):.2f} kcal/mol, replaces the "
+                  f"{r.get('frequency')} cm^-1 mode (squared overlap {r.get('overlap2')})")
+        print("  " + S.status_text(prov))
 
 
 def cmd_rxn(args):
@@ -282,6 +355,23 @@ def cmd_rxn(args):
     from .species import Species
     reac, prod = S.parse_reaction(args.reaction)
     S.check_balance(reac, prod)
+    # what will be done, with the settings in effect, before anything is written or started
+    def say(text):
+        print("# plan:", text, file=sys.stderr)
+    try:
+        say(f"backend {args.backend}; level {args.method}/{args.basis}; scan step {args.step:g} deg; "
+            f"{S.scale_text(args.method, args.basis, args.scale)}; reduced moment I(2,3); standard "
+            f"pressure 1 bar; T = {', '.join(f'{t:g}' for t in args.T)} K; library {args.lib}")
+        say("these settings apply to species that are not in the library yet; a species already "
+            "there keeps the settings it was made with, and a different request is refused")
+        for smi in dict.fromkeys(reac + prod):
+            for line in S.plan(smi, args.lib, backend=args.backend, step=args.step):
+                say(line)
+    except ValueError as e:
+        sys.exit(str(e))
+    if args.plan:
+        say("--plan: nothing was written and nothing was started")
+        return
     paths, missing = {}, []
     for smi in dict.fromkeys(reac + prod):
         p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,
@@ -291,6 +381,9 @@ def cmd_rxn(args):
         paths[smi] = p
         if p is None:
             missing.append(smi)
+        else:
+            prov = json.loads((p.parent / S.PROVENANCE).read_text())
+            print(f"# status: {smi}: {S.status_text(prov).split('. Checked')[0]}", file=sys.stderr)
     if missing:
         print("Not all species are available yet. Run the jobs listed above "
               f"(one directory per species under {args.lib}), then repeat this command.")
@@ -363,22 +456,30 @@ def main(argv=None):
     rx_parser = s
 
     def qm_args(s):
-        s.add_argument("--method", default="B3LYP")
-        s.add_argument("--basis", default="CBSB7")
-        s.add_argument("--step", type=float, default=30.0, help="scan step, degrees")
+        s.add_argument("--method", default="B3LYP", help="default: B3LYP (the 2007 paper's)")
+        s.add_argument("--basis", default="CBSB7",
+                       help="default: CBSB7 = 6-311G(2d,d,p), the 2007 paper's; a smaller one "
+                            "such as \"6-31G(d)\" is much faster for a first try")
+        s.add_argument("--step", type=float, default=30.0,
+                       help="scan step in degrees (default: 30); must divide 360, from 1 to 120")
         s.add_argument("--backend", choices=["g16", "psi4"], default="g16",
-                       help="g16: write Gaussian inputs for you to run; psi4: run locally")
-        s.add_argument("--nproc", type=int, default=8)
-        s.add_argument("--mem", default="8GB")
-        s.add_argument("--hours", type=int, default=24)
-        s.add_argument("--scheduler", choices=["slurm", "lsf"], default="slurm")
+                       help="your choice of program. psi4: run the calculations locally with Psi4; "
+                            "g16: write Gaussian inputs for you to run (the default only "
+                            "because it starts no calculation)")
+        s.add_argument("--nproc", type=int, default=8,
+                       help="g16: processors in the Gaussian inputs and batch script (default: 8)")
+        s.add_argument("--mem", default="8GB", help="g16: memory in the Gaussian inputs (default: 8GB)")
+        s.add_argument("--hours", type=int, default=24, help="g16: time limit of the batch script (default: 24)")
+        s.add_argument("--scheduler", choices=["slurm", "lsf"], default="slurm",
+                       help="g16: kind of batch script (default: slurm)")
         s.add_argument("--module", default="module load gaussian",
                        help="line that makes Gaussian available in the batch script")
-        s.add_argument("--exe", default="g16")
+        s.add_argument("--exe", default="g16", help="g16: name of the Gaussian executable (default: g16)")
         s.add_argument("--sbatch-extra", default="", help="extra #SBATCH/#BSUB line(s)")
-        s.add_argument("--threads", type=int, default=4, help="threads for the psi4 backend")
+        s.add_argument("--threads", type=int, default=4, help="threads for the psi4 backend (default: 4)")
         s.add_argument("--scale", choices=["auto", "none", "b3lyp-cbsb7"], default="auto",
-                       help="frequency scale factors (auto: Scott-Radom for B3LYP/CBSB7, else none)")
+                       help="frequency scale factors (default: auto = the Scott-Radom factors if the "
+                            "level is B3LYP/CBSB7, and no scaling at any other level)")
 
     s = sub.add_parser("g16", help="species.json from Gaussian log files")
     s.add_argument("log", help="Opt+Freq (or Freq) log file")
@@ -386,30 +487,42 @@ def main(argv=None):
     s.add_argument("--sigma", type=int, nargs="*", help="rotor symmetry numbers, in --scan order")
     s.add_argument("--sigma-ext", type=int, help="external symmetry number (default: from the log)")
     s.add_argument("--energy-log", help="take the electronic energy from this log instead")
-    s.add_argument("--scale", choices=["none", "b3lyp-cbsb7"], default="none")
+    s.add_argument("--scale", choices=["none", "b3lyp-cbsb7"], default="none",
+                   help="frequency scale factors (default: none; this command does not look at the "
+                        "level of the log)")
     s.add_argument("--label"); s.add_argument("-o", "--output")
     s.set_defaults(fn=cmd_g16)
     s = sub.add_parser("smiles", help="SMILES -> inputs -> species.json")
     s.add_argument("action", choices=["show", "prepare", "run", "collect"])
     s.add_argument("target", help="a SMILES string (show, prepare) or a species directory (run, collect)")
-    s.add_argument("--lib", default="hr1d_lib", help="library directory (prepare)")
-    s.add_argument("--name"); s.add_argument("--skip-rotors", type=int, nargs="*")
+    s.add_argument("--lib", default="hr1d_lib", help="library directory (prepare; default: hr1d_lib)")
+    s.add_argument("--name", help="prepare: name of the species directory (default: formula and a hash)")
+    s.add_argument("--skip-rotors", type=int, nargs="*",
+                   help="prepare: numbers (as listed by `show`) of proposed rotors to leave as "
+                        "harmonic oscillators; they get no scan")
     s.add_argument("--allow-missing", action="store_true",
                    help="collect: leave rotors without a usable scan harmonic (the species is "
                         "marked partial)")
     s.add_argument("--accept-unverified", action="store_true",
-                   help="collect: build from records that do not state their own level or scan "
-                        "(the species is marked unverified)")
+                   help="collect: build although the records leave something open: Psi4 records "
+                        "of version 0.2.0 (no level of theory), Psi4 scans of 0.3.0 or earlier (no "
+                        "geometries), a Gaussian log that does not state its level, charge or "
+                        "multiplicity, or a replaced mode named by hand that the normal modes do not "
+                        "confirm. The species is marked unverified")
     qm_args(s); s.set_defaults(fn=cmd_smiles)
     s = sub.add_parser("rxn", help="reaction thermochemistry from SMILES")
     s.add_argument("reaction", help="'A.B>>C' or 'A + B -> C' with SMILES")
-    s.add_argument("--lib", default="hr1d_lib")
+    s.add_argument("--lib", default="hr1d_lib", help="library directory (default: hr1d_lib)")
     s.add_argument("--ts", help="species.json of the transition state (e.g. from `hr1d g16`)")
     s.add_argument("--path-degeneracy", type=float, default=1.0)
+    s.add_argument("--plan", action="store_true",
+                   help="only show the settings in effect, the rotors found for every species and "
+                        "whether a calculation would start; write and start nothing")
     s.add_argument("--allow-missing", action="store_true",
                    help="use library species in which a rotor without a scan was left harmonic")
     s.add_argument("--accept-unverified", action="store_true",
-                   help="use library species whose source records do not state their own level")
+                   help="use library species marked unverified: records that leave something "
+                        "open (see `hr1d smiles collect --help`)")
     for act in rx_parser._actions:          # same output options as `hr1d reaction`
         if act.dest in ("T", "species", "rrho", "tunneling", "per_molecule"):
             s._add_action(act)

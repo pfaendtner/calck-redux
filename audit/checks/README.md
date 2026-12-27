@@ -49,6 +49,46 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
   exit 0 and nothing differs (files added, removed or changed; ΔH, ΔG to
   10⁻⁶ kcal/mol; ln k to 10⁻¹⁰).
 
+- `chk6.py`, output `chk6.out` (round 5): this work's own versions of the
+  reviewer's fifth-round counterexamples: the Gaussian scan with a repeated
+  block and the one cut short (part A; needs the local Gaussian logs for
+  the real example), the frequency record without normal modes (B), the
+  build record that contradicts itself (C), the L1 to L11 qualifications,
+  the scan restart (S), the harmonic oscillator at extreme arguments
+  against series references (N), the gate and the meaning of `mode`. With
+  a directory as argument it runs on that copy of the code; the output for
+  a copy of commit `8bbe6cd` is `../evidence/round6/chk6_before.out`, for
+  the corrected tree `../evidence/round6/chk6_after.out`. No calculation
+  is started: the Psi4 entry point is replaced by one that raises.
+- `chk6_compare.py a.json b.json [--list]`: compares two files of values
+  written by `chk5.py <file>` and reports how many differ, the largest
+  absolute and relative difference and the largest difference in spacings
+  of adjacent floating-point numbers. Used for
+  `../evidence/round6/values_compare.txt`.
+- `chk6_migrate.py <tree>`: runs a fixed set of inputs on a copy of the
+  code (commit `41b1f09`, commit `8bbe6cd`, the working tree) and prints
+  what each does. The three outputs are `../evidence/round6/migrate_*.txt`
+  and are the basis of the migration table in `../response_round5.md`,
+  Sect. 6. Synthetic records only.
+- `chk7.py` (round 6): this work's own versions of the reviewer's
+  sixth-round counterexamples: the scan energy from an earlier
+  optimisation step (needs the local Gaussian logs for the real example),
+  damaged geometries, charge and termination lines, the undefined
+  dihedral, seven intervals, the masked duplicate mode with a comparison
+  of the new test against enumeration on 2,000 small problems (seeded
+  random overlaps, used as test input only), the stale rotating group,
+  edited records, value types, incomplete frequency records, the
+  oscillator at the ends of the number range against a 420-digit decimal
+  reference, and the commands. With a directory as argument it runs on
+  that copy of the code; the output for the preserved copy of the first
+  0.4.0 candidate is `../evidence/round7/chk7_before.out`, for the
+  corrected tree `../evidence/round7/chk7_after.out`. No calculation is
+  started.
+- `chk7_migrate.py <tree>`: the cases the reviewer asked to be added to or
+  corrected in the migration table, run on copies of `41b1f09`, `8bbe6cd`,
+  the first 0.4.0 candidate and the working tree
+  (`../evidence/round7/migrate_*.txt`); with `chk6_migrate.py` the basis
+  of the table in `../response_round6.md`, Sect. 8.
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

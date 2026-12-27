@@ -59,6 +59,10 @@ def _fake_sources(d, level=True):
         e = -79.0 + 1.5 * (1 - np.cos(3 * np.radians(th))) / 627.5095
         rec = {"theta_deg": th.tolist(), "energy_hartree": e.tolist()}
         if level:       # as the backend writes them since round 5: the scan names its calculation
+            # ... and since version 0.4.0 it holds the geometry of every point
+            _, b, c, _ = [i - 1 for i in r["dihedral"]]
+            top = find_top((sym, xyz), c, b)
+            rec["coords"] = [rotate_top(xyz, (b, c), top, t).tolist() for t in th]
             rec.update(dihedral=r["dihedral"], step_deg=meta["step_deg"], method=meta["method"],
                        basis=meta["basis"], charge=meta["charge"], mult=meta["mult"],
                        freq_sha256=_sha(d / "psi4_freq.json"))
@@ -573,14 +577,15 @@ def test_two_pass_gate_fails_on_any_difference_error_or_missing_piece():
     sys.path.insert(0, str(ROOT / "audit" / "checks"))
     from f1_compare import compare
     T = ("298.15", "600.0", "1000.0")
-    good = {"files": {"a.json": "h1", "b.json": "h2"},
+    # (round 6: the gate accepts only SHA-256 digests, so the fixture uses 64-digit ones)
+    good = {"files": {"a.json": "1" * 64, "b.json": "2" * 64},
             **{t: {"dH": -18.6, "dG": -6.9, "lnk_f": 9.5, "lnk_r": -12.4} for t in T}}
     cp = lambda **kw: {**json.loads(json.dumps(good)), **kw}
     assert compare(good, [cp(), cp()], [0, 0]) == []
     cases = {
-        "file changed": ([cp(files={"a.json": "h1", "b.json": "XX"}), cp()], [0, 0]),
-        "file missing": ([cp(files={"a.json": "h1"}), cp()], [0, 0]),
-        "file added": ([cp(), cp(files={**good["files"], "c.json": "h3"})], [0, 0]),
+        "file changed": ([cp(files={"a.json": "1" * 64, "b.json": "f" * 64}), cp()], [0, 0]),
+        "file missing": ([cp(files={"a.json": "1" * 64}), cp()], [0, 0]),
+        "file added": ([cp(), cp(files={**good["files"], "c.json": "3" * 64})], [0, 0]),
         "run failed": ([cp(), cp()], [0, 1]),
         "status missing": ([cp(), cp()], [0]),
         "second pass missing": ([cp()], [0]),

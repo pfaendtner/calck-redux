@@ -8,14 +8,16 @@ changed (byte for byte, by digest), a pass that did not exit 0, a reaction that
 could not be evaluated, or dH, dG differing by more than 1e-6 kcal/mol or
 ln k_f, ln k_r by more than 1e-10.  A state is malformed, and fails, if it is
 not a table, carries an "error" entry (with or without values), lists a file
-without a digest, or holds anything but a finite number (a Boolean is not a
-number) where a value belongs; an exit status must be the integer 0.
+whose digest is not a SHA-256 value (64 hexadecimal digits, lower case, as
+hashlib prints them), or holds anything but a finite number (a Boolean is not
+a number) where a value belongs; an exit status must be the integer 0.
 
 usage: python f1_compare.py baseline.json after1.json after2.json status1 status2
        (exit status 0 = pass, 1 = fail)
 """
 import json
 import math
+import re
 import sys
 
 TEMPERATURES = ("298.15", "600.0", "1000.0")
@@ -39,8 +41,8 @@ def _malformed(state, who):
     if not (isinstance(files, dict) and files):
         out.append(f"{who} lists no example files")
     else:
-        out += [f"{who}: example file {f!r} has no digest" for f, h in sorted(files.items(), key=repr)
-                if not (isinstance(f, str) and isinstance(h, str) and h)]
+        out += [f"{who}: example file {f!r} has no SHA-256 digest" for f, h in sorted(files.items(), key=repr)
+                if not (isinstance(f, str) and f and isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h))]
     for T in TEMPERATURES:
         entry = state.get(T)
         for key in TOLERANCE:

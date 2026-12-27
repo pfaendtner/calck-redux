@@ -23,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .checks import is_whole, n_vibrations, numbers
+
 from .assign import build_species
 from .species import SCOTT_RADOM_B3LYP_CBSB7
 
@@ -126,15 +128,87 @@ def from_smiles(smiles: str, n_conformers: int = 30, seed: int = 7) -> dict:
 
 #: Written next to species.json by collect(): what the species was built from.
 PROVENANCE = "species.provenance.json"
-PROVENANCE_SCHEMA = 2
-#: verified   : every source record is present and agrees with meta.json in everything
-#:              it states (molecule, state, level, scanned dihedral, grid)
-#: partial    : as verified, but one or more rotors have no scan and stay harmonic
-#:              (built with strict=False / --allow-missing)
-#: unverified : nothing contradicts meta.json, but a record does not state its level or
-#:              what it belongs to (written by an earlier version, or a route that
-#:              cannot be read); built only with accept_unverified / --accept-unverified
+#: 3 since the sixth round of the review: schema 2 (version 0.3.0) called an entry
+#: verified without the checks listed below, so its records are not taken over.
+PROVENANCE_SCHEMA = 3
+#: What a status states.  Each is a statement about the entry *as built*; none can
+#: show that the calculation behind a record was itself right.
+#:
+#: verified   : all of the following held when the species was built
+#:              - meta.json is well formed and names a known backend
+#:              - only records of that backend are in the entry
+#:              - the frequency record and one scan per rotor are present and hold
+#:                finite numbers of the right shape
+#:              - every record states its level, charge and multiplicity, and they
+#:                are those of meta.json; atom order is that of meta.json
+#:              - every scan is of the dihedral named in meta.json, in the step of
+#:                meta.json, over one full turn; a Gaussian scan finished normally
+#:                and its measured dihedrals are on the requested grid; a Psi4 scan
+#:                names (by digest) the frequency record present and starts at its
+#:                energy
+#:              - every rotor replaces exactly one harmonic mode, and the normal
+#:                modes single that mode out
+#: partial    : as verified, except that the rotors listed in ``rotors_harmonic``
+#:              are not hindered rotors in the species: they have no usable scan,
+#:              or no mode could be assigned to them (``harmonic_reasons``).  Their
+#:              torsions remain harmonic oscillators; nothing is counted twice.
+#:              Built only with strict=False / --allow-missing.
+#: unverified : nothing contradicts meta.json, but something the status "verified"
+#:              requires is not stated by the records and rests on the user's word
+#:              (``unverified`` lists what): a record that does not name its level or
+#:              the calculation it belongs to, a meta.json that does not name its
+#:              backend, a replaced mode given by hand.  Built only with
+#:              accept_unverified / --accept-unverified.  An unverified entry may
+#:              also have rotors left harmonic.
+#:
+#: The status follows from the lists: unverified if ``unverified`` is not empty,
+#: else partial if ``rotors_harmonic`` is not empty, else verified.  A record in
+#: which they disagree is not used.
 STATUSES = ("verified", "partial", "unverified")
+BACKENDS = ("g16", "psi4")
+#: Frequency-scaling requests.  auto: the Scott-Radom factors if the entry is
+#: B3LYP/CBSB7, else none.  Any other word is refused (it used to mean "none").
+SCALES = ("auto", "none", "b3lyp-cbsb7")
+#: The fields of meta.json.  Those in META_USED decide what is computed or built;
+#: those in META_NOTES are kept and never used.  Any other field is refused: a field
+#: this program does not know cannot have the effect its author expects.
+META_USED = ("name", "canonical_smiles", "symbols", "coords", "charge", "mult", "method", "basis",
+             "step_deg", "backend", "rotors")
+META_NOTES = ("smiles", "formula", "note")
+#: The fields of a rotor in meta.json.  The rotating group ("top") and the reduced
+#: moment are not among them: the library finds the group from the connectivity of
+#: the structure and computes I(2,3) from it.
+ROTOR_KEYS = ("dihedral", "sigma", "label", "mode")
+#: Scan steps (degrees): at least 1 (20 times the angle tolerance of the scan check)
+#: and at most 120 (three points per turn), and a whole number of them in 360.
+STEP_RANGE = (1.0, 120.0)
+
+
+def _step_problem(step):
+    """Why a scan step cannot be used, or None."""
+    if not (_num(step) and STEP_RANGE[0] <= step <= STEP_RANGE[1]
+            and abs(360.0 / step - round(360.0 / step)) <= 1e-9):
+        return (f"the scan step must be a number of degrees from {STEP_RANGE[0]:g} to "
+                f"{STEP_RANGE[1]:g} that divides 360, got {step!r}")
+    return None
+
+
+def _check_scale(scale):
+    if not (isinstance(scale, str) and scale in SCALES):
+        raise ValueError(f"unknown frequency scale request {scale!r}; use one of {', '.join(SCALES)}")
+
+
+def _num(x) -> bool:
+    """A finite real number (a Boolean or text is not one)."""
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and bool(np.isfinite(x))
+
+
+def _int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _hex64(x) -> bool:
+    return isinstance(x, str) and re.fullmatch(r"[0-9a-f]{64}", x) is not None
 
 
 def _results(d: Path) -> list[str]:
@@ -155,6 +229,15 @@ def prepare(smiles: str, lib, name: str | None = None, method="B3LYP", basis="CB
     A directory that already holds results is never prepared again for anything
     else: not with other settings, and not when its meta.json is missing."""
     from .gaussian import optfreq_input, scan_input
+    # the request is checked before anything is looked up or written
+    if backend not in BACKENDS:
+        raise ValueError(f"unknown backend {backend!r}; known backends: {', '.join(BACKENDS)}")
+    why = _step_problem(step)
+    if why:
+        raise ValueError(why)
+    for key, v in (("method", method), ("basis", basis)):
+        if not (isinstance(v, str) and v.strip()):
+            raise ValueError(f"{key} must be a name, got {v!r}")
     name = name or default_name(smiles)
     d = Path(lib) / name
     results = _results(d)
@@ -200,7 +283,9 @@ def _identity(meta: dict) -> dict:
             "method": str(meta.get("method", "")).lower(), "basis": str(meta.get("basis", "")).lower(),
             "backend": meta.get("backend"),
             "step_deg": None if meta.get("step_deg") is None else float(meta["step_deg"]),
-            "rotors": [[list(r["dihedral"]), int(r.get("sigma", 1))] for r in meta.get("rotors") or []]}
+            "rotors": [[list(r["dihedral"]), int(r.get("sigma", 1))]
+                       + ([{"mode": r["mode"]}] if "mode" in r else [])
+                       for r in meta.get("rotors") or []]}
 
 
 def _sha256(path) -> str:
@@ -208,10 +293,15 @@ def _sha256(path) -> str:
 
 
 def _backend_of(d: Path, meta: dict) -> str:
+    """The backend of an entry.  A name that is not known is an error; a meta.json
+    without the field (written by hand, or very old) is read by the records present,
+    and the entry cannot then be verified (see _examine)."""
     b = meta.get("backend")
-    if b in ("g16", "psi4"):
+    if b in BACKENDS:
         return b
-    return "psi4" if (d / "psi4_freq.json").exists() else "g16"    # meta.json without the field
+    if b is not None:
+        raise ValueError(f"meta.json names the backend {b!r}; known backends: {', '.join(BACKENDS)}")
+    return "psi4" if (d / "psi4_freq.json").exists() else "g16"
 
 
 def _expected_sources(d: Path, meta: dict, skip=()) -> list[Path]:
@@ -229,32 +319,124 @@ def _source_files(d: Path, meta: dict) -> list[Path]:
     return [p for p in _expected_sources(d, meta) if p.exists()]
 
 
-def _route_level(route: str):
-    """(method, basis) in lower case from a Gaussian route line, or None if no
-    method/basis token can be read.  Parentheses are kept, so 6-31G(d,p) stays whole."""
-    toks, cur, depth = [], "", 0
-    for ch in route + " ":
-        if ch == "(":
-            depth += 1
-        elif ch == ")":
-            depth = max(0, depth - 1)
-        if depth == 0 and (ch.isspace() or ch == ","):
-            if cur:
-                toks.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    for tok in toks:
-        tok = tok.lstrip("#")
-        parts = tok.split("/")
-        if len(parts) >= 2 and parts[0] and parts[1] and "=" not in parts[0] and "(" not in parts[0]:
-            return parts[0].lower(), parts[1].lower()
-    return None
+def _foreign_records(d: Path, meta: dict) -> list[str]:
+    """Records of the other program in an entry: a reason not to use it."""
+    name, backend = meta.get("name", d.name), _backend_of(d, meta)
+    psi4_files = sorted(p.name for p in d.glob("psi4_*.json"))
+    g16_files = sorted(p.name for p in d.glob("*.log") if re.fullmatch(
+        re.escape(str(name)) + r"_(optfreq|scan\d+)\.log", p.name))
+    if backend == "g16" and psi4_files:
+        return [f"{d.name} holds Psi4 records ({', '.join(psi4_files[:3])}) although meta.json "
+                "names the Gaussian backend: records of two programs are not mixed"]
+    if backend == "psi4" and g16_files:
+        return [f"{d.name} holds Gaussian records ({', '.join(g16_files[:3])}) although meta.json "
+                "names the Psi4 backend: records of two programs are not mixed"]
+    return []
+
+
+def _meta_problems(meta) -> list[str]:
+    """Why a meta.json cannot be used (empty list: it can)."""
+    if not isinstance(meta, dict):
+        return ["meta.json is not a record"]
+    out = []
+    other = sorted(k for k in meta if k not in META_USED + META_NOTES)
+    if other:
+        out.append("meta.json has field(s) this program does not use (" + ", ".join(map(repr, other))
+                   + "): they would have no effect. Remove them (free text can go in \"note\")")
+    sym = meta.get("symbols")
+    if not (isinstance(meta.get("name"), str) and meta["name"]):
+        out.append("meta.json has no name")
+    if not (isinstance(sym, list) and sym and all(isinstance(x, str) and x for x in sym)):
+        out.append("meta.json has no list of atoms")
+        sym = []
+    if numbers(meta.get("coords"), (len(sym), 3)) is None:
+        out.append("meta.json does not hold three finite numbers as coordinates for every atom")
+    if not _int(meta.get("charge")):
+        out.append(f"meta.json: charge must be a whole number, got {meta.get('charge')!r}")
+    if not (_int(meta.get("mult")) and meta["mult"] >= 1):
+        out.append(f"meta.json: mult must be a whole number >= 1, got {meta.get('mult')!r}")
+    for key in ("method", "basis", "canonical_smiles"):
+        if not (isinstance(meta.get(key), str) and meta[key]):
+            out.append(f"meta.json does not name its {key}")
+    b = meta.get("backend")
+    if b is not None and b not in BACKENDS:
+        out.append(f"meta.json names the backend {b!r}; known backends: {', '.join(BACKENDS)}")
+    step = meta.get("step_deg")
+    if step is not None and _step_problem(step):
+        out.append("meta.json: step_deg: " + _step_problem(step))
+    rot = meta.get("rotors")
+    if not isinstance(rot, list):
+        return out + ["meta.json has no list of rotors"]
+    labels = []
+    for k, r in enumerate(rot, 1):
+        dih = r.get("dihedral") if isinstance(r, dict) else None
+        if not (isinstance(dih, list) and len(dih) == 4 and all(_int(x) for x in dih)
+                and len(set(dih)) == 4 and all(1 <= x <= len(sym) for x in dih)):
+            out.append(f"meta.json: rotor {k} does not name a dihedral of four different atoms")
+            continue
+        other = sorted(key for key in r if key not in ROTOR_KEYS)
+        if other:
+            out.append(
+                f"meta.json: rotor {k} has field(s) the library does not support ("
+                + ", ".join(map(repr, other)) + "). The rotating group (top) and the reduced moment "
+                "are found from the structure and are not taken from meta.json; a rotor with a "
+                "hand-made top belongs in a species file of your own (see the README)")
+        if not (isinstance(r.get("label"), str) and r["label"]):
+            out.append(f"meta.json: rotor {k} has no label")
+        labels.append(r.get("label"))
+        if not (_int(r.get("sigma", 1)) and r.get("sigma", 1) >= 1):
+            out.append(f"meta.json: rotor {k}: sigma must be a whole number >= 1")
+        if "mode" in r and not (_int(r["mode"]) and r["mode"] >= 1):
+            out.append(f"meta.json: rotor {k}: mode must be a whole number >= 1 (position among "
+                       f"the real frequencies), got {r['mode']!r}")
+    if len(set(labels)) != len(labels):
+        out.append("meta.json: two rotors have the same label")
+    return out
+
+
+from .gaussian import route_level as _route_level  # noqa: E402  (kept under its earlier name)
 
 
 def _same_dihedral(a, b) -> bool:
     a, b = [int(x) for x in a], [int(x) for x in b]
     return a == b or a == b[::-1]
+
+
+#: Largest difference, in degrees, between the dihedral measured in the stored
+#: geometry of a Psi4 scan point and the angle of its label.  The backend turns the
+#: top by the step and freezes the dihedral (geomeTRIC), and the record holds the
+#: coordinates at full precision.  In the one real scan on record the largest
+#: deviation is far below this (audit/evidence/round6/psi4_real_run.txt); the limit
+#: is the one used for Gaussian scans, 200 times smaller than a 10 degree step.
+PSI4_SCAN_ANGLE_TOL_DEG = 0.05
+#: The first point of a Psi4 scan is the structure of the frequency record itself.
+PSI4_FIRST_POINT_TOL_ANG = 1e-6
+
+
+def _psi4_angle_problems(where, coords, theta, dih, start) -> list[str]:
+    """Contradictions between the stored geometries of a Psi4 scan and its labels.
+    Fails closed: anything that is not one finite geometry per point is a problem."""
+    start = np.asarray(start, float)
+    g = numbers(coords, (len(theta),) + start.shape)
+    if g is None:
+        return [f"{where} does not hold one geometry of finite numbers for every scan point"]
+    if not np.abs(g[0] - start).max() <= PSI4_FIRST_POINT_TOL_ANG:
+        return [f"{where}: the geometry of the first point is not the structure of the "
+                "frequency record"]
+    from .inertia import dihedral
+    ang = [dihedral(x, *[a - 1 for a in dih]) for x in g]
+    if not np.all(np.isfinite(ang)):
+        k = next(i + 1 for i, a in enumerate(ang) if not np.isfinite(a))
+        return [f"{where}: the dihedral is not defined at point {k} (two of its atoms coincide, or "
+                "an outer atom lies on the axis), so the angle of the point cannot be measured"]
+    dev = [((a - ang[0] - float(t) + 180) % 360) - 180 for a, t in zip(ang, theta)]
+    if not (np.all(np.isfinite(dev)) and np.abs(dev).max() <= PSI4_SCAN_ANGLE_TOL_DEG):
+        k = int(np.argmax(np.abs(dev)))
+        return [f"{where}: the measured dihedral is not on the grid of its labels: point {k + 1} "
+                f"is {((ang[k] - ang[0]) % 360):.6f} deg from the first, its label says "
+                f"{float(theta[k]) % 360:.6f} deg (largest deviation {np.abs(dev).max():.6f} deg, "
+                f"limit {PSI4_SCAN_ANGLE_TOL_DEG:g})"]
+    return []
 
 
 def _examine(d: Path, meta: dict) -> dict:
@@ -265,21 +447,21 @@ def _examine(d: Path, meta: dict) -> dict:
              refuse  : contradictions; the entry must not be used
              unknown : things a record does not state, so that it cannot be verified
              notes   : why a scan is not usable
+
+    Every comparison is written so that a value that is missing, mistyped or not
+    finite fails it: "no difference found" is accepted only between two numbers.
     """
     out = {"freq": None, "scans": [], "refuse": [], "unknown": [], "notes": []}
     refuse, unknown = out["refuse"], out["unknown"]
+    refuse += _meta_problems(meta)
+    if refuse:
+        return out
     name, backend = meta["name"], _backend_of(d, meta)
+    if meta.get("backend") is None:
+        unknown.append("meta.json does not name its backend")
     want_level = (str(meta.get("method", "")).lower(), str(meta.get("basis", "")).lower())
     step = None if meta.get("step_deg") is None else float(meta["step_deg"])
-    psi4_files = sorted(p.name for p in d.glob("psi4_*.json"))
-    g16_files = sorted(p.name for p in d.glob("*.log") if re.fullmatch(
-        re.escape(name) + r"_(optfreq|scan\d+)\.log", p.name))
-    if backend == "g16" and psi4_files:
-        refuse.append(f"{d.name} holds Psi4 records ({', '.join(psi4_files[:3])}) although meta.json "
-                      "names the Gaussian backend: records of two programs are not mixed")
-    if backend == "psi4" and g16_files:
-        refuse.append(f"{d.name} holds Gaussian records ({', '.join(g16_files[:3])}) although meta.json "
-                      "names the Psi4 backend: records of two programs are not mixed")
+    refuse += _foreign_records(d, meta)
     if refuse:
         return out
 
@@ -287,8 +469,8 @@ def _examine(d: Path, meta: dict) -> dict:
         for key, got in (("charge", charge), ("mult", mult)):
             if got is None:
                 unknown.append(f"{where} does not state its {key}")
-            elif got != meta[key]:
-                refuse.append(f"{where}: {key} is {got}, meta.json says {meta[key]}")
+            elif not (_int(got) and got == meta[key]):
+                refuse.append(f"{where}: {key} is {got!r}, meta.json says {meta[key]}")
 
     def level(where, got):
         if got is None or got[0] is None or got[1] is None:
@@ -306,19 +488,60 @@ def _examine(d: Path, meta: dict) -> dict:
     def grid(where, rotor, dih, theta, s_step, n_req=None):
         if dih is None:
             unknown.append(f"{where} does not state the dihedral it scanned")
-        elif not _same_dihedral(dih, rotor["dihedral"]):
-            refuse.append(f"{where} scanned dihedral {list(dih)}, meta.json names "
+        elif not (isinstance(dih, list) and len(dih) == 4 and all(_int(x) for x in dih)
+                  and _same_dihedral(dih, rotor["dihedral"])):
+            refuse.append(f"{where} scanned dihedral {dih!r}, meta.json names "
                           f"{list(rotor['dihedral'])} for rotor {rotor.get('label', '')}")
+        if not (len(theta) > 1 and all(_num(t) for t in theta)):
+            refuse.append(f"{where}: the scan angles are not finite numbers")
+            return
         th = np.asarray(theta, float)
-        if s_step is None and len(th) > 1:
+        if s_step is None:
             s_step = float(th[1] - th[0])
-        if step is not None and s_step is not None and abs(s_step - step) > 1e-6:
+        if not (_num(s_step) and s_step != 0):
+            refuse.append(f"{where}: the scan step is not a finite, non-zero number ({s_step!r})")
+            return
+        if step is not None and not abs(s_step - step) <= 1e-6:
             refuse.append(f"{where} was scanned in steps of {s_step:g} deg, meta.json says {step:g} deg")
-        elif s_step is not None:
-            n = len(th) - 1 if n_req is None else n_req
-            if (not np.all(np.isfinite(th)) or abs(n * abs(s_step) - 360.0) > 1e-6
-                    or np.abs(th - s_step * np.arange(len(th))).max() > 1e-6):
-                refuse.append(f"{where} does not cover one full turn in equal steps of {s_step:g} deg")
+            return
+        n = len(th) - 1 if n_req is None else n_req
+        if not (abs(n * abs(s_step) - 360.0) <= 1e-6
+                and np.abs(th - s_step * np.arange(len(th))).max() <= 1e-6):
+            refuse.append(f"{where} does not cover one full turn in equal steps of {s_step:g} deg")
+
+    def shape(where, rec):
+        """The numbers a species is built from: finite, and of the right shape."""
+        bad = []
+        if list(rec.get("symbols") or []) != list(meta["symbols"]):
+            bad.append("atom order in the frequency record differs from meta.json")
+        xyz = numbers(rec.get("coords"), (len(meta["symbols"]), 3))
+        if xyz is None:
+            bad.append(f"{where} does not hold three finite numbers as coordinates for every atom")
+        if not _num(rec.get("energy_hartree")):
+            bad.append(f"{where}: the electronic energy is not a finite number "
+                       f"({rec.get('energy_hartree')!r})")
+        fr = rec.get("frequencies")
+        fr = fr.tolist() if isinstance(fr, np.ndarray) else fr
+        if not (isinstance(fr, list) and all(_num(f) and f != 0 for f in fr)):
+            bad.append(f"{where}: the frequencies are not finite, non-zero numbers")
+        elif xyz is not None:
+            # the complete set of normal vibrations: a species built from fewer has an
+            # incomplete vibrational partition function
+            want = n_vibrations(xyz)
+            if len(fr) != want:
+                bad.append(f"{where} holds {len(fr)} frequencies; a molecule of "
+                           f"{len(meta['symbols'])} atoms with this structure has {want} normal "
+                           "vibrations (the library needs the complete set)")
+            md = rec.get("modes")
+            if md is not None and not (isinstance(md, (list, np.ndarray)) and len(md) == 0 and not fr) \
+                    and numbers(md, (len(fr), 3 * len(meta["symbols"]))) is None:
+                bad.append(f"{where}: the normal modes are not finite numbers of shape "
+                           f"({len(fr)}, {3 * len(meta['symbols'])}), one row for every frequency")
+        sig = rec.get("sigma_ext")
+        if sig is not None and not (is_whole(sig) and sig >= 1):
+            bad.append(f"{where}: the external symmetry number must be a whole number >= 1, "
+                       f"got {sig!r}")
+        return bad
 
     if backend == "psi4":
         fp = d / "psi4_freq.json"
@@ -326,7 +549,16 @@ def _examine(d: Path, meta: dict) -> dict:
             out["notes"].append(f"{fp} not found: the Psi4 calculation has not been run "
                                 f"(hr1d smiles run {d})")
             return out
-        freq = json.loads(fp.read_text())
+        try:
+            freq = json.loads(fp.read_text())
+        except ValueError:
+            freq = None
+        if not isinstance(freq, dict):
+            refuse.append(f"{fp.name} cannot be read as a record")
+            return out
+        refuse += shape(fp.name, freq)
+        if refuse:
+            return out
         level(fp.name, (freq.get("method"), freq.get("basis")))
         state(fp.name, freq.get("charge"), freq.get("mult"))
         fsha = _sha256(fp)
@@ -335,17 +567,25 @@ def _examine(d: Path, meta: dict) -> dict:
             if not p.exists():
                 out["scans"].append(None)
                 continue
-            s = json.loads(p.read_text())
-            th, en = s.get("theta_deg"), s.get("energy_hartree")
-            if not (isinstance(th, list) and isinstance(en, list) and len(th) == len(en) > 1
-                    and np.all(np.isfinite(np.asarray(en, float)))):
-                refuse.append(f"{p.name}: angles and energies are not two finite lists of one length")
+            try:
+                s = json.loads(p.read_text())
+            except ValueError:
+                s = None
+            if not isinstance(s, dict):
+                refuse.append(f"{p.name} cannot be read as a record")
                 out["scans"].append(None)
                 continue
-            if abs(en[0] - freq["energy_hartree"]) > 1e-9:
+            th, en = s.get("theta_deg"), s.get("energy_hartree")
+            if not (isinstance(th, list) and isinstance(en, list) and len(th) == len(en) > 1
+                    and all(_num(x) for x in en) and all(_num(x) for x in th)):
+                refuse.append(f"{p.name}: angles and energies are not two lists of finite numbers "
+                              "of one length")
+                out["scans"].append(None)
+                continue
+            if not abs(en[0] - freq["energy_hartree"]) <= 1e-9:
                 refuse.append(f"{p.name} does not start from the structure in {fp.name} (first energy "
                               f"{en[0]:.9f}, frequency record {freq['energy_hartree']:.9f} hartree)")
-            if "freq_sha256" in s and s["freq_sha256"] != fsha:
+            if "freq_sha256" in s and not (_hex64(s["freq_sha256"]) and s["freq_sha256"] == fsha):
                 refuse.append(f"{p.name} was made from another {fp.name} than the one now present")
             if all(key in s for key in ("method", "basis", "charge", "mult", "dihedral", "step_deg",
                                         "freq_sha256")):
@@ -356,45 +596,116 @@ def _examine(d: Path, meta: dict) -> dict:
                     if key in s and str(s[key]).lower() != str(meta[key]).lower():
                         refuse.append(f"{p.name}: {key} is {s[key]}, meta.json says {meta[key]}")
                 unknown.append(f"{p.name} does not name the calculation it belongs to")
-            grid(p.name, r, s.get("dihedral", r["dihedral"]) if "dihedral" in s else r["dihedral"],
+            grid(p.name, r, s["dihedral"] if "dihedral" in s else list(r["dihedral"]),
                  th, s.get("step_deg"))
+            # where the geometries are: the labels in theta_deg do not show it
+            if "coords" not in s:
+                unknown.append(f"{p.name} holds no geometries, so the angles of its points "
+                               "rest on their labels and cannot be measured")
+            else:
+                refuse += _psi4_angle_problems(p.name, s["coords"], th, r["dihedral"], freq["coords"])
             out["scans"].append(s)
     else:
-        from .gaussian import parse_log, parse_scan
+        from .gaussian import parse_log, parse_scan, scan_problems
         log = d / f"{name}_optfreq.log"
         if not log.exists():
             out["notes"].append(f"{log} not found: run the Gaussian jobs in {d} first (run_g16.sh)")
             return out
-        freq = parse_log(log)
-        if freq["error_termination"] or freq["normal_termination"] < 2 or len(freq["frequencies"]) == 0:
-            out["notes"].append(f"{log}: optimisation/frequency job did not finish normally")
+        try:
+            freq = parse_log(log)
+        except ValueError as e:
+            refuse.append(str(e))
+            return out
+        if (freq["error_termination"] or freq["normal_termination"] < 2 or len(freq["frequencies"]) == 0
+                or not freq["frequencies_ended_normally"]):
+            out["notes"].append(f"{log}: optimisation/frequency job did not finish normally (two "
+                                "normal termination lines of Gaussian are expected, the second "
+                                "after the frequencies)")
+            return out
+        refuse += shape(log.name, freq)
+        if refuse:
             return out
         level(log.name, _route_level(freq.get("route", "")))
         state(log.name, freq.get("charge"), freq.get("mult"))
         for k, r in enumerate(meta["rotors"], 1):
             p = d / f"{name}_scan{k}.log"
-            try:
-                s = parse_scan(p) if p.exists() else None
-            except ValueError as e:
-                out["notes"].append(str(e)); s = None
-            if s and not s["complete"]:
-                out["notes"].append(f"{p.name}: {len(s['theta_deg'])} of {s['n_steps_requested'] + 1} scan "
-                                    f"points converged; scan not used")
-                s = None
+            s = None
+            if p.exists():
+                try:
+                    s = parse_scan(p)
+                except ValueError as e:
+                    # a file that is there but cannot be read as the scan it should be
+                    refuse.append(str(e))
+            if s:
+                # the geometries are compared with the request before anything else:
+                # the angles of the potential are generated from the request
+                damaged, unfinished = scan_problems(s)
+                refuse += damaged
+                if unfinished and not damaged:
+                    out["notes"] += [m + "; scan not used" for m in unfinished]
+                if damaged or unfinished:
+                    s = None
             if s:
                 level(p.name, _route_level(s.get("route", "")))
                 state(p.name, s.get("charge"), s.get("mult"))
                 grid(p.name, r, s["dihedral"], s["theta_deg"], float(s["step_deg"]), s["n_steps_requested"])
-                if list(s.get("symbols") or meta["symbols"]) != list(meta["symbols"]):
+                if list(s.get("symbols") or []) != list(meta["symbols"]):
                     refuse.append(f"{p.name}: atom order differs from meta.json")
+                if not all(_num(e) for e in s["energy_hartree"]):
+                    refuse.append(f"{p.name}: the scan energies are not finite numbers")
             out["scans"].append(s)
-    if list(freq["symbols"]) != list(meta["symbols"]):
-        refuse.append("atom order in the frequency record differs from meta.json")
     out["freq"] = freq
     return out
 
 
-def _read_provenance(d: Path):
+RECORD_KEYS = ("schema", "status", "identity", "scale_request", "scale", "strict", "rotors_harmonic",
+               "harmonic_reasons", "unverified", "warnings", "sources", "species_sha256")
+
+
+def _status_of(unverified, harmonic) -> str:
+    return "unverified" if unverified else "partial" if harmonic else "verified"
+
+
+def _record_problem(prov, meta: dict | None = None):
+    """Why a provenance record cannot be used, or None.  A record is used only if it
+    is complete, well formed and consistent with itself (and with ``meta``)."""
+    if not isinstance(prov, dict):
+        return "its provenance record is not a record"
+    if prov.get("schema") != PROVENANCE_SCHEMA:
+        return "its provenance record was written by an earlier version"
+    if any(k not in prov for k in RECORD_KEYS):
+        return "its provenance record is incomplete"
+
+    def texts(x):
+        return isinstance(x, list) and all(isinstance(t, str) and t for t in x)
+
+    ok = (prov["status"] in STATUSES and isinstance(prov["identity"], dict)
+          and isinstance(prov["scale_request"], str) and isinstance(prov["scale"], dict)
+          and isinstance(prov["strict"], bool)
+          and texts(prov["rotors_harmonic"]) and texts(prov["harmonic_reasons"])
+          and texts(prov["unverified"]) and texts(prov["warnings"])
+          and isinstance(prov["sources"], dict) and prov["sources"]
+          and all(isinstance(k, str) and k and _hex64(v) for k, v in prov["sources"].items())
+          and _hex64(prov["species_sha256"]))
+    if not ok:
+        return "its provenance record is malformed"
+    if (prov["status"] != _status_of(prov["unverified"], prov["rotors_harmonic"])
+            or len(prov["harmonic_reasons"]) != len(prov["rotors_harmonic"])
+            or len(set(prov["rotors_harmonic"])) != len(prov["rotors_harmonic"])
+            or (prov["strict"] and prov["rotors_harmonic"])):
+        return "its provenance record contradicts itself (status, reasons and rotors left harmonic)"
+    if prov["scale_request"] not in SCALES:
+        return f"its provenance record names a scale request that is not known ({prov['scale_request']!r})"
+    if meta is not None:
+        labels = [r.get("label") for r in meta.get("rotors") or []]
+        if not set(prov["rotors_harmonic"]) <= set(labels):
+            return "its provenance record names rotors that are not in meta.json"
+        if prov["scale"] != _scale_for(meta, prov["scale_request"]):
+            return "its provenance record gives scale factors that do not follow from its scale request"
+    return None
+
+
+def _read_provenance(d: Path, meta: dict | None = None):
     """(record, None) or (None, why it cannot be used)."""
     pf = d / PROVENANCE
     if not pf.exists():
@@ -403,27 +714,41 @@ def _read_provenance(d: Path):
         prov = json.loads(pf.read_text())
     except ValueError:
         return None, "its provenance record cannot be read"
-    if not isinstance(prov, dict):
-        return None, "its provenance record is not a record"
-    if prov.get("schema") != PROVENANCE_SCHEMA:
-        return None, "its provenance record was written by an earlier version"
-    ok = (prov.get("status") in STATUSES and isinstance(prov.get("identity"), dict)
-          and isinstance(prov.get("sources"), dict) and isinstance(prov.get("species_sha256"), str)
-          and isinstance(prov.get("rotors_harmonic"), list) and isinstance(prov.get("unverified"), list)
-          and "scale_request" in prov
-          and all(isinstance(k, str) and isinstance(v, str) for k, v in prov["sources"].items()))
-    return (prov, None) if ok else (None, "its provenance record is incomplete")
+    why = _record_problem(prov, meta)
+    return (None, why) if why else (prov, None)
+
+
+def _species_problem(sp, meta: dict, prov: dict):
+    """Why a species file is not the species its record describes, or None: the rotors
+    it holds are those of meta.json less the ones left harmonic, every one of them
+    replaces a mode, and the scale factors are those of the record."""
+    if not isinstance(sp, dict) or not isinstance(sp.get("rotors"), list):
+        return "species.json is not a species"
+    want = [r.get("label") for r in meta.get("rotors") or [] if r.get("label") not in prov["rotors_harmonic"]]
+    have = [r.get("label") if isinstance(r, dict) else None for r in sp["rotors"]]
+    if have != want:
+        return ("species.json does not hold the rotors its record describes "
+                f"(holds {have}, record: {want})")
+    if not all(_num(r.get("frequency")) and r["frequency"] > 0 for r in sp["rotors"]):
+        return "species.json holds a rotor that replaces no harmonic mode"
+    if sp.get("scale", {}) != prov["scale"]:
+        return "species.json does not carry the scale factors of its record"
+    if not _num(sp.get("energy_hartree")):
+        return "species.json holds no finite electronic energy"
+    return None
 
 
 def _stale(d: Path, meta: dict, scale):
     """(why <d>/species.json cannot be taken as it is, or None; notes; record).
 
-    The file must carry a complete provenance record that names this entry, this
-    scale request, the species file itself and every source record the species was
-    built from.  Source records that are present must be the ones recorded.  If
-    they are absent (a species passed on without its outputs) the complete record
-    stands for them, and a note says so."""
-    prov, why = _read_provenance(d)
+    The file must carry a complete, self-consistent provenance record that names this
+    entry, this scale request, the species file itself and the source records it was
+    built from, and the species must be the one the record describes.  Source records
+    that are present must be the ones recorded, and every one that is present must be
+    recorded (a scan supplied after the build makes the species out of date).  If
+    they are absent (a species passed on without its outputs) the record stands for
+    them, and a note says so."""
+    prov, why = _read_provenance(d, meta)
     if prov is None:
         return why, [], None
     if prov["identity"] != _identity(meta):
@@ -432,23 +757,35 @@ def _stale(d: Path, meta: dict, scale):
         return f"it was built with scale={prov['scale_request']!r}, and {scale!r} is asked for", [], prov
     if prov["species_sha256"] != _sha256(d / "species.json"):
         return "species.json has changed since it was built", [], prov
-    expected = _expected_sources(d, meta, skip=prov["rotors_harmonic"])
-    if set(prov["sources"]) != {p.name for p in expected}:
+    try:
+        sp = json.loads((d / "species.json").read_text())
+    except ValueError:
+        sp = None
+    why = _species_problem(sp, meta, prov)
+    if why:
+        return why, [], prov
+    every = _expected_sources(d, meta)
+    needed = {p.name for p in _expected_sources(d, meta, skip=prov["rotors_harmonic"])}
+    if not (needed <= set(prov["sources"]) <= {p.name for p in every}):
         return "its provenance record does not list the source records of this entry", [], prov
-    changed = sorted(p.name for p in expected if p.exists() and prov["sources"][p.name] != _sha256(p))
+    new = sorted(p.name for p in every if p.exists() and p.name not in prov["sources"])
+    if new:
+        return f"source records have been added since it was built ({', '.join(new)})", [], prov
+    changed = sorted(p.name for p in every if p.exists() and prov["sources"][p.name] != _sha256(p))
     if changed:
         return f"source records have changed since it was built ({', '.join(changed)})", [], prov
-    absent = sorted(p.name for p in expected if not p.exists())
+    absent = sorted(n for n in prov["sources"] if not (d / n).exists())
     notes = [f"{d.name}: source records not present ({', '.join(absent)}); the species is taken "
              "on its build record"] if absent else []
     return None, notes, prov
 
 
 def _scale_for(meta, scale):
+    _check_scale(scale)
     if scale == "none":
         return {}
-    if scale == "b3lyp-cbsb7" or (scale == "auto" and meta.get("method", "").lower() == "b3lyp"
-                                  and meta.get("basis", "").lower() == "cbsb7"):
+    if scale == "b3lyp-cbsb7" or (scale == "auto" and str(meta.get("method", "")).lower() == "b3lyp"
+                                  and str(meta.get("basis", "")).lower() == "cbsb7"):
         return dict(SCOTT_RADOM_B3LYP_CBSB7)
     return {}
 
@@ -457,62 +794,141 @@ def _status_notes(d: Path, prov: dict) -> list[str]:
     """What has to be said every time a species that is not fully verified is used."""
     out = []
     if prov["rotors_harmonic"]:
-        out.append(f"{d.name}: incomplete: rotor(s) {', '.join(prov['rotors_harmonic'])} have no scan "
-                   "and are treated as harmonic oscillators")
+        out.append(f"{d.name}: incomplete: " + "; ".join(
+            f"rotor {lab} is treated as a harmonic oscillator ({why})"
+            for lab, why in zip(prov["rotors_harmonic"], prov["harmonic_reasons"])))
     if prov["unverified"]:
         out.append(f"{d.name}: used although not verified: " + "; ".join(prov["unverified"]))
     return out
 
 
-def _collect(d, scale="auto", strict=True, accept_unverified=False):
-    """collect() with the reason for a refusal: (species or None, messages, reason),
-    reason in None, "refused", "no-frequencies", "missing", "unverified"."""
+def _build(d, scale="auto", strict=True, accept_unverified=False):
+    """What the records in <d> give, without writing anything: (species or None,
+    messages, reason, text of species.json, provenance record); reason in None,
+    "refused", "no-frequencies", "missing", "unverified".
+
+    This one routine is the verdict on an entry.  A collection writes its result; a
+    lookup of a stored species whose source records are present compares its result
+    with what is stored.  Both therefore give the same species, mode choices, scale
+    factors, warnings, status and reasons, and need the same permissions.  Only the
+    fields of meta.json listed in META_USED and ROTOR_KEYS reach the species."""
     d = Path(d)
-    meta = json.loads((d / "meta.json").read_text())
+    _check_scale(scale)
+    try:
+        meta = json.loads((d / "meta.json").read_text())
+    except ValueError:
+        return None, [f"{d / 'meta.json'} cannot be read: the entry is not used"], "refused", None, None
+
+    def refused(msgs, why):
+        return None, msgs + [m + ": the entry is not used" for m in why], "refused", None, None
+
     ex = _examine(d, meta)
     msgs = list(ex["notes"])
     if ex["refuse"]:
-        return None, msgs + [m + ": the entry is not used" for m in ex["refuse"]], "refused"
+        return refused(msgs, ex["refuse"])
     if ex["freq"] is None:
-        return None, msgs, "no-frequencies"
-    scans, harmonic = [], []
+        return None, msgs, "no-frequencies", None, None
+    unknown = list(ex["unknown"])
+    harmonic, reasons = [], []
     for r, s in zip(meta["rotors"], ex["scans"]):
         if s is None:
             msgs.append(f"rotor {r['label']}: no usable scan" + ("" if strict else "; left harmonic"))
             harmonic.append(r["label"])
-            continue
-        scans.append({**r, "theta_deg": s["theta_deg"], "energy_hartree": s["energy_hartree"]})
+            reasons.append("no usable scan")
     if harmonic and strict:
-        return None, msgs, "missing"
-    if ex["unknown"] and not accept_unverified:
+        return None, msgs, "missing", None, None
+    # an explicit list of what the builder is given: nothing else in a record or in
+    # meta.json can reach the species
+    freq = {key: ex["freq"].get(key) for key in ("symbols", "coords", "frequencies", "modes",
+                                                 "energy_hartree", "sigma_ext")}
+    freq["mult"] = meta["mult"]
+    label = f"{meta['canonical_smiles']} ({meta['method']}/{meta['basis']})"
+    while True:
+        # every rotor of the species must replace exactly one harmonic mode; a rotor
+        # for which no mode can be named is taken out (left harmonic) or stops the build
+        scans = [{"dihedral": list(r["dihedral"]), "label": r["label"], "sigma": r.get("sigma", 1),
+                  **({"mode": r["mode"]} if "mode" in r else {}),
+                  "theta_deg": list(s["theta_deg"]), "energy_hartree": list(s["energy_hartree"])}
+                 for r, s in zip(meta["rotors"], ex["scans"]) if r["label"] not in harmonic]
+        warn, rep = [], {}
+        try:
+            sp = build_species(freq, scans, label=label, scale=_scale_for(meta, scale),
+                               messages=warn, report=rep)
+        except ValueError as e:
+            return refused(msgs, [str(e)])
+        open_ = [(s["label"], how) for s, how in zip(scans, rep["assignment"]) if how in ("none", "open")]
+        if not open_:
+            break
+        why = {"none": "no mode could be assigned: the frequency record holds no normal modes",
+               "open": "no mode could be assigned: the normal modes fit two modes equally well"}
+        for lab, how in open_:
+            msgs.append(f"rotor {lab}: {why[how]}" + (
+                ". Give the mode it replaces as \"mode\" in meta.json (1-based position among the "
+                "real frequencies), or collect with strict=False (--allow-missing) to leave the rotor "
+                "harmonic" if strict else "; left harmonic"))
+            harmonic.append(lab)
+            reasons.append(why[how])
+        if strict:
+            return None, msgs, "missing", None, None
+    for s, r, how in zip(scans, sp["rotors"], rep["assignment"]):
+        if how == "explicit":
+            unknown.append(f"rotor {s['label']}: the mode it replaces (mode {r['mode']}, "
+                           f"{r['frequency']} cm-1) is given by hand in meta.json and is not "
+                           "confirmed by normal modes")
+    if unknown and not accept_unverified:
         return None, msgs + [
-            f"{d.name} cannot be verified: " + "; ".join(ex["unknown"]) + ". It is not used. If you "
+            f"{d.name} cannot be verified: " + "; ".join(unknown) + ". It is not used. If you "
             "know what these records are, pass accept_unverified=True (--accept-unverified): the "
-            "species is then built and marked as not verified."], "unverified"
-    freq = dict(ex["freq"], mult=meta["mult"])
-    sp = build_species(freq, scans, label=f"{meta['canonical_smiles']} ({meta['method']}/{meta['basis']})",
-                       scale=_scale_for(meta, scale), messages=msgs)
+            "species is then built and marked as not verified."], "unverified", None, None
+    msgs += warn
     sp["smiles"] = meta["canonical_smiles"]
     text = json.dumps(sp, indent=1)
+    order = [r["label"] for r in meta["rotors"]]
+    pairs = sorted(zip(harmonic, reasons), key=lambda x: order.index(x[0]))
+    prov = {"schema": PROVENANCE_SCHEMA, "status": _status_of(unknown, harmonic),
+            "identity": _identity(meta), "scale_request": scale, "scale": sp.get("scale", {}),
+            "strict": bool(strict), "rotors_harmonic": [p[0] for p in pairs],
+            "harmonic_reasons": [p[1] for p in pairs], "unverified": unknown, "warnings": warn,
+            "sources": {p.name: _sha256(p) for p in _expected_sources(d, meta) if p.exists()},
+            "species_sha256": hashlib.sha256(text.encode()).hexdigest()}
+    # the species and its record are checked against the rules a later lookup applies,
+    # and the species is built once, before anything is written
+    why = _record_problem(prov, meta) or _species_problem(json.loads(text), meta, prov)
+    if why is None:
+        try:
+            from .species import Species
+            built = Species.from_dict(json.loads(text))
+            if any(k is None for k in built._replaced):
+                why = "a rotor of the species replaces no harmonic mode"
+        except ValueError as e:
+            why = f"the species cannot be built from these records ({e})"
+    if why:
+        return refused(msgs, [why])
+    msgs += _status_notes(d, prov)
+    return sp, msgs, None, text, prov
+
+
+def _collect(d, scale="auto", strict=True, accept_unverified=False):
+    """collect() with the reason for a refusal: (species or None, messages, reason).
+    Builds with _build() and writes species.json and its record."""
+    d = Path(d)
+    sp, msgs, reason, text, prov = _build(d, scale, strict, accept_unverified)
+    if sp is None:
+        return None, msgs, reason
     target = d / "species.json"
     if target.exists() and target.read_text() != text:
         # keep a species file that this function did not write (edited, or of unknown origin)
-        old, _ = _read_provenance(d)
-        if old is None or old["species_sha256"] != _sha256(target):
+        try:
+            old = json.loads((d / PROVENANCE).read_text()).get("species_sha256")
+        except (OSError, ValueError, AttributeError):
+            old = None
+        if old != _sha256(target):
             keep = d / f"species.replaced-{_sha256(target)[:12]}.json"
             keep.write_bytes(target.read_bytes())
             msgs.append(f"{d.name}: the species.json that was there differs from the one built now "
                         f"and is not one this program recorded; it is kept as {keep.name}")
     target.write_text(text)
-    status = "unverified" if ex["unknown"] else "partial" if harmonic else "verified"
-    prov = {"schema": PROVENANCE_SCHEMA, "status": status,
-            "identity": _identity(meta), "scale_request": scale, "scale": sp.get("scale", {}),
-            "strict": bool(strict), "rotors_harmonic": harmonic, "unverified": list(ex["unknown"]),
-            "sources": {p.name: _sha256(p) for p in _expected_sources(d, meta, skip=harmonic)},
-            "species_sha256": _sha256(target)}
     (d / PROVENANCE).write_text(json.dumps(prov, indent=1))
-    if ex["unknown"]:
-        msgs += _status_notes(d, prov)[-1:]
     return sp, msgs, None
 
 
@@ -520,17 +936,140 @@ def collect(d, scale="auto", strict=True, accept_unverified=False) -> tuple[dict
     """Build <d>/species.json from the outputs present.  Returns (species dict or
     None, messages).
 
-    The source records are first compared with meta.json: backend, level of theory,
-    charge, multiplicity, atom order, and for every scan the dihedral, the step and
-    full coverage of one turn.  A contradiction is a refusal.  A record that does not
-    state what it is (older Psi4 records, an unreadable route) makes the entry
+    meta.json and the source records are checked first (see STATUSES for the list):
+    backend, level of theory, charge, multiplicity, atom order, finite numbers of the
+    right shape, and for every scan the dihedral, the step and one full turn; for a
+    Gaussian scan also normal completion and the dihedral measured in every geometry.
+    A contradiction is a refusal.  A record that does not state what it is (older Psi4
+    records, an unreadable route), or a replaced mode given by hand, makes the entry
     unverifiable: refused unless ``accept_unverified``, and then marked.  With
-    ``strict`` a missing or failed scan is an error; otherwise that rotor stays a
-    harmonic oscillator and the species is marked partial.  The status is written to
-    species.provenance.json.  A species.json this program did not write is kept under
-    another name before it is replaced."""
+    ``strict`` a rotor without a usable scan, or without a mode it can be shown to
+    replace, is an error; otherwise that rotor stays a harmonic oscillator and the
+    species is marked partial.  The status, its reasons and the warnings of the build
+    are written to species.provenance.json and repeated on every later lookup.  A
+    species.json this program did not write is kept under another name before it is
+    replaced."""
     sp, msgs, _ = _collect(d, scale, strict, accept_unverified)
     return sp, msgs
+
+
+CHECKED = ("the records name the level of theory, charge, multiplicity, atoms, dihedrals and scan "
+           "grid of the entry; every number is finite; the frequency record holds the complete set "
+           "of vibrations; every scan geometry is on its grid and every scan energy belongs to its "
+           "final geometry; each hindered rotor replaces one harmonic mode that the normal modes "
+           "single out")
+NOT_CHECKED = ("not checked, and yours to judge: that the calculations are right for your purpose "
+               "(conformer, convergence, method and basis), the rotor symmetry numbers, and whether a "
+               "one-dimensional rotor is a fair model of each torsion")
+
+
+def status_text(prov: dict) -> str:
+    """What a status means, for a person.  The word in the record ("verified") is a
+    token for programs; it says that the checks of the records passed, not that the
+    chemistry is right."""
+    if prov["status"] == "verified":
+        return f"record checks passed (status: verified). Checked: {CHECKED}. {NOT_CHECKED[0].upper()}{NOT_CHECKED[1:]}."
+    if prov["status"] == "partial":
+        return ("record checks passed for what is there, but the species is incomplete (status: "
+                "partial): rotor(s) " + ", ".join(prov["rotors_harmonic"]) + " are harmonic "
+                f"oscillators, not hindered rotors. {NOT_CHECKED[0].upper()}{NOT_CHECKED[1:]}.")
+    return ("record checks NOT passed (status: unverified): used on your word. Not stated by the "
+            "records: " + "; ".join(prov["unverified"]) + ".")
+
+
+def _find(lib: Path, can: str):
+    """The directory of the entry for a canonical SMILES, or None.  Reads only."""
+    lib = Path(lib)
+    index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
+    if can in index:
+        dd = lib / index[can]
+        if (dd / "meta.json").exists():
+            return dd
+        if _results(dd):
+            raise ValueError(
+                f"{dd} holds results ({', '.join(_results(dd)[:4])}) but no meta.json, so what they "
+                "were computed for is not recorded. It is not used and not prepared again. Use "
+                "another --lib, or move that directory away.")
+    for mp in sorted(lib.glob("*/meta.json")):       # an entry made with `smiles prepare --name`
+        if json.loads(mp.read_text()).get("canonical_smiles") == can:
+            return mp.parent
+    return None
+
+
+def scale_text(method, basis, scale) -> str:
+    """The frequency scaling a request leads to, in words."""
+    _check_scale(scale)
+    f = _scale_for({"method": method, "basis": basis}, scale)
+    if not f:
+        why = {"none": "asked for", "auto": f"--scale auto scales only B3LYP/CBSB7, and this is "
+               f"{method}/{basis}"}.get(scale, "")
+        return f"no frequency scaling ({why})"
+    return ("Scott-Radom factors for B3LYP/CBSB7: " + ", ".join(
+        f"{k.replace('scale_', '')} {v}" for k, v in f.items())
+        + (f" (asked for by name; the level is {method}/{basis})"
+           if (str(method).lower(), str(basis).lower()) != ("b3lyp", "cbsb7") else ""))
+
+
+def plan(smiles: str, lib, backend="g16", compute=True, skip_rotors=(), **prep) -> list[str]:
+    """What ensure() would do for this SMILES, as lines of text.  Writes nothing and
+    starts nothing."""
+    Chem, _, _ = _rdkit()
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        raise ValueError(f"cannot parse SMILES {smiles!r}")
+    can = Chem.MolToSmiles(mol)
+    d = _find(Path(lib), can)
+    if d is None:
+        meta = from_smiles(smiles)
+        rot = [r for k, r in enumerate(meta["rotors"], 1) if k not in set(skip_rotors)]
+        left = [r["label"] for k, r in enumerate(meta["rotors"], 1) if k in set(skip_rotors)]
+        where = f"no entry in {lib} yet"
+        n = int(round(360.0 / float(prep.get("step", 30.0))))
+        if backend == "psi4":
+            todo = ("a Psi4 calculation will start now, on this machine: optimisation, frequencies"
+                    + (f" and {len(rot)} relaxed scan(s) of {n} optimisations each" if rot else "")
+                    if compute else "nothing is computed (compute=False)")
+        else:
+            todo = ("Gaussian input files and a batch script will be written; no calculation is "
+                    "started. Run them yourself, then repeat the command")
+    else:
+        meta = json.loads((d / "meta.json").read_text())
+        rot, left = list(meta.get("rotors") or []), []
+        where = f"entry {d}"
+        res = _results(d)
+        if (d / "species.json").exists():
+            todo = ("a species is stored: it is checked against its records and reused, or rebuilt "
+                    "from them; no calculation is started")
+        elif _backend_of(d, meta) == "psi4" and not res:
+            todo = ("a Psi4 calculation will start now, on this machine: optimisation, frequencies"
+                    + (f" and {len(rot)} relaxed scan(s)" if rot else "")
+                    if compute else "nothing is computed (compute=False)")
+        elif _backend_of(d, meta) == "psi4":
+            todo = (f"results are present ({', '.join(res[:3])}): they are collected; no calculation "
+                    f"is started. An interrupted run is resumed with `hr1d smiles run {d}`")
+        else:
+            todo = ("the Gaussian output files present are read; no calculation is started"
+                    if res else "the Gaussian inputs are there and have not been run; no "
+                    "calculation is started")
+    out = [f"{can}: {meta.get('formula') or ''} charge {meta['charge']}, multiplicity {meta['mult']}, "
+           f"{len(meta['symbols'])} atoms; {where}"]
+    if d is None:
+        out.append("  structure: the lowest of up to 30 force-field conformers (RDKit); it is the "
+                   "starting point of the optimisation, not a conformer search at the level of theory")
+    if not rot:
+        out.append("  rotors: none found (no single bond outside a ring with two or more "
+                   "neighbours at each end)")
+    for r in rot:
+        a, b, c, e = r["dihedral"]
+        out.append(f"  rotor {r['label']}: scanned dihedral {a}-{b}-{c}-{e} (atom numbers), about bond "
+                   f"{b}-{c}, symmetry number {r.get('sigma', 1)}"
+                   + (f", replaces mode {r['mode']} (given by hand)" if "mode" in r else ""))
+    if left:
+        out.append("  left out on request (they stay harmonic oscillators): " + ", ".join(left))
+    out.append("  next: " + todo)
+    return out
+
+
 
 
 def _rotor_classes(smiles: str, meta: dict | None = None, skip=()):
@@ -586,26 +1125,21 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
     Recovery never starts an electronic-structure calculation: the Psi4 backend runs
     only for an entry that holds no results at all, and not with ``compute=False``."""
     lib = Path(lib)
-    index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
+    # the request is checked before anything is looked up, written or started
+    _check_scale(scale)
+    if backend not in BACKENDS:
+        raise ValueError(f"unknown backend {backend!r}; known backends: {', '.join(BACKENDS)}")
+    if "step" in prep and _step_problem(prep["step"]):
+        raise ValueError(_step_problem(prep["step"]))
     Chem, _, _ = _rdkit()
-    can = Chem.MolToSmiles(Chem.MolFromSmiles(smiles))
-    d = None
-    if can in index:
-        dd = lib / index[can]
-        if (dd / "meta.json").exists():
-            d = dd
-        elif _results(dd):
-            raise ValueError(
-                f"{dd} holds results ({', '.join(_results(dd)[:4])}) but no meta.json, so what they "
-                "were computed for is not recorded. It is not used and not prepared again. Use "
-                "another --lib, or move that directory away.")
-    if d is None:                       # an entry made by hand with `smiles prepare --name ...`
-        for mp in sorted(lib.glob("*/meta.json")):
-            if json.loads(mp.read_text()).get("canonical_smiles") == can:
-                d = mp.parent
-                break
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        raise ValueError(f"cannot parse SMILES {smiles!r}")
+    can = Chem.MolToSmiles(mol)
+    d = _find(lib, can)
     if d is None:
         d = prepare(smiles, lib, backend=backend, **prep)
+        index = json.loads((lib / "index.json").read_text()) if (lib / "index.json").exists() else {}
         index[can] = d.name
         (lib / "index.json").write_text(json.dumps(index, indent=1))
     # the library entry must be this molecule, made with the settings now asked for
@@ -637,23 +1171,67 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
                          f"{diff}. Use another --lib, or remove that entry.")
     rebuilt_because = None
     if (d / "species.json").exists():
-        why, notes, prov = _stale(d, meta, scale)
-        if why is None:
-            if prov["unverified"] and not accept_unverified:
+        # what a fresh collection would refuse is not served from an earlier build
+        stop = _foreign_records(d, meta)
+        why, notes, prov = (None, [], None) if stop else _stale(d, meta, scale)
+        if not stop and (why is None or _source_files(d, meta)):
+            stop = _meta_problems(meta)
+        if stop:
+            return None, [m + ": the entry is not used" for m in stop] + [f"{can}: inputs are in {d}"]
+
+        def permit():
+            if prov["status"] == "unverified" and not accept_unverified:
                 raise ValueError(
                     f"{d / 'species.json'} is marked unverified ({'; '.join(prov['unverified'])}). "
                     "It is used only with accept_unverified=True (--accept-unverified).")
             if prov["rotors_harmonic"] and not allow_partial:
                 raise ValueError(
                     f"{d / 'species.json'} is incomplete: rotor(s) {', '.join(prov['rotors_harmonic'])} "
-                    "have no scan and were left harmonic. It is used only with allow_partial=True "
-                    "(--allow-missing); otherwise supply the missing scans and collect again.")
-            return d / "species.json", notes + _status_notes(d, prov)
-        if not _source_files(d, meta):
-            raise ValueError(
-                f"{d / 'species.json'} cannot be verified ({why}) and the source records it "
-                "would be rebuilt from are not there. It is not used. Put the output files "
-                f"back and run `hr1d smiles collect {d}`, or use another --lib.")
+                    "were left harmonic (" + "; ".join(sorted(set(prov["harmonic_reasons"]))) + "). It "
+                    "is used only with allow_partial=True (--allow-missing); otherwise supply what "
+                    "is missing and collect again.")
+
+        present = _source_files(d, meta)
+        if not present:
+            # a species passed on without its outputs: it stands on its build record
+            if why is not None:
+                raise ValueError(
+                    f"{d / 'species.json'} cannot be verified ({why}) and the source records it "
+                    "would be rebuilt from are not there. It is not used. Put the output files "
+                    f"back and run `hr1d smiles collect {d}`, or use another --lib.")
+            permit()
+            return d / "species.json", notes + list(prov["warnings"]) + _status_notes(d, prov)
+        if why is None and notes:
+            # some of the recorded sources are gone: those present are the recorded ones
+            # (compared by _stale) and are read again; for the others the record stands
+            ex = _examine(d, meta)
+            if ex["refuse"]:
+                return None, ([m + ": the entry is not used" for m in ex["refuse"]]
+                              + [f"{can}: inputs are in {d}"])
+            if set(ex["unknown"]) <= set(prov["unverified"]):
+                permit()
+                return d / "species.json", notes + list(prov["warnings"]) + _status_notes(d, prov)
+            why = "its provenance record does not state what the source records leave open"
+        elif why is None:
+            # every recorded source is present: the entry is built again from them
+            # (nothing is written) and the stored species is used only if it is,
+            # to the byte, what they give now, with the same record
+            permit()
+            sp, msgs, reason, text, new = _build(d, scale, strict=not allow_partial,
+                                                 accept_unverified=accept_unverified)
+            if reason == "refused":
+                return None, msgs + [f"{can}: inputs are in {d}"]
+            if sp is not None:
+                # "strict" records the option of the build, not a property of the species
+                def same(a, b):
+                    return {k: v for k, v in a.items() if k != "strict"} == \
+                           {k: v for k, v in b.items() if k != "strict"}
+                if (text == (d / "species.json").read_text()
+                        and same(json.loads(json.dumps(new)), json.loads((d / PROVENANCE).read_text()))):
+                    return d / "species.json", msgs
+                why = "it is not what its source records give now, or its record is not theirs"
+            else:
+                why = "its source records no longer give it under the options asked for"
         rebuilt_because = why
     if _backend_of(d, meta) == "psi4" and not (d / "psi4_freq.json").exists():
         left = _results(d)
@@ -671,6 +1249,14 @@ def ensure(smiles: str, lib, backend="g16", scale="auto", threads=4, allow_parti
     if reason == "unverified":
         raise ValueError(msgs[-1])
     if sp is None:
+        if _backend_of(d, meta) == "psi4" and reason == "missing":
+            gone = [p.name for p in _expected_sources(d, meta)[1:] if not p.exists()]
+            if gone:
+                msgs.append(
+                    f"{can}: the Psi4 calculation in {d} is not complete ({', '.join(gone)} missing: "
+                    "interrupted?). This command starts no calculation in an entry that already "
+                    f"holds results. Resume it with `hr1d smiles run {d}` (finished pieces are "
+                    "kept), then repeat this command")
         return None, msgs + [f"{can}: inputs are in {d}"]
     if rebuilt_because:
         msgs.insert(0, f"{d.name}: species.json rebuilt from the source records ({rebuilt_because})")

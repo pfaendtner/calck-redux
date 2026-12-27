@@ -67,8 +67,9 @@ def _check_imaginary(v):
 def wigner(imag_cm: float, T: float) -> float:
     """Wigner tunnelling correction, 1 + (h nu / kT)^2 / 24."""
     _check_imaginary(imag_cm)
-    if not (np.isfinite(T) and T > 0):
-        raise ValueError(f"temperature must be positive and finite, got {T}")
+    if not (isinstance(T, (int, float, np.integer, np.floating)) and not isinstance(T, (bool, np.bool_))
+            and np.isfinite(T) and T > 0):
+        raise ValueError(f"temperature must be positive and finite, got {T!r}")
     return 1.0 + (abs(imag_cm) / (KB_CM * T)) ** 2 / 24.0
 
 
@@ -88,6 +89,7 @@ class Reaction:
             if v is None and name == "path_degeneracy":
                 raise ValueError("path_degeneracy must be given (a positive number)")
             if v is not None and not (isinstance(v, (int, float, np.integer, np.floating))
+                                      and not isinstance(v, (bool, np.bool_))
                                       and np.isfinite(v) and v > 0):
                 raise ValueError(f"{name} must be positive and finite, got {v}")
         if self.imaginary_frequency is not None:

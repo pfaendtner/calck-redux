@@ -1,0 +1,38 @@
+# tree v030  hr1d 0.3.0
+
+## species and reaction input
+1 reaction, one species without electronic energy: dG: ValueError: species ['He'] has no electronic energy ('energy_hartree' or 'energy' in its file): reaction energies and rate coefficients cannot be computed without
+2 'pressure': 200000 in a species file is read as: 200000
+2 reaction between species of 1 and 2 bar: dG: ValueError: all species must share one standard pressure, got [100000.0, 200000] Pa
+3 harmonic_oscillator(scale_zpe=0): E: ValueError: harmonic oscillator: scale_zpe must be positive and finite, got 0.0
+3 Reaction(imaginary_frequency=0), tunnelling off: dG: ValueError: imaginary_frequency must be a finite, non-zero number (cm^-1), got 0.0
+4 Fourier fit, 60 deg grid, 3 cosine/sine pairs: ValueError: scan angles cannot determine 3 cos/sin pairs (rank 5 of 6): use fewer pairs or more distinct angles
+5 rotor frequency 2.0, list [1.0] (unmatched): S: ValueError: rotor (1, 2) replaces 2.0 cm^-1, which is not in the frequency list (or is already replaced by another rotor)
+5 two rotors with frequency 1.0, list [1.0] (one mode used twice): S: ValueError: rotor (1, 2) replaces 1.0 cm^-1, which is not in the frequency list (or is already replaced by another rotor)
+5 rotor frequency 1.049, list [1.0] (approximate): S: 53.817047
+5 rotor frequency 1.0, list [1.0] (exact, for comparison): S: 53.817047
+5 no rotor frequency (additive rotor): S: 66.415903
+5 rotor frequency 100.02, list [100.0, 100.04] (two modes equally near): S: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [100.0] and [100.04] cm^-1 fit equally well and give different thermodynami
+6 coefficients in kcal/mol, barrier 0.2 kcal/mol, free_rotor_below=0.25: q(298.15): 13.895762
+6 scan arrays with 'unit': 'kcal/mol', barrier 0.1 kcal/mol: q(298.15): 13.895762
+6 coefficients in kJ/mol, barrier 0.2 kcal/mol, free_rotor_below=0.25: q(298.15): 13.895762
+6 scan arrays with 'unit': 'kJ/mol', barrier 0.1 kcal/mol: q(298.15): 13.895762
+8 frequencies [-400, 100, 200], rotor 'mode': 2 removes (cm-1): 200.000000
+9 harmonic_oscillator(True, 300): S: 12.598855
+9 harmonic_oscillator(100, True): S: 0.000000
+9 Reaction(path_degeneracy=True): True
+
+## library (hr1d smiles / hr1d rxn), synthetic records
+L1 complete Psi4 records: first lookup: returned (verified), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L1 second lookup: returned (verified), 1 rotor(s), S(300) 57.247259, 0 message(s)
+L2 Psi4 records that do not name their level (as 0.2.0 wrote them): ValueError: ethane cannot be verified: psi4_freq.json does not state its level of theory; psi4_freq.json does not state its charge; psi4_scan1.json does not name 
+L2 the same with accept_unverified: returned (unverified), 1 rotor(s), S(300) 57.247259, 1 message(s)
+L3 species.json alone (no record, no source records): ValueError: chk6m_69lvlw_l/bare/ethane/species.json cannot be verified (it has no provenance record) and the sour
+L4 frequency record without normal modes: returned (verified), 1 rotor(s), S(300) 58.672011, 1 message(s)
+L4 the same with allow_partial: returned (verified), 1 rotor(s), S(300) 58.672011, 0 message(s)
+L5 rotor scan missing: not available: rotor C1-C2: no usable scan | CC: inputs are in chk6m_69lvlw_l/noscan/ethane
+L5 the same with allow_partial, first lookup: returned (partial), 0 rotor(s), S(300) 57.025838, 1 message(s)
+L5 second lookup without allow_partial: ValueError: chk6m_69lvlw_l/noscan/ethane/species.json is incomplete: rotor(s) C1-C2 have no scan and were left ha
+L6 Gaussian scan on the requested grid: returned (verified), 1 rotor(s), S(300) 60.807851, 1 message(s)
+L6 Gaussian scan with the 30 deg geometry repeated at 60 deg: returned (verified), 1 rotor(s), S(300) 61.016611, 1 message(s)
+L6 Gaussian scan without normal termination: returned (verified), 1 rotor(s), S(300) 60.807851, 1 message(s)

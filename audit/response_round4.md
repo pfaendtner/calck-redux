@@ -202,6 +202,9 @@ differences from the baseline exactly 0 in both passes
 
 ## 6. Who is affected by the stricter rules, and a migration note
 
+> *Note added 27 December 2026.* This section was written before the decisions of 26 December 2026: the version was then set to 0.3.0 and committed (`8bbe6cd`). The migration table with the public 0.2.0 as its baseline is in `response_round5.md`, Sect. 6, and replaces the table here. The text below is kept as it was
+> written, as a record.
+
 Input that used to run and now stops, or behaves differently:
 
 | Case | What happens now | What to do |
@@ -251,6 +254,9 @@ I have not changed the version: the release decision is Jim Pfaendtner's.
 | `audit/response_round3.md` | The note "every file … identical" now excepts the response itself |
 
 ## 8. What remains
+
+> *Note added 27 December 2026.* This section was written before the decisions of 26 December 2026. Since then the review files have been committed, and the first author has decided not to pursue the constrained transition-state Hessian analysis: "Deferred" below should be read as "not pursued". The unestablished saddle character is a stated limit of the reproduction, not a pending task and not a software defect. The current list of what remains is in `response_round5.md`, Sect. 8. The text below is kept as it was
+> written, as a record.
 
 ### A. Software corrections still needed
 
@@ -315,6 +321,9 @@ this response quotes them they are the reviewer's. I did not rerun the
 reviewer's scripts and wrote nothing to its clone.
 
 ## 10. Files
+
+> *Note added 27 December 2026.* The statements here about untracked files and the version describe the working tree before the commit of version 0.3.0. The text below is kept as it was
+> written, as a record.
 
 Changed in this round: `src/hr1d/{species,thermo,reaction,inertia,cli,
 smiles,psi4_backend}.py`; `qm/driver.py`; `reproduce/scan_merge.py`,

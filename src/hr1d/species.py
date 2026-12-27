@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .checks import numbers
 from .constants import (AMU, ANGSTROM, H, HARTREE_KCAL, KB, KB_CM, KCAL_TO_CM,
                         R_CAL)
 from .fourier import FourierPotential, fit_fourier
@@ -43,9 +44,13 @@ class Rotor:
     inertia    : reduced moment (amu A^2); computed as I(2, n_inertia) if None
     scan_unit  : energy unit of ``scan`` (after the older arguments, so that
                  positional calls written before it existed keep their meaning)
-    mode       : 1-based position, in the species' frequency list, of the
-                 harmonic mode this rotor replaces.  Needed only when
-                 ``frequency`` does not single one out
+    mode       : 1-based position of the harmonic mode this rotor replaces,
+                 counted in ``Species.frequencies``, i.e. among the real
+                 frequencies only.  A species file may list an imaginary
+                 frequency (negative number); it is left out before counting:
+                 with "frequencies": [-400, 100, 200], mode 1 is 100 and mode 2
+                 is 200.  Needed only when ``frequency`` does not single a mode
+                 out
     """
 
     axis: tuple[int, int]
@@ -65,13 +70,23 @@ class Rotor:
     _levels_for: tuple | None = field(default=None, init=False, repr=False)
     _n_grid: int = field(default=1001, init=False, repr=False)
 
+    def _check_inertia(self):
+        v = self.inertia
+        if not (_is_number(v) and np.isfinite(v) and v > 0):
+            # True was once computed as 1 amu A^2
+            raise ValueError(f"rotor {self.label or self.axis}: reduced moment of inertia must be "
+                             f"a positive, finite number (amu A^2), got {v!r}")
+
     def _state(self):
         """What the stored levels depend on."""
+        self._check_inertia()
         p = self.potential
         return (float(self.inertia), np.asarray(p.a, float).tobytes(),
                 np.asarray(p.b, float).tobytes(), p.unit)
 
     def prepare(self, symbols, coords, n_grid=1001):
+        if self.inertia is not None:
+            self._check_inertia()
         if self.potential is None:
             if self.scan is None:
                 raise ValueError("rotor needs a potential or scan data")
@@ -84,9 +99,7 @@ class Rotor:
             top = ([t - 1 for t in self.top] if self.top
                    else find_top((symbols, coords), j, i))
             self.inertia = reduced_moment(symbols, coords, (i, j), top, self.n_inertia)
-        if not (np.isfinite(self.inertia) and self.inertia > 0):
-            raise ValueError(f"rotor {self.label or self.axis}: reduced moment of inertia must be "
-                             f"positive and finite, got {self.inertia}")
+        self._check_inertia()
         self._levels = solve_levels(self.potential, self.inertia, n_grid=n_grid)
         self._levels_for, self._n_grid = self._state(), n_grid
         return self
@@ -113,7 +126,8 @@ MODE_MATCH_TOL = 0.05
 
 
 def _is_number(x) -> bool:
-    return isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool)
+    return (isinstance(x, (int, float, np.integer, np.floating))
+            and not isinstance(x, (bool, np.bool_)))
 
 
 #: Two assignments whose total differences agree to this (cm^-1) count as equally good.
@@ -124,7 +138,8 @@ def _match_modes(frequencies, rotors) -> list:
     """For every rotor, the index of the harmonic mode it replaces (None if it
     replaces none).
 
-    A rotor names its mode by ``mode`` (1-based position in the list) or by
+    A rotor names its mode by ``mode`` (1-based position in ``frequencies``, the
+    list of real frequencies: imaginary ones are not in it and are not counted) or by
     ``frequency`` (a value within MODE_MATCH_TOL of a mode).  Every rotor gets
     a mode of its own.  Rotors that give a frequency are assigned together, by
     the smallest total difference.  What the thermodynamics depend on is the
@@ -150,7 +165,8 @@ def _match_modes(frequencies, rotors) -> list:
         if not (isinstance(r.mode, (int, np.integer)) and not isinstance(r.mode, bool)
                 and 1 <= r.mode <= len(fr)):
             raise ValueError(f"rotor {who}: mode must be a whole number from 1 to {len(fr)} "
-                             f"(position in the frequency list), got {r.mode!r}")
+                             "(position among the real frequencies: imaginary ones in a file "
+                             f"are left out before counting), got {r.mode!r}")
         k = int(r.mode) - 1
         if k in taken:
             raise ValueError(f"rotor {who}: mode {r.mode} is already replaced by another rotor")
@@ -198,8 +214,8 @@ def _match_modes(frequencies, rotors) -> list:
         raise ValueError(
             "the rotors' frequencies do not single out the modes they replace: the sets "
             + " and ".join(str(list(s)) for s in sets[:3]) + " cm^-1 fit equally well and give "
-            "different thermodynamics. Give each such rotor its `mode` (1-based position in the "
-            "frequency list).")
+            "different thermodynamics. Give each such rotor its `mode` (1-based position among "
+            "the real frequencies; imaginary ones are not counted).")
     (picked,) = best["sets"].values()
     for (n, _), f in zip(asked, picked):
         out[n] = where[f].pop(0)
@@ -230,14 +246,13 @@ class Species:
     label: str = ""
 
     def __post_init__(self):
+        if numbers(self.coords, (len(self.symbols), 3)) is None:
+            raise ValueError("coordinates must be three finite numbers for every atom (text and "
+                             "True/False are not numbers)")
         self.coords = np.asarray(self.coords, float)
-        if not np.all(np.isfinite(self.coords)):
-            raise ValueError("coordinates must be finite")
-        if not (_is_number(self.sigma_ext) and np.isfinite(self.sigma_ext) and self.sigma_ext >= 1):
-            raise ValueError(f"sigma_ext must be finite and >= 1, got {self.sigma_ext}")
-        if not (_is_number(self.multiplicity) and np.isfinite(self.multiplicity)
-                and self.multiplicity >= 1):
-            raise ValueError(f"multiplicity must be finite and >= 1, got {self.multiplicity}")
+        for name, v in (("sigma_ext", self.sigma_ext), ("multiplicity", self.multiplicity)):
+            if not (_is_number(v) and np.isfinite(v) and v >= 1 and float(v).is_integer()):
+                raise ValueError(f"{name} must be a whole number >= 1, got {v!r}")
         if not (_is_number(self.pressure) and np.isfinite(self.pressure) and self.pressure > 0):
             raise ValueError(f"standard pressure must be positive and finite (Pa), got {self.pressure}")
         for r in self.rotors:

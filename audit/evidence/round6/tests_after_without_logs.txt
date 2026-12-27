@@ -1,0 +1,5 @@
+Whole suite, final tree of round 6 (version 0.4.0, with the Psi4 scan geometries), in a copy without the local Gaussian logs:
+SKIPPED [1] tests/test_gaussian.py:120: Gaussian log files not present
+SKIPPED [1] tests/test_review_round5.py:387: Gaussian log files are not in the repository
+SKIPPED [1] tests/test_review_round6.py:192: Gaussian log files are not in the repository
+204 passed, 3 skipped

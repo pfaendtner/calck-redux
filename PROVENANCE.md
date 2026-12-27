@@ -132,7 +132,8 @@ baseline is `audit/evidence/f1_replay.txt` (script
 
 Checks made in response to the review are in `audit/checks/` (`chk1.py`,
 `chk2.py` for round 1, `chk3.py` for round 2, `chk4.py` for round 3,
-`chk5.py` for round 4). `chk3.py` and `chk4.py` compute with values from
+`chk5.py` for round 4, `chk6.py` with `chk6_compare.py` and
+`chk6_migrate.py` for round 5). `chk3.py` and `chk4.py` compute with values from
 the Supplementary Information and the printed tables, like the two scripts
 named in Sect. 1. They read `data/`,
 `results/tables/`, `examples/data/` and the ledgers, write nothing, and
@@ -162,7 +163,7 @@ G(T), because the derivatives are taken numerically. The
 one test on real Gaussian logs is skipped when the logs are absent, as they
 are in a clone.
 
-Seventy-five tests were added during the independent review: 14 after its
+176 tests were added during the independent review: 14 after its
 second round (section "input checks" of `tests/test_core.py`), 21 in
 answer to its third (`tests/test_review_round4.py`; run against the code
 as it was before that step, 19 of the 21 fail and the two positive
@@ -170,10 +171,25 @@ controls pass: `audit/evidence/round4/controls_before.txt`) and 40 in
 answer to its fourth (`tests/test_review_round5.py`; 39 of the 40 fail
 before that step, some because a function or option did not exist yet:
 `audit/evidence/round5/tests_before.txt`). Four tests of the earlier sets
-and their shared fixture were changed in the last step (`audit/response_round4.md`, Sect. 4). The
-whole suite is 106 tests; in a clone, where the Gaussian logs are absent,
-104 run and two are skipped. The tests cover the cases they name; twice
-during the review a passing suite was followed by new counterexamples.
+and their shared fixture were changed in that step (`audit/response_round4.md`, Sect. 4).
+In answer to the fifth round 88 were added (`tests/test_review_round6.py`;
+60 fail and 28 pass on the code of version 0.3.0:
+`audit/evidence/round6/tests_before.txt`), and one assertion and two
+fixtures of the earlier sets were changed (`audit/response_round5.md`,
+Sect. 4). After the first author had approved a short Psi4 run, 13 more
+were added for the geometries of Psi4 scans
+(`tests/test_psi4_scan_geometry.py`; all 13 fail before that change:
+`audit/evidence/round6/psi4_geometry_tests_before.txt`), and the made-up
+Psi4 records of two fixtures were given geometries. In answer to the
+sixth round 99 were added (`tests/test_review_round7.py`; on a preserved
+copy of the candidate the reviewer had examined, 70 fail and 29 pass, and
+of the 70, 57 show behaviour and 13 a missing interface or message or a
+crash in place of a refusal: `audit/evidence/round7/tests_round7_on_candidate.txt`);
+no earlier test was changed in that step. The whole suite is 306
+tests; in a clone, where the Gaussian logs are absent, 302 run and four
+are skipped. The tests cover the cases
+they name; four times during the review a passing suite was followed by
+new counterexamples.
 The first fourteen are described next. Most are negative controls: they check that
 invalid input is refused or flagged (missing electronic energy, invalid
 symmetry numbers, scans that do not close or cannot determine the fit, a
@@ -223,9 +239,14 @@ atoms, dihedral, step, charge, multiplicity, saddle-search flag, rotating
 top, constraint lists, optimiser options, supplied Hessian or starting
 structure differ from the request, or whose stored points are more than
 requested or fail a check of each point (angle, finite energy, finite
-coordinates of every atom, relative energies that follow from the point
-energies). The check of each point was added after the reviewer's fourth
-round and has not been retested by it (MANUSCRIPT 5.7). The
+coordinates of every atom, and relative energies that follow from the
+point energies when the file has them; when it does not, they are rebuilt
+in the record returned). The constraint lists are compared after sorting,
+so a constraint given twice differs from one given once. These checks show
+that a file is well formed, not that a stored point had converged or sits
+at the angle of its label. The reviewer confirmed the check of each point
+in its fifth round, and the handling of a missing list of relative
+energies, changed afterwards, in its sixth (MANUSCRIPT 5.7). The
 continuation is exercised in the tests with a stub in place of the
 optimiser; no electronic-structure job was run for that. Thread count
 and memory are not compared.

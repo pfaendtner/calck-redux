@@ -1,0 +1,165 @@
+tests/test_review_round7.py (99 tests) run against the preserved copy of the 0.4.0 candidate the reviewer
+examined in its sixth round (the tree of ../round6/end_state.txt, with the local Gaussian logs).
+Result: 70 failed, 29 passed.  On the corrected tree: 99 passed.
+
+Classification of the 70 failures by the respondent: 57 show behaviour (input accepted that should
+be refused, a wrong or non-finite number, a calculation that would have started, or valid input refused);
+13 do not, and are marked with the reason.  The 29 that pass are positive controls and cases the
+candidate already handled.
+
+behaviour      test_gaussian_point_energy_belongs_to_its_final_geometry
+behaviour      test_gaussian_mp2_scan_uses_the_correlated_energy_of_the_final_geometry
+behaviour      test_gaussian_every_scan_geometry_is_complete_finite_and_of_the_same_atoms[NaN outside the dihedral]
+behaviour      test_gaussian_every_scan_geometry_is_complete_finite_and_of_the_same_atoms[another element]
+behaviour      test_gaussian_every_scan_geometry_is_complete_finite_and_of_the_same_atoms[two atoms exchanged]
+behaviour      test_gaussian_missing_charge_and_multiplicity_are_not_assumed
+behaviour      test_gaussian_termination_is_a_termination_line_not_a_phrase
+behaviour      test_gaussian_frequency_job_must_end_normally_also_for_the_g16_command
+NOT BEHAVIOUR  test_scan_with_an_undefined_dihedral_is_refused_for_both_programs
+               -> refused on the candidate too, for another stated reason (the angle was read as 0 and found off the grid); the defect itself, 0.0 returned for an undefined angle, is shown in chk7_before.out
+behaviour      test_seven_equal_steps_are_written_and_read_consistently
+NOT BEHAVIOUR  test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[nan]
+               -> message only: refused, with another message
+behaviour      test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[inf]
+NOT BEHAVIOUR  test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[0.0]
+               -> crash instead of a stated refusal (ZeroDivisionError); no result was produced
+behaviour      test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[-30.0]
+behaviour      test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[50.0]
+behaviour      test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[0.01]
+behaviour      test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[True]
+NOT BEHAVIOUR  test_a_scan_step_that_cannot_be_used_is_refused_before_anything_is_prepared[30]
+               -> crash instead of a stated refusal (TypeError; the value is the text '30'); no result was produced
+behaviour      test_a_nan_step_does_not_pass_as_the_step_of_a_stored_entry
+behaviour      test_unsupported_energy_type_is_refused
+behaviour      test_real_gaussian_log_with_one_final_energy_line_removed
+behaviour      test_duplicate_frequency_does_not_hide_an_equally_good_different_one
+NOT BEHAVIOUR  test_ambiguity_decision_agrees_with_an_exhaustive_reference
+               -> missing interface: assign.choose_modes did not exist (ImportError)
+NOT BEHAVIOUR  test_ambiguity_tolerance_is_applied_on_both_sides
+               -> missing interface: assign.choose_modes did not exist (ImportError)
+NOT BEHAVIOUR  test_ambiguity_decision_stays_cheap_for_many_degenerate_modes
+               -> missing interface: assign.choose_modes did not exist (ImportError)
+behaviour      test_rotating_group_given_in_metadata_is_refused
+behaviour      test_record_relabelled_as_verified_does_not_remove_the_need_for_consent
+behaviour      test_removed_warning_comes_back_on_lookup
+NOT BEHAVIOUR  test_cached_lookup_equals_fresh_collection[partial]
+               -> message wording: the cached and the fresh message said the same thing in different words
+behaviour      test_unknown_metadata_field_of_a_rotor_is_refused
+behaviour      test_unknown_scale_request_is_refused[atuo]
+behaviour      test_unknown_scale_request_is_refused[]
+behaviour      test_unknown_scale_request_is_refused[None]
+behaviour      test_unknown_scale_request_is_refused[True]
+behaviour      test_unknown_scale_request_is_refused[B3LYP-CBSB7]
+behaviour      test_numbers_in_records_must_be_numbers_before_any_conversion[text coordinate]
+behaviour      test_numbers_in_records_must_be_numbers_before_any_conversion[text scan coordinate]
+behaviour      test_numbers_in_records_must_be_numbers_before_any_conversion[text in meta coordinates]
+behaviour      test_true_is_not_the_coordinate_one
+behaviour      test_external_symmetry_number_must_be_a_whole_number[2.9]
+behaviour      test_external_symmetry_number_must_be_a_whole_number[2.0]
+behaviour      test_external_symmetry_number_must_be_a_whole_number[True]
+behaviour      test_external_symmetry_number_must_be_a_whole_number[2]
+behaviour      test_external_symmetry_number_must_be_a_whole_number[0]
+behaviour      test_external_symmetry_number_must_be_a_whole_number[-1]
+NOT BEHAVIOUR  test_external_symmetry_number_must_be_a_whole_number[nan]
+               -> message only: refused, with another message
+behaviour      test_incomplete_vibrational_record_is_refused
+behaviour      test_atoms_and_linear_molecules_have_their_own_counts
+behaviour      test_reduced_moment_of_a_rotor_must_be_a_positive_number[True]
+NOT BEHAVIOUR  test_reduced_moment_of_a_rotor_must_be_a_positive_number[5.0]
+               -> crash instead of a stated refusal (TypeError; the value is the text '5.0'); no result was produced
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[1e-312]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[30]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[299.9]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[300.1]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[600]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[699.9]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[700.1]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[709]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[710]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[730]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[745]
+behaviour      test_harmonic_oscillator_against_high_precision_arithmetic[746]
+behaviour      test_harmonic_oscillator_beyond_representability_returns_the_limit[1e+155]
+behaviour      test_harmonic_oscillator_beyond_representability_returns_the_limit[1e+300]
+behaviour      test_harmonic_oscillator_ln_q_where_q_itself_cannot_be_held
+behaviour      test_smiles_run_does_not_start_psi4_in_a_gaussian_entry
+behaviour      test_backend_refuses_a_gaussian_entry_itself
+NOT BEHAVIOUR  test_rxn_says_what_it_will_do_before_it_starts_a_calculation
+               -> missing feature: no plan lines and no --plan
+NOT BEHAVIOUR  test_psi4_interruption_and_resume
+               -> message only: nothing was started on the candidate either; the message did not name the command that resumes
+NOT BEHAVIOUR  test_status_is_shown_as_record_checks_passed
+               -> missing message: the wording did not exist
+
+One line per failure as pytest reported it (--tb=line; temporary directories replaced by <tmp>):
+
+tests/test_review_round7.py:73: AssertionError: ({}, ['external symmetry number 1 used; the geometry alone suggests 6'])
+tests/test_review_round7.py:146: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:73: AssertionError: ({}, ['external symmetry number 1 used; the geometry alone suggests 6'])
+tests/test_review_round7.py:73: AssertionError: ({}, ['external symmetry number 1 used; the geometry alone suggests 6'])
+tests/test_review_round7.py:73: AssertionError: ({}, ['external symmetry number 1 used; the geometry alone suggests 6'])
+tests/test_review_round7.py:189: assert 1 is None
+tests/test_review_round7.py:203: AssertionError: ['external symmetry number 1 used; the geometry alone suggests 6']
+tests/test_review_round7.py:224: Failed: DID NOT RAISE SystemExit
+tests/test_review_round7.py:75: AssertionError: ({}, ['psi4_scan1.json: the measured dihedral is not on the grid of its labels: point 13 is 180.000 deg from the first, its label says 0 deg (largest deviation 180.000 deg, limit 0.05): t
+tests/test_review_round7.py:268: AssertionError: ('g16', ['ethane_scan1.log: 7 steps of 51.4286 deg are not one full turn: the entry is not used'])
+tests/test_review_round7.py:279: AssertionError: Regex pattern did not match.
+tests/test_review_round7.py:279: Failed: DID NOT RAISE ValueError
+src/hr1d/gaussian.py:290: ZeroDivisionError: float division by zero
+tests/test_review_round7.py:279: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:279: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:279: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:279: Failed: DID NOT RAISE ValueError
+src/hr1d/gaussian.py:290: TypeError: unsupported operand type(s) for /: 'float' and 'str'
+tests/test_review_round7.py:290: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:301: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:73: AssertionError: ({}, ['rotor 4-3: best matching mode (87.5 cm-1) has squared overlap 0.30 only; the torsion is mixed with other motions'])
+tests/test_review_round7.py:379: AssertionError: (2e-10, ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.33 only; the torsion is mixed with other motions'])
+tests/test_review_round7.py:430: ImportError: cannot import name 'choose_modes' from 'hr1d.assign' (src/hr1d/assign.py)
+tests/test_review_round7.py:457: ImportError: cannot import name 'choose_modes' from 'hr1d.assign' (src/hr1d/assign.py)
+tests/test_review_round7.py:472: ImportError: cannot import name 'choose_modes' from 'hr1d.assign' (src/hr1d/assign.py)
+tests/test_review_round7.py:523: AssertionError: []
+tests/test_review_round7.py:551: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:570: AssertionError: []
+tests/test_review_round7.py:635: AssertionError: (['propane: incomplete: rotor C2-C3 is treated as a harmonic oscillator (no usable scan)'], ['rotor C2-C3: no usable scan; left harmonic'])
+tests/test_review_round7.py:73: AssertionError: ({}, [])
+tests/test_review_round7.py:669: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:669: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:669: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:669: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:669: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:73: AssertionError: ({}, [])
+tests/test_review_round7.py:73: AssertionError: ({}, [])
+tests/test_review_round7.py:73: AssertionError: ({}, [])
+tests/test_review_round7.py:741: AssertionError: assert []
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: Failed: DID NOT RAISE ValueError
+tests/test_review_round7.py:764: AssertionError: Regex pattern did not match.
+tests/test_review_round7.py:73: AssertionError: ({}, [])
+tests/test_review_round7.py:813: AssertionError: assert {'label': 'O=C=O (B3LYP/CBSB7)', 'symbols': ['O', 'C', 'O'], 'coords': [[0.0, 0.0, 0.0], [0.0, 0.0, 1.16], [0.0, 0.0, -1.16]], 'frequencies': [667.0, 1333.0, 2349.0], ...} is None
+tests/test_review_round7.py:821: Failed: DID NOT RAISE ValueError
+src/hr1d/species.py:91: TypeError: ufunc 'isfinite' not supported for the input types, and the inputs could not be safely coerced to any supported types according to the casting rule ''safe''
+tests/test_review_round7.py:856: AssertionError: assert np.False_
+tests/test_review_round7.py:857: AssertionError: ('30', 9.370282327835882e-14, 9.357622968840613e-14)
+tests/test_review_round7.py:857: AssertionError: ('299.9', 0.0, 5.689641166240468e-131)
+tests/test_review_round7.py:857: AssertionError: ('300.1', 0.0, 4.658284196779334e-131)
+tests/test_review_round7.py:857: AssertionError: ('600', 0.0, 2.6503965530043108e-261)
+tests/test_review_round7.py:857: AssertionError: ('699.9', 0.0, 1.0896627777796162e-304)
+tests/test_review_round7.py:857: AssertionError: ('700.1', 0.0, 8.921404266525102e-305)
+tests/test_review_round7.py:857: AssertionError: ('709', 0.0, 1.216780750623423e-308)
+tests/test_review_round7.py:857: AssertionError: ('710', 0.0, 9.086824834494694e-309)
+tests/test_review_round7.py:857: AssertionError: ('730', 1.3402572855e-314, 1.340257039e-314)
+tests/test_review_round7.py:857: AssertionError: ('745', 7.32e-321, 4.185e-321)
+tests/test_review_round7.py:857: AssertionError: ('746', 0.0, 1.54e-321)
+tests/test_review_round7.py:872: assert (0.0 == 0.0 and nan == 0.0)
+tests/test_review_round7.py:872: assert (0.0 == 0.0 and nan == 0.0)
+tests/test_review_round7.py:881: assert inf == 718.40655 ± 1.0e-05
+tests/test_review_round7.py:898: AssertionError: assert (1 not in (0, None) and [('/private/v...2H6_c5a976',)] == []
+src/hr1d/psi4_backend.py:25: AttributeError: module 'psi4' has no attribute 'core'
+tests/test_review_round7.py:926: AssertionError: ('psi4', '')
+tests/test_review_round7.py:957: AssertionError: ['rotor C2-C3: no usable scan', 'CCC: inputs are in <tmp>/test_psi4_interruption_and_res0/propane']
+tests/test_review_round7.py:976: AssertionError: assert 'record checks passed' in ('wrote <tmp>/test_status_is_shown_as_record0/ethane/species.json (1 hindered rotor(s))\n' + '')

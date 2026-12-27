@@ -1,0 +1,2 @@
+Whole suite, final tree of round 6 (version 0.4.0, with the Psi4 scan geometries), local Gaussian logs present:
+207 passed

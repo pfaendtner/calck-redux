@@ -3,8 +3,11 @@
 This file records an independent review of this repository and what was
 done about it. **The review is in progress.** The corrections made after
 the reviewer's fourth round are committed as version 0.3.0 (the commit
-after `41b1f09`, pushed on the first author's decision before the
-reviewer's retest) and have not been retested by the reviewer. Nothing here should be read as "audited
+after `41b1f09`) and were retested in its fifth round. The corrections
+after the fifth round (the first 0.4.0 candidate, uncommitted) were
+retested in its sixth round and not accepted for release. The corrections
+after the sixth round (the same version number, uncommitted) have not
+been retested by the reviewer. Nothing here should be read as "audited
 and passed".
 
 From the fourth round on, two assessments are kept apart, at the
@@ -51,7 +54,11 @@ PDFs. Whether to publish them, or a portable subset, is undecided.
 | 8 | 26 Dec | the checkout with the patch: HEAD `41b1f09`, 22 modified and 21 untracked paths; hashes and modes of 1,256 files recorded by the reviewer (local logs included; `play/`, git metadata and caches left out) | Round 4 review (`independent_audit/round4_reply.md`). Confirmed: 66 tests (65 and one skipped without logs); 19 of the 21 round-4 controls fail on its round-3 snapshot; two regeneration passes with every example file and value identical; 510 inertia comparisons; 134 reporting cells; the gate's exit statuses. F1 stays closed. Most round-3 cases fixed. Three issues before the package is relied on for new data: a rebuilt library species can carry a false description of its source; a scan can be continued from a non-finite point; equally good mode assignments give different entropies with the order of the list, and the scan unit broke a positional constructor call. Further cases in its Sects. 2–4 and 6; document points in its Sect. 5. The difference in the free-rotor control explained (onefold against threefold cosine). Decision: major revision for general software claims; substantial partial reproduction of the paper. |
 | 9 | 26 Dec | working tree on `41b1f09`, uncommitted | Response to round 4. Instruction: work in the checkout, record its state first, test each finding as a claim, write failing tests before the corrections, keep the physical model, defaults, inertia definitions, two-axis option and stored results; no new electronic structure, installs, external services, commits or pushes. Response: `audit/response_round4.md`. |
 | 9a | 26 Dec | → version 0.3.0, the commit after `41b1f09` | The first author read the response and decided: version 0.3.0 with the migration table of the response; refusal of an ambiguous pairing of modes; legacy Psi4 libraries accepted only on explicit request and marked; commit and push now, before the retest; the transition-state Hessian computation left open and set aside. The commit holds the corrections of rounds 2 to 4 of the review, which until then existed only as an uncommitted working tree. |
-| 10 | pending | — | Reviewer's retest of step 9, on the committed version. |
+| 10 | 27 Dec | `8bbe6cd` (version 0.3.0), in the reviewer's own copies | Round 5 review (`independent_audit/round5_reply.md` in the reviewer's audit directory). Confirmed: 106 tests, the 40 new controls, two regeneration passes, 510 inertia comparisons, 134 reporting cells, stored data and results unchanged; most round-4 software findings resolved. Not confirmed: the library's validation. Three new cases ended in a species marked verified (Gaussian scan with a repeated block; frequency record without normal modes; build record with its reasons removed), with further qualifications on non-finite values, backends, cache hits, digests, scan restart, the harmonic oscillator at extreme arguments, the gate, the meaning of `mode`, and the text. Decision: archived workflow passes; library validation to be revised before automatic collection is relied on for new data; reproduction assessment unchanged. |
+| 11 | 27 Dec | working tree on `8bbe6cd`, uncommitted; identified by `audit/evidence/round6/end_state.txt` | Response to round 5. Instruction: record the state, test each finding as a claim, write failing tests first, correct software and text locally, no electronic structure, no commit or push; the constrained transition-state Hessian question is settled as a stated limitation. All software findings reproduced; 88 tests (60 fail on 0.3.0), then the corrections; provenance schema 3. Record: `audit/response_round5.md`. |
+| 12 | 27 Dec | the working tree of step 11, in the reviewer's own copies | Round 6 review (`independent_audit/round6_reply.md` in the reviewer's audit directory). Confirmed: 207 tests under default and single-thread settings (204 and three skipped without the local logs), two regeneration passes, the value comparisons of step 11, the scan-angle limits on both sides of 0.05°, schema 3 with rebuild or refusal of schema 2. The thread-dependent differences isolated to the `eigvalsh` call. Not accepted for release: three new cases ended in a species marked verified (below). The reproduction assessment is unchanged and kept apart. |
+| 13 | 27 Dec | working tree on `8bbe6cd`, uncommitted, version number kept at 0.4.0; identified by `audit/evidence/round7/end_state.txt` | Response to round 6. Instruction: record the state, reproduce each finding before changing code, tests first and run against a preserved copy of the candidate, no electronic structure, no installation, no commit or push, version 0.4.0 retained; nothing designed for the first author's own user test. All findings tested reproduced; 99 tests (70 fail on the candidate), then the corrections. Record: `audit/response_round6.md`. |
+| 14 | pending | — | Reviewer's seventh round, as an acceptance review against the finite list of `audit/response_round6.md`, Sect. 11. |
 
 The reviewer's local file digests support change detection between its
 rounds. They do not authenticate times independently and are not a public
@@ -199,7 +206,7 @@ of the corrections in this section has been retested by the reviewer.
 | Modes | List reversed in place leaves a stale assignment | Reproduced (`chk5.py` C) | Assignment made again when the list or a rotor's request changes |
 | API | `scan_unit` shifted the positional arguments of `Rotor` | Reproduced | Old order restored; new fields after it; working storage out of the initialiser |
 | Numerics | Non-numeric frequencies dropped on reading; `harmonic_oscillator` and `wigner` return NaN | Reproduced | Validated first; only a finite negative entry (the imaginary mode) is left out |
-| Numerics | S of a rotor wrong at a shift of 745 kT, before the refusal at 746 | Reproduced: 4.841997 against 3.454317 (`chk5.py` A) | Computed from relative levels and central moments; 14 of 581 stored example values change in the last binary digit |
+| Numerics | S of a rotor wrong at a shift of 745 kT, before the refusal at 746 | Reproduced: 4.841997 against 3.454317 (`chk5.py` A) | Computed from relative levels and central moments; 14 of 581 stored example values change by at most 7.1 × 10⁻¹⁵ (first described as "in the last binary digit", which round 5 showed to be wrong) |
 | Numerics | Near a tie the I(2,2) warning names the wrong value | Reproduced (`chk5.py` D) | Message built from the branch that chose the axis; value unchanged |
 | Labels | Kp given a pressure unit | Agreed | "dimensionless (p0 = … bar)" |
 | Envelope | Same interior angle missing in both scans, a 0.4° displacement and a short energy vector accepted (false gap +3.945003); forward-only fallback if the reverse file is absent | Reproduced (`chk5.py` E) | Complete expected grid required; the reverse record is required for the published row |
@@ -270,9 +277,97 @@ Negative results kept: the failing replay of `41b1f09`; `chk1.out` and
 `chk2.out` as records of the audited code, including the flawed count in
 `chk1.py`, which is left as it was.
 
+## Round 5: the reviewer's retest of 0.3.0, and the response to it
+
+Evidence of the response: `audit/response_round5.md` (one row per
+subclaim), `tests/test_review_round6.py` (written first),
+`audit/checks/chk6.py` with its output before and after, and
+`audit/evidence/round6/`. The reviewer retested this section in its sixth
+round: most of it was confirmed, and the three cases of the next section
+were not caught.
+
+| Area | Reviewer's round-5 statement | Respondent's test | Outcome in step 11 |
+|---|---|---|---|
+| Library, case A | A Gaussian scan with its 60° block replaced by a copy of the 30° block is marked verified; S of C 92.935587 instead of 92.995182. A scan cut after its last point also passes | Reproduced exactly on the local logs (measured deviation 30.0002°; stored scans at most 0.00025253°, corrected in step 13 from "0.00025°", which was slightly low) | Dihedral measured in every printed geometry and compared with the requested grid (0.05°); own geometry and energy for every point; normal termination after the last point. Off the grid: refused. Unfinished: not used |
+| Library, case B | Frequency record without normal modes: verified, rotor replaces no oscillator, no warning on reuse; S(300) 58.672011 against 57.247259 | Reproduced exactly | Not built. A mode may be named in `meta.json` (entry then unverified) or the rotor left harmonic on request (partial). An assignment the modes leave open is treated the same; one they contradict is refused |
+| Library, case C | Unverified record with its reasons emptied is served without acceptance | Reproduced | The status must follow from the lists; a record that contradicts itself is not used |
+| Library, L1, L5 | A step or an energy that is not a number passes the comparisons | Reproduced (a three-point scan verified; NaN energy written to a species) | Every value checked to be a finite number of the right type before it is compared |
+| Library, L2, L3 | A scan supplied later and records of the other program added later are not noticed at a lookup; an unknown backend is read as Psi4 | Reproduced | Records re-examined at every lookup; added sources lead to a rebuild; foreign records and unknown backends are refused |
+| Library, L8 | Empty text accepted as a file hash | Reproduced | 64 hexadecimal digits required; record, metadata and species file checked against one another |
+| Scans, S2, S4 | A missing list of relative energies is accepted; constraints are compared as sorted lists, not sets | Reproduced | The list is derived data: checked when present, rebuilt in the returned record when absent. Behaviour of the comparison kept; text corrected |
+| Modes | `mode` counts real frequencies only | Reproduced | Kept; documented with an example and stated in the error message |
+| Numerics | Harmonic oscillator: S infinite at hν/kT = 10⁻¹⁷, Cv zero at 400; `True` accepted as a frequency | Reproduced | Stable expressions outside ln 2 ≤ x < 300, unchanged inside; Booleans refused. 4 of 581 stored example values change by 2.8 × 10⁻¹⁴ |
+| Numerics | The 14 changed values of round 5 are not "in the last binary digit", and their number depends on thread settings (14 by default, 12 with one thread) | Confirmed exactly. In addition: the same code differs between the two settings in 156 of 581 values, by up to 1.7 × 10⁻¹², all of them values with rotor levels | Text corrected; table in the response |
+| Gate | Any text can stand for a digest | Reproduced | SHA-256 format required |
+| Documents | The points of its Sect. 7 | Read against the files | Text corrected; list in the response |
+
+Changed in step 11 that was not asked for: provenance schema 3 (records of
+0.3.0 are rebuilt from their sources or refused); all warnings of a build
+are stored and repeated at a lookup; `hr1d g16` stops on a damaged or
+unfinished scan. Nothing in the physical model, the defaults or the stored
+data. Earlier tests changed: one assertion and two fixtures, listed with
+reasons in the response (Sect. 4).
+
+Errors of the respondent found by the reviewer in round 5: the statement
+that no contradiction can pass the library; "in the last binary digit";
+"differs only in timing"; the energy-zero statement; 0.57 for 0.5645; the
+attribution of its own fixture failure and the "each is a failing test"
+claim in `MANUSCRIPT.md` Sect. 9.4; an incomplete migration note.
+
+## Round 6: the reviewer's retest of the first 0.4.0 candidate, and the response to it
+
+Evidence of the response: `audit/response_round6.md` (one row per
+finding), `tests/test_review_round7.py` (written first and run against a
+preserved copy of the candidate), `audit/checks/chk7.py` with its output
+before and after, `audit/checks/chk7_migrate.py`, and
+`audit/evidence/round7/`. **None of the corrections in this section has
+been retested by the reviewer.** Numbers in the second column are the
+reviewer's; "reproduced" means the respondent obtained the same number
+with its own script on its preserved copy of the candidate.
+
+| Area | Reviewer's round-6 statement | Respondent's test | Outcome in step 13 |
+|---|---|---|---|
+| Gaussian scan, high priority | With the final SCF line of one point removed from a real scan of C, the energy of an earlier optimisation step is used: S(298.15) 92.995217 instead of 92.995182, verified | Reproduced exactly on the local log | Each optimisation step read as a unit; exactly one energy at the final geometry; otherwise the scan is not used. SCF and MP2 energies only; other correlated methods refused |
+| Gaussian scan | Only the first point's atom list is checked; a truncated or non-finite later geometry passes; a missing charge and multiplicity become 0 and 1; the words "Normal termination" anywhere count as a termination | Reproduced | Every geometry checked for count, elements, order and finite values; charge and multiplicity kept as missing (entry unverified); Gaussian's own termination line required |
+| Both readers | An undefined dihedral (outer atom on the axis) is read as 0° | Reproduced | No value is returned; the scan is refused |
+| Gaussian scan | Seven intervals (`step=360/7`) are written as 51.4286 and the reader refuses the result | Reproduced | The printed increment is recognised as the rounding of 360/n; steps must divide 360 and lie between 1° and 120°, checked at preparation |
+| Modes, high priority | Overlaps of one third at 300, 300 and 494 cm⁻¹: verified with 300 removed; modes 1 and 3 by hand both verified (S(300) 57.691340 and 58.436865) | Reproduced, with a control that needs no rounding accident (the first version of the control passed on the old code for the wrong reason) | A choice is open if any removed frequency can be removed fewer times at equal cost; exact, checked against enumeration on 2,000 problems; one assignment problem per removed frequency |
+| Library, high priority | `"top": [2, 6]` added to a rotor after the build: lookup keeps I = 1.5862 (S(300) 57.247259), a fresh build uses 0.7715 (56.698208), both verified | Reproduced exactly | `top` is not a field of a library entry; unknown fields of an entry or a rotor are refused by name |
+| Library | A record edited to say "verified" is served without consent; a deleted warning is not repeated | Reproduced | With all sources present a lookup rebuilds in memory and uses the stored files only if identical; without them the entry stands on its record and the lookup says so |
+| Types and completeness | Text and Boolean coordinates accepted; `sigma_ext` 2.9 written as 2 (S(300) 59.430426, verified); one frequency of 18 verified (54.104613); a step of "not a number" served from the cache; `atuo` means no scaling | Reproduced. The Boolean-coordinate control was replaced by one that shows the changed geometry | Values checked before conversion; whole symmetry numbers; 3N − 6 or 3N − 5 vibrations required; unknown scale refused; step checked at lookup |
+| Oscillator | Thermal energy zero at x = 710, S and Cv zero at 746, Cv not a number at 10¹⁵⁵, ln q infinite at 10⁻³¹²; small ln q lost without ZPE; `Rotor(inertia=True)` computes | Reproduced (the rotor case with another potential than the reviewer's, hence another q) | Tails from e^(−x/2); ln q computed directly where q is not informative; 420-digit reference; bit-identical on ln 2 ≤ x < 300 with ZPE; Boolean and text moments refused |
+| Commands | `hr1d g16` writes a species when the frequency job did not end normally; `smiles run` can start Psi4 in a Gaussian entry; no display of effective settings and rotors before a calculation | Reproduced | Refused; refused in the command and in the backend; `# plan:` lines and `--plan` |
+| Documentation for a new user | README does not serve as the single starting document (order of defaults and first calculation, scaling disabled by the example's basis, where `--skip-rotors` applies, resuming, legacy records, meaning of "verified") | Read against the files; agreed | README rewritten from "Install" to "If something stops"; status shown as "record checks passed" |
+| Migration table and text | The points of its Sect. 5 | Each rerun on copies of 0.2.0, 0.3.0, the candidate and the corrected tree (`chk7_migrate.py`) | Table replaced (`audit/response_round6.md`, Sect. 8); text corrected |
+
+Changed in step 13 that was not asked for in those words: a closed list
+of fields for `meta.json` (the request was to decide about `top` and to
+pass an explicit list); the refusal of Gaussian energies other than SCF
+and MP2 (the request was to cover SCF and correlated records; only MP2
+was implemented, see the response, Sect. 5); the lower limit of 1° for a
+scan step. Nothing in the physical model, the defaults, the three inertia
+definitions, the two-axis option or the stored data. No earlier test,
+fixture or assertion was changed.
+
+Errors of the respondent found by the reviewer in round 6: "at most
+0.00025°" for 0.00025253°, and the attribution of those deviations to
+coordinate printing; the statement that the entropy of the oscillator at
+large x had been right before, against its own table at x = 720; a
+reference series called independent that used the same exponential; too
+low a count of the test failures that show no behaviour; "every number"
+in `MANUSCRIPT.md` Sect. 5.6; "first match" in the migration table and
+its omissions; "independently" for the Table 3 inversion in Sect. 9.3;
+the claim that `examples/` was unchanged, which did not hold for
+`examples/04_gaussian_and_smiles.md`; the word "Deferred" left in the
+settled F6 entry; and promises in Sect. 5.7 and in this file about value
+types, repeated warnings and the agreement of a lookup with a fresh
+build that the code did not keep. Credit to the reviewer: the isolation
+of the thread-dependent differences to the boundary of the `eigvalsh`
+call.
+
 ## Open
 
-Divided as the first author asked after round 4. Software matters can be
+Divided as the first author asked after round 4, and updated after round 6. Software matters can be
 acted on; several of the scientific ones cannot be settled without the
 2007 records.
 
@@ -282,9 +377,29 @@ acted on; several of the scientific ones cannot be settled without the
 
 | Item | State |
 |---|---|
-| Everything changed in step 9 | Untested by the reviewer |
+| Everything changed in step 13 | Untested by the reviewer |
+| Step 11 | Retested in round 6; the three cases it missed and the further findings are answered in step 13 |
+| Known defects that would give a wrong result without a message, or accept what should be refused | None known to the respondent, which is a statement about what it tested. The classification of what remains (A to D) is in `audit/response_round6.md`, Sect. 10 |
+
+**B (software). Documented limitations** (`audit/response_round6.md`, Sect. 10; `MANUSCRIPT.md` Sect. 5.7)
+
+| Item | State |
+|---|---|
+| Angles of a Psi4 scan | Measured from version 0.4.0 on, as for Gaussian (the backend stores the geometry of every point; one real run). Records written before 0.4.0 hold no geometries and make the entry unverified |
+| A Gaussian scan is not tied to the frequency job it followed | Gaussian logs carry no such link; level, state, dihedral, grid and measured angles are compared, and a first point far from the optimised structure gives a warning at every lookup |
+| A Gaussian scan made in the opposite direction to the entry's step | Refused by the library; only the standalone reader accepts a negative step |
+| Gaussian energies | SCF and MP2 only; a log of another correlated or composite method is refused |
+| `hr1d g16` on logs named by hand | Less strict than the library: no entry to compare with; an unmatched rotor is added with a warning; an incomplete set of frequencies gives a warning; no scaling by default |
+| Lookup without all source records | Stands on the stored record, with a message; the build cannot be repeated |
+| Cost of the search for an open choice of modes | One assignment problem per distinct frequency removed; not timed on very large molecules |
+| Reduced frequency analyses | Refused by the library (the full number of vibrations is required) |
+| Scan steps | 1° to 120°, dividing 360° |
+| Atoms through the Gaussian reader; convergence of the force-field minimisations; whole-number symmetry of a rotor in a hand-written species | Not supported or not checked |
+| Platform | Tested on macOS, Apple silicon only; a fresh installation was not part of the review |
+| Restart checks of the scan driver | Show a well-formed file, not convergence of a stored point |
+| Stereochemical and conformational identity of rotors | Not fully identified by connectivity and symmetry classes |
 | Aliases of basis sets and methods (6-31G* and 6-31G(d)) | Not recognised; such names count as different |
-| A Gaussian scan is not tied to the frequency job it followed | Gaussian logs carry no such link; level, state, dihedral and grid are compared |
+| Thread settings | Values agree to the last digit only between runs with the same settings |
 | Records forged together with their provenance file | Out of scope; hashes detect change, not intent |
 | Input paths not named in `MANUSCRIPT.md` Sect. 5.7 | Untested; the list there is what has been tested |
 
@@ -297,14 +412,22 @@ acted on; several of the scientific ones cannot be settled without the
 | Ambiguous pairing of a rotor with two modes | Decided 26 Dec: refused, as implemented |
 | Legacy Psi4 libraries | Decided 26 Dec: explicit acceptance with a permanent mark, as implemented |
 | Tie in I(2,2) | Named-top convention for an exact tie and both values reported, as implemented and as the reviewer recommends |
+| Version of the round-5 corrections | Decided 27 Dec: 0.4.0 (record schema and refusals change), with the migration table of `audit/response_round5.md` Sect. 6 |
+| Records of schema 2 (version 0.3.0) | Decided 27 Dec: rebuilt from their sources, refused without them, as implemented |
+| Commit and push of steps 11 and 13 | Open; nothing is committed |
+| Version of the round-6 corrections | Decided 27 Dec with the round-6 instructions: 0.4.0 is kept (the first candidate was never committed or released) |
+| Whether to proceed to the reviewer's final acceptance review | Open; recommended by the respondent on the conditions of `audit/response_round6.md`, Sect. 11 |
+| Measured dihedrals in new Psi4 scan records | Decided and done 27 Dec: the first author approved a short Psi4 run; the backend stores the geometry of every scan point and the library measures the angle (ethanol to ethene and water at B3LYP/6-31G(d), run again on 27 December 2026 with version 0.4.0: 2 scans, 26 stored geometries, largest deviation 0.0018 degrees; `audit/evidence/round6/psi4_real_run.txt`). Untested by the reviewer |
+| Test by the first author as an independent user | Planned, for his editorial: a case chosen by him and not told to either AI beforehand, from a fresh clone, following the README only. After the reviewer's retest and the commit |
+| Purpose of the two backends | Stated by the first author 27 Dec: the user chooses Psi4 or Gaussian; Psi4 is what the reproduction was computed with and the route for users without Gaussian; the Gaussian reader was an add-on at the end for people who have Gaussian on a cluster. Documents corrected (`audit/response_round5.md`, Sect. 12) |
 
 ### Scientific reproduction
 
-**B. Needs new computation (not run, not authorised)**
+**B. Stated limitations of the reproduction (computation not run and, for F6, not to be run)**
 
 | Item | What |
 |---|---|
-| F6 | The reviewer's specification: at each of the six final constrained transition-state geometries verify ∇E = λ∇g, remove rigid motions, project the mass-weighted Hessian of the Lagrangian, including the constraint-curvature term, into the space tangent to the constraint, and test for one robust negative mode aligned with the intended reaction; then follow the path in both directions. About 15 core-hours is the reviewer's planning figure for the Hessians alone. Deferred. |
+| F6 | Settled 26 Dec, confirmed 27 Dec: the first author has decided not to pursue this. The reviewed outputs show no final constrained Hessian analysis, so the saddle character of the six re-optimised geometries is not established; that is a stated limit of the reproduction, not a pending task and not a software defect. For the record, the reviewer's specification of what would have been needed: at each of the six final constrained transition-state geometries verify ∇E = λ∇g, remove rigid motions, project the mass-weighted Hessian of the Lagrangian, including the constraint-curvature term, into the space tangent to the constraint, and test for one robust negative mode aligned with the intended reaction; then follow the path in both directions. About 15 core-hours is the reviewer's planning figure for the Hessians alone. Not to be run. |
 | F5–F7 | Frequencies for the other conformers; multi-start, reversible HF/3-21G scans; full re-optimised TS profiles; independent 1° scans. |
 
 **C. Needs the 2007 records**
@@ -329,14 +452,14 @@ that a human has validated the work.
 
 | Item | Options |
 |---|---|
-| The F6 computation | Decided 26 Dec: not run; the claim about saddle character stays open and the matter is set aside. It is a stated limit of the reproduction (`MANUSCRIPT.md` Sects. 3.7 and 7), not a pending task |
+| The F6 computation | Settled: not pursued (decided 26 Dec, confirmed with the round-5 instructions on 27 Dec). The saddle character of the six geometries is not established; a stated limit of the reproduction (`MANUSCRIPT.md` Sects. 3.7 and 7), not a pending task and not a software defect |
 | A check by a human scientist of Figs. 4–7, the Table 1 caption, the Table 2 headings and a sample of residuals | Who and when; the reviewer asks that name, date, targets and disagreements be recorded |
 | Publication of the review files | None; this record only; or a portable subset (test cases, manifests, redacted output) without private logs, scratch trees, publisher files and page images |
 
 ## For the later description of the process
 
 The description is in `MANUSCRIPT.md`, Sect. 9 (updated after the
-reviewer's fourth round; to be updated again after its retest). Points to
+reviewer's sixth round; to be updated again after its retest). Points to
 keep:
 
 - The reviewer was a different model from a different vendor, in its own

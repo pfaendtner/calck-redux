@@ -34,6 +34,14 @@ minutes on a laptop):
 hr1d rxn "CCO>>C=C.O" --backend psi4 --method b3lyp --basis "6-31G(d)" --lib mylib --species -T 298.15 600
 ```
 
+That command starts a Psi4 calculation at once. With `--plan` added it
+only prints what it would do: the settings in effect, the rotors it
+found, and whether a calculation would start. The example's basis is not
+CBSB7, so no frequency scaling is applied; the defaults (B3LYP/CBSB7,
+30° steps, scaling only at that level, I(2,3), 1 bar) are in the README
+table "Defaults". The README section "Install" is the starting document
+for a new user; send people there and do not improvise a walkthrough.
+
 `hr1d` alone (`pip install -e .`) needs only NumPy and SciPy and runs no
 quantum chemistry: it reads Gaussian log files or scan tables that the user
 supplies. Usage guides: `README.md` (section "Use"), `examples/`, and
@@ -96,19 +104,34 @@ starting that.
   finished). `AUDIT.md` records the findings, who checked what, what was
   corrected and what is still open; `audit/` holds the responses, the
   checks and the evidence behind them. The reviewer's assessment after
-  four rounds has two parts, and they should be kept apart in any answer.
+  six rounds has two parts, and they should be kept apart in any answer.
   The reproduction: a substantial partial reproduction of the paper. The
-  software: verified for the stored example, the regeneration and the
-  reduced moments on the snapshots it tested; not shown to be generally
-  reliable. The corrections made after the fourth round have not been
+  software: the archived workflow passes (tests, regeneration, value
+  comparisons); not shown to be generally reliable; and the first 0.4.0
+  candidate was not accepted for release, because the molecular library
+  still marked as "verified" a Gaussian scan point whose energy came from
+  an earlier optimisation step, a replaced mode that the normal modes
+  left open, and an entry whose rotating group had been changed after the
+  build. The corrections made after the sixth round keep the version
+  number 0.4.0 (not committed when this was written) and have not been
   retested. Do not describe the paper as fully reproduced or the software
   as generally validated, and do not describe a correction as verified by
   the reviewer unless `AUDIT.md` says it was retested.
 - `MANUSCRIPT.md` Sect. 9 describes the review process; Sect. 5.7 lists
   what the software refuses, what it only warns about, which behaviour
   changed during the review, and what is still not checked. The tests
-  cover the cases listed there, not every invalid input; twice during the
-  review a passing suite was followed by new counterexamples.
+  cover the cases listed there, not every invalid input; four times
+  during the review a passing suite was followed by new counterexamples.
+- The saddle character of the six re-optimised transition-state
+  geometries (`MANUSCRIPT.md` Sect. 3.7) is not established: the reviewed
+  outputs show no final constrained Hessian analysis. The first author
+  decided not to pursue that calculation. Present it as a stated limit of
+  the reproduction, not as a pending task or a software defect.
+- Computed values agree to the last digit only between runs with the same
+  thread settings: default and single-thread runs of the same code differ
+  in 156 of 581 values of the stored example, by up to 1.7 × 10⁻¹²
+  (`audit/evidence/round6/values_compare.txt`). No printed digit is
+  affected. Do not describe such differences as "in the last bit".
 - `hr1d` computes four reduced moments. I(2,1), I(2,2) and I(2,3) follow
   the paper's text. The fourth, `n="2-two-axis"` or `hr1d inertia
   --two-axis`, was added during the review. It approximates the two
@@ -128,23 +151,65 @@ starting that.
   unit of a rotor scan (`unit`). Kp is dimensionless and printed with its
   standard pressure. A rotor may name the mode it replaces by position
   (`mode`); if its frequency fits two modes equally the input is refused.
+  The position is counted among the real frequencies only: with
+  frequencies [-400, 100, 200], `mode` 2 is the 200 cm⁻¹ mode.
+- Psi4 or Gaussian is the user's choice, and neither is the reference for
+  the other (`MANUSCRIPT.md` Sect. 5.6, stated by the first author). Psi4
+  is what the whole reproduction was computed with, is open source, and is
+  the route for anyone without Gaussian. Reading Gaussian output was added
+  at the end as an add-on, for people who have Gaussian on a cluster; it
+  was run end to end once. `--backend g16` is the default only because it
+  writes input files and starts no calculation. Do not present the
+  Gaussian route as the main one or the Psi4 route as a fallback, and do
+  not present either as equally tested: the library command with Psi4 was
+  run end to end on one reaction (ethanol to ethene and water), the
+  Gaussian route on one molecule and one reaction.
 - A library entry made by `hr1d smiles` or `hr1d rxn` carries a status in
   `species.provenance.json`: verified, partial (a rotor left harmonic;
   needs `--allow-missing` again) or unverified (records that do not name
   their own level of theory, as Psi4 records of earlier versions; needs
-  `--accept-unverified`). The source records are compared with the entry
-  before a species is built, and a contradiction is refused. The record
-  shows that files have not changed and that the records agree with the
-  entry in what they state. It cannot show that the calculation behind a
-  record was right. Recovery never starts a calculation. Pass such
-  messages on.
+  `--accept-unverified`; also a replaced mode given by hand in `meta.json`
+  that the normal modes do not confirm). The source records are compared
+  with the entry before a species is built and again at every lookup when
+  they are present, and a contradiction is refused. In the tree after
+  0.3.0 (record schema 3) "verified" means: the records state the entry's
+  level, charge, multiplicity, atoms, dihedrals and grid; every number is
+  finite; the frequency record holds all 3N − 6 (linear: 3N − 5)
+  vibrations; every scan geometry is complete and on the requested grid
+  within 0.05°, every scan energy was evaluated at the final geometry of
+  its point, and the scan finished; every rotor replaces exactly one
+  harmonic mode, and no other assignment that removes a different set of
+  frequencies fits the normal modes equally well. The software shows this
+  status as "record checks passed"; use those words, and say what is not
+  checked (conformer, convergence, method, rotor choice and symmetry
+  numbers). A scan off its grid is refused;
+  an unfinished scan or a rotor without an identifiable mode stops the
+  build unless the rotor is left harmonic on request. The same angle
+  check applies to Psi4 scans, whose records hold the geometry of every
+  point from version 0.4.0 on; a Psi4 scan record written before that has
+  no geometries and makes the entry unverified. The
+  record cannot show that the calculation behind a record was right.
+  When all source records are present, a lookup rebuilds the species in
+  memory and uses the stored files only if they are identical; when some
+  are absent it stands on the stored record and says so. `meta.json` has
+  a closed list of fields; an unknown one, such as `top` on a rotor, is
+  refused. Recovery never starts a calculation, and an interrupted Psi4
+  run is continued with `hr1d smiles run DIRECTORY`, not by repeating
+  `hr1d rxn`. The reasons for a partial or
+  unverified status and the warnings of the build are repeated at every
+  lookup. Pass such messages on.
 - On commit `41b1f09` or earlier (package version 0.2.0), `bash reproduce/run_all.sh` removes the
   electronic energy from `examples/data/species_C.json`, and `hr1d
   reaction` then gives a wrong ΔH and ΔG without an error (`AUDIT.md`,
   F1). Check which commit and version the person is on before they run
-  it. Version 0.3.0, the commit after `41b1f09`, holds the corrections of
-  all four review rounds; it also stops some input that 0.2.0 accepted
-  (migration table: `audit/response_round4.md`, Sect. 6). The trees the
+  it. Version 0.3.0, the commit after `41b1f09` (`8bbe6cd`), holds the
+  corrections of the first four review rounds; it also stops some input
+  that 0.2.0 accepted (migration table with 0.2.0 as baseline:
+  `audit/response_round5.md`, Sect. 6). The corrections of the fifth
+  and sixth rounds are version 0.4.0 (decided by the first author on
+  27 December 2026): record schema 3, and further input that 0.3.0
+  accepted is refused (migration table: `audit/response_round6.md`,
+  Sect. 8, which replaces the earlier one). The trees the
   reviewer examined in rounds 3 and 4 were uncommitted states between the
   two and are identified by the reviewer's file hashes, not by a commit.
 - `PROGRESS.md` is the record of the process. The conversations between the
@@ -171,6 +236,11 @@ starting that.
   choice is I(2,3). Check which one is in use before comparing numbers.
 - Frequency scale factors differ by property (Scott and Radom); see
   `reproduce/paper_values.py` and the `scale` entry of a species file.
+- `hr1d g16` (logs named by hand) is less strict than the library: it
+  applies no frequency scaling unless asked, adds an unmatched rotor as an
+  extra mode with a warning, and has no entry to compare the logs with.
+  Only SCF and MP2 energies are read from Gaussian logs.
+- `--skip-rotors` belongs to `hr1d smiles prepare`, not to `hr1d rxn`.
 - A warning from `hr1d` (low mode overlap, a scan that finds a lower
   conformer, a scan that does not close) is information for the user. Pass
   it on; do not suppress it.

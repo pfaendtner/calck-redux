@@ -1,0 +1,43 @@
+Stored files after the round-6 corrections
+git status --short -- data examples results experiments resources (empty = unchanged):
+(end)
+
+Regenerated copy (two passes of reproduce/run_all.sh, see f1_replay.txt) against the checkout:
+Files results/tables/grid_convergence.md and <copy>/results/tables/grid_convergence.md differ
+(files only in the checkout, i.e. git-ignored local logs and checkpoints, are not listed)
+
+diff of results/tables/grid_convergence.md (checkout < > regenerated copy):
+4,8c4,8
+< | 4-3 | 101 | not converged (ValueError) | — | 0.000 |
+< | 4-3 | 201 | not converged (ValueError) | — | 0.001 |
+< | 4-3 | 501 | 1.8e-12 | 6.9e-13 | 0.016 |
+< | 4-3 | 1001 | 1.2e-11 | 2.4e-12 | 0.052 |
+< | 4-3 | 2001 | 3.5e-11 | 8.1e-12 | 0.227 |
+---
+> | 4-3 | 101 | not converged (ValueError) | — | 0.001 |
+> | 4-3 | 201 | not converged (ValueError) | — | 0.002 |
+> | 4-3 | 501 | 1.8e-12 | 6.9e-13 | 0.019 |
+> | 4-3 | 1001 | 1.2e-11 | 2.4e-12 | 0.076 |
+> | 4-3 | 2001 | 3.5e-11 | 8.1e-12 | 0.409 |
+10c10
+< | 2-3 | 101 | not converged (ValueError) | — | 0.000 |
+---
+> | 2-3 | 101 | not converged (ValueError) | — | 0.001 |
+12,14c12,14
+< | 2-3 | 501 | 1.8e-12 | 3.6e-13 | 0.016 |
+< | 2-3 | 1001 | 7.5e-12 | 2.3e-12 | 0.055 |
+< | 2-3 | 2001 | 2.9e-10 | 3.8e-11 | 0.220 |
+---
+> | 2-3 | 501 | 1.8e-12 | 3.6e-13 | 0.020 |
+> | 2-3 | 1001 | 7.5e-12 | 2.3e-12 | 0.079 |
+> | 2-3 | 2001 | 2.9e-10 | 3.8e-11 | 0.372 |
+17,20c17,20
+< | 4-5 | 201 | 3.0e-13 | 1.6e-13 | 0.001 |
+< | 4-5 | 501 | 6.2e-12 | 1.6e-12 | 0.016 |
+< | 4-5 | 1001 | 9.3e-12 | 6.2e-12 | 0.053 |
+< | 4-5 | 2001 | 1.3e-10 | 6.2e-11 | 0.232 |
+---
+> | 4-5 | 201 | 3.0e-13 | 1.6e-13 | 0.002 |
+> | 4-5 | 501 | 6.2e-12 | 1.6e-12 | 0.020 |
+> | 4-5 | 1001 | 9.3e-12 | 6.2e-12 | 0.073 |
+> | 4-5 | 2001 | 1.3e-10 | 6.2e-11 | 0.381 |

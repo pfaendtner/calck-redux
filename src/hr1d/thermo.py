@@ -35,11 +35,18 @@ class ModeThermo:
         return {"T": self.T, "q": self.q, "S": self.S, "Cv": self.Cv, "E": self.E}
 
 
+def _real(v) -> bool:
+    """A finite real number.  A Boolean is not one (True would otherwise be read as
+    1 cm^-1, 1 K or a scale factor of 1), nor is text."""
+    return (isinstance(v, (int, float, np.integer, np.floating))
+            and not isinstance(v, (bool, np.bool_)) and bool(np.isfinite(v)))
+
+
 def _check_sigma_T(sigma, T):
-    if not (np.isfinite(sigma) and sigma >= 1):
-        raise ValueError(f"symmetry number must be >= 1, got {sigma}")
-    if not (np.isfinite(T) and T > 0):
-        raise ValueError(f"temperature must be positive and finite, got {T}")
+    if not (_real(sigma) and sigma >= 1):
+        raise ValueError(f"symmetry number must be a number >= 1, got {sigma!r}")
+    if not (_real(T) and T > 0):
+        raise ValueError(f"temperature must be positive and finite, got {T!r}")
 
 
 def hindered_rotor(levels_cm, T: float, sigma: int = 1,
@@ -87,8 +94,8 @@ def hindered_rotor(levels_cm, T: float, sigma: int = 1,
 def free_rotor(inertia: float, T: float, sigma: int = 1) -> ModeThermo:
     """Classical free rotor: q = sqrt(8 pi^3 I k T) / (sigma h)."""
     _check_sigma_T(sigma, T)
-    if not (np.isfinite(inertia) and inertia > 0):
-        raise ValueError(f"reduced moment of inertia must be positive and finite, got {inertia}")
+    if not (_real(inertia) and inertia > 0):
+        raise ValueError(f"reduced moment of inertia must be positive and finite, got {inertia!r}")
     I_si = inertia * AMU * ANGSTROM ** 2
     q = np.sqrt(8.0 * np.pi ** 3 * I_si * KB * T) / (sigma * H)
     return ModeThermo(T=T, q=float(q), S=float(R_CAL * (np.log(q) + 0.5)),
@@ -129,8 +136,10 @@ def harmonic_oscillator(freq_cm: float, T: float, include_zpe: bool = True,
     """
     for name, v in (("frequency", freq_cm), ("temperature", T), ("scale_S", scale_S),
                     ("scale_E", scale_E), ("scale_zpe", scale_zpe), ("scale_Cv", scale_Cv)):
-        if not (np.ndim(v) == 0 and np.isfinite(v) and v > 0):
-            raise ValueError(f"harmonic oscillator: {name} must be positive and finite, got {v}")
+        if not (_real(v) and v > 0):
+            raise ValueError(f"harmonic oscillator: {name} must be positive and finite, got {v!r}")
+    if not isinstance(include_zpe, (bool, np.bool_)):
+        raise ValueError(f"harmonic oscillator: include_zpe must be True or False, got {include_zpe!r}")
     kT = KB_CM * T
 
     def x(scale):
@@ -138,16 +147,64 @@ def harmonic_oscillator(freq_cm: float, T: float, include_zpe: bool = True,
 
     xs, xe, xc = x(scale_S), x(scale_E), x(scale_Cv)
     zpe = 0.5 * freq_cm * scale_zpe if include_zpe else 0.0
+    # With x = h c nu / kT:
+    #   S/R  = x / (e^x - 1) - ln(1 - e^-x)        Cv/R = x^2 e^x / (e^x - 1)^2
+    # Each term is written in the form that keeps its digits in the range of x at hand.
+    # In the ordinary range (ln 2 <= x < 300) these are the expressions used before,
+    # operation for operation.
+    #   ln(1 - e^-x): log1p(-e^-x) loses digits as x -> 0, where 1 - e^-x is formed by
+    #     cancellation and finally rounds to 0 (S infinite at x = 1e-17);
+    #     log(-expm1(-x)) loses them as x grows.  The two are equally good at x = ln 2,
+    #     the usual crossover for this function.
+    #   x / (e^x - 1): exact until e^x overflows near x = 709.8, where it returns 0
+    #     although x e^-x is still a (tiny) number; above 700 it is formed from e^-x.
+    #   x^2 e^x / (e^x - 1)^2: the square overflows near x = 354.9, and the quotient
+    #     inf/inf or x^2 * 0 (for x below 1e-154) is not a number.  Above 300 the same
+    #     function is formed from e^-x; below 1e-3 the ratio x / (1 - e^-x) is formed
+    #     first, so that nothing is squared before it is of order one.
+    #   The far tail, x >= 708 (_TAIL).  There e^-x is below 1e-307, so 1 - e^-x is 1 to
+    #     far more digits than a float holds and the three functions are
+    #       S/R = (x + 1) e^-x      Cv/R = x^2 e^-x      E_thermal/kT = x e^-x.
+    #     They are still numbers a float can hold (down to 4.9e-324) where e^x has
+    #     overflowed (x > 709.8: E was returned as 0), where e^-x itself has become 0
+    #     (x > 745.1: S and Cv were returned as 0), and where x^2 overflows (x > 1.3e154:
+    #     Cv was 0 * inf, not a number).  Each is formed as (c x h) h with h = e^(-x/2),
+    #     so that every intermediate is an ordinary number and only the last product
+    #     rounds, once, to the nearest float; beyond the smallest float the result is 0.
     with np.errstate(over="ignore", under="ignore"):
-        # for very large x, e^x overflows to inf and x / inf is the correct limit, 0
-        S = R_CAL * (xs / np.expm1(xs) - np.log1p(-np.exp(-xs)))
-        E_th = kT * xe / np.expm1(xe)
-        if xc < 500.0:
+        log_term = np.log(-np.expm1(-xs)) if xs < _LN2 else np.log1p(-np.exp(-xs))
+        if xs < _TAIL:
+            first = xs / np.expm1(xs) if xs < 700.0 else xs * np.exp(-xs) / -np.expm1(-xs)
+            S = R_CAL * (first - log_term)
+        else:
+            h = np.exp(-0.5 * xs)
+            S = (R_CAL * (xs + 1.0) * h) * h
+        if xe < _TAIL:
+            E = (kT * xe / np.expm1(xe) + zpe) / KCAL_TO_CM
+        else:
+            h = np.exp(-0.5 * xe)
+            E = (kT / KCAL_TO_CM * xe * h) * h + zpe / KCAL_TO_CM
+        if 1e-3 <= xc < 300.0:
             Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
-        else:                       # the same function, written so that nothing overflows
-            Cv = R_CAL * xc ** 2 * np.exp(-xc) / np.expm1(-xc) ** 2
+        elif xc < _TAIL:
+            Cv = R_CAL * (xc / np.expm1(-xc)) ** 2 * np.exp(-xc)
+        else:
+            h = np.exp(-0.5 * xc)
+            Cv = (R_CAL * xc * h) * (xc * h)
         q = np.exp(-zpe / kT) / (-np.expm1(-xs))
-    # ln q: from q where q is an ordinary number, directly where exp(-zpe/kT) underflows
-    lnq = np.log(q) if q > 1e-290 else -zpe / kT - np.log(-np.expm1(-xs))
-    return ModeThermo(T=T, q=float(q), S=float(S), Cv=float(Cv),
-                      E=float((E_th + zpe) / KCAL_TO_CM), lnq=float(lnq))
+    # ln q = -zpe/kT - ln(1 - e^-x).  With the zero-point energy (the form every
+    # species uses) it is taken from q where q is an ordinary number, as before, and
+    # directly where q is not: exp(-zpe/kT) underflows, or 1/(1 - e^-x) overflows
+    # (x = 1e-312 gave an infinite ln q; it is 718.4).  Without the zero-point energy q
+    # tends to 1 and its logarithm loses every digit of a small ln q (it was 0 from
+    # x = 37 on), so that case is always computed directly.
+    if include_zpe and 1e-290 < q < np.inf:
+        lnq = np.log(q)
+    else:
+        lnq = -zpe / kT - log_term
+    return ModeThermo(T=T, q=float(q), S=float(S), Cv=float(Cv), E=float(E), lnq=float(lnq))
+
+
+_LN2 = float(np.log(2.0))
+#: From here on the oscillator functions are formed from e^(-x/2) (see harmonic_oscillator).
+_TAIL = 708.0

@@ -195,11 +195,16 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
 
     * the file records the same scan as the one now asked for (level,
       molecule, dihedral, step, top, constraints, optimiser options, supplied
-      Hessian and starting structure; constraints compare as sets, the atom
-      order inside one constraint is kept), and
+      Hessian and starting structure; each list of constraints compares as a
+      sorted list, so the order of the constraints is free but a constraint
+      given twice is not the same as given once, and the atom order inside
+      one constraint is kept), and
     * every stored point is sound: its angle, a finite energy, finite
-      coordinates for every atom, and relative energies that follow from the
-      point energies.
+      coordinates for every atom, and, when the file has ``relative_kcal``,
+      relative energies that follow from the point energies.  That list is
+      derived data: a file without it is not refused, and the record returned
+      carries the list rebuilt from the point energies (the file itself is
+      rewritten only when a point is added).
 
     A file written before the optimiser options and the Hessian were recorded
     does not say what they were.  It is returned as it is when it is complete;
@@ -278,6 +283,9 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
                             for x, p in zip(rel, pts)) <= 1e-6):
                 raise ValueError(f"{out}: the stored relative energies do not follow from the "
                                  "point energies; the file has been altered or is damaged.")
+        else:       # derived data that the file does not hold: rebuilt, never invented
+            e0 = pts[0]["energy_hartree"]
+            rec["relative_kcal"] = [(p["energy_hartree"] - e0) * HARTREE_KCAL for p in pts]
         if len(pts) > n_steps + 1:
             raise ValueError(f"{out} holds more points ({len(pts)}) than this scan asks for "
                              f"({n_steps + 1}); use another name or ask for the stored length.")

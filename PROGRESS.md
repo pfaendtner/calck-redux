@@ -507,3 +507,147 @@ the paper. "Finding" marks something learned about the paper itself.
   constrained transition-state Hessian analysis is not pursued and the
   claim stays open. Committed as 0.3.0: the first commit that holds the
   code changes of the review.
+
+## 2026-12-27: fifth round of the review, and the response
+
+- The reviewer retested version 0.3.0 (`8bbe6cd`). The archived workflow
+  passed: 106 tests, the regeneration, the reduced moments, the reporting
+  cells, stored data unchanged. The library did not: three of its new
+  cases ended in a species marked verified that did not support the
+  numbers. A Gaussian scan whose 60-degree block was a copy of the
+  30-degree block (S of C wrong by 0.06 cal/mol K); a frequency record
+  without normal modes, so that the rotor replaced no oscillator; a build
+  record with its reasons removed. Also: values that are not numbers
+  passing comparisons, lookups that did not notice added files, the
+  harmonic oscillator at extreme arguments, and corrections to the text.
+- The first author's instructions: reproduce each finding, failing tests
+  first, no electronic structure, no commit or push. The question of the
+  constrained transition-state Hessians is settled: not pursued, a stated
+  limit of the reproduction.
+- Response in the checkout, uncommitted. All software findings reproduced
+  on 0.3.0 (`audit/checks/chk6.py`). 88 tests written first (60 fail on
+  0.3.0), then the corrections: the dihedral is measured in every Gaussian
+  scan geometry and compared with the requested grid (0.05 degrees); a
+  library rotor must replace exactly one mode, which the normal modes must
+  single out; the status of a species follows from its recorded reasons;
+  every number is checked to be finite before it is compared; records are
+  examined again at every lookup; warnings are repeated at every lookup;
+  record schema 3. Harmonic oscillator stable over the floating-point
+  range; Booleans are not numbers. 194 tests pass (191 and 3 skipped
+  without the local logs); the two-pass regeneration passes; stored data,
+  examples and results unchanged.
+- Numbers: 4 of 581 example values changed, by 2.8e-14. Correction to the
+  entry above: the 14 values changed in the previous step did not move "in
+  the last binary digit"; the largest difference was 16 spacings, and the
+  count depends on the thread settings (the reviewer's observation). A
+  larger effect was found while checking that: the same code gives values
+  that differ in 156 of 581 places, by up to 1.7e-12, between default and
+  single-thread runs, all of them values with rotor levels.
+- What this round taught: version 0.3.0 checked what the records said and
+  not what they contained. A status word like "verified" has to be defined
+  by invariants that are enforced where the species is built, where it is
+  stored and where it is read back; three fixes of single counterexamples
+  had not produced that. And a reference value needs the same care as the
+  code it tests: the first reference for the oscillator at large argument
+  was itself inaccurate, on both sides.
+- Decision by the first author on the response: version 0.4.0. Set in
+  `pyproject.toml`, `CITATION.cff` and `hr1d.__version__`; not committed.
+- Not done, by limit: Psi4 scan records still hold no geometries,
+  so their angles cannot be measured afterwards. The corrections have not
+  been retested by the reviewer. Record: `AUDIT.md`,
+  `audit/response_round5.md`.
+- Clarification by the first author, same day: the user is meant to choose
+  between Psi4 and Gaussian. Psi4 did the whole reproduction and is the
+  route for people without Gaussian; reading Gaussian output was an add-on
+  at the end, in case members of his group want to use the package with
+  Gaussian on a cluster. The README and MANUSCRIPT 5.6 had presented Psi4
+  as a convenience on top of the Gaussian route; corrected there, in
+  CLAUDE.md, in the example guide and in the help text of `--backend`. The
+  default stays `g16` because it starts no calculation. Consequence noted
+  in the response to the reviewer (Sect. 12): the scan-angle check added
+  this round exists for Gaussian only, so "verified" states less for a
+  Psi4 entry; closing that needs a short Psi4 run and approval.
+- Decisions by the first author, same day: records of schema 2 are rebuilt,
+  as implemented; a short Psi4 run is approved to close the gap in the
+  scan-angle check. Done: 13 tests first (all fail), then the Psi4 backend
+  stores the geometry of every scan point and the library measures the
+  dihedral in each, with the limit used for Gaussian. Real run, the first
+  electronic-structure calculation since the review began: ethanol to ethene and water at B3LYP/6-31G(d), run again on 27 December 2026 with version 0.4.0: 2 scans, 26 stored geometries, largest deviation 0.0018 degrees; wall
+  time 19 min 37 s on a heavily loaded laptop; not in the compute ledger. A
+  Psi4 scan record without geometries now makes an entry unverified. 207
+  tests pass.
+- Asked by the first author: whether rotors are found and scanned
+  automatically (yes, from SMILES; transition states and the conformer
+  search are not), whether the install guide tells someone without
+  Gaussian to use Psi4, and whether the defaults are clear. The last two
+  were not clear enough: README section "Which program does the quantum
+  chemistry?" and help text added. He will test the package himself as an
+  independent user, on a case of his own choosing, for his editorial.
+
+
+## 2026-12-27: sixth round of the review, and the response
+
+- The reviewer (OpenAI Codex) retested the uncommitted 0.4.0 candidate.
+  Confirmed: 207 tests under both thread settings, the regeneration, the
+  value comparisons, the scan-angle limits. It also isolated the
+  thread-dependent differences to SciPy's `eigvalsh` call, which this work
+  had only suspected. Not accepted for release: three cases still ended in
+  a species marked verified. (1) A Gaussian scan point took its energy
+  from an earlier optimisation step when the final SCF line was missing;
+  on a real scan of C that moved S(298.15) from 92.995182 to 92.995217.
+  (2) A duplicate frequency hid an equally good different one in the
+  choice of the replaced mode (300, 300, 494 cm-1). (3) A rotating group
+  added to the metadata after the build was ignored at lookup and used by
+  a fresh build. Further findings: value types, incomplete frequency
+  records, undefined dihedrals, the oscillator at the ends of the number
+  range, `hr1d g16` on an unfinished frequency job, `smiles run` in a
+  Gaussian entry, the README as a starting document, the migration table,
+  and several statements of mine that were wrong or too broad.
+- Instructions from the first author for the response: reproduce before
+  changing, tests first and run against a preserved copy of the
+  candidate, keep 0.4.0, no calculation, no installation, no commit; and
+  nothing in the documentation tailored to his own user test.
+- Reproduced every finding tested (`audit/checks/chk7.py`; before and
+  after in `audit/evidence/round7/`). Two of my first controls passed on
+  the old code for the wrong reason (exact ties decided by rounding; a
+  Boolean coordinate that only changed the geometry) and were sharpened
+  before any code was changed.
+- 99 tests written first: 70 fail on the candidate (57 show behaviour, 13
+  a missing interface, message or a crash instead of a refusal), 29 pass
+  as controls. Then the corrections: the Gaussian reader binds one energy
+  to the final geometry of each point and checks every geometry; only SCF
+  and MP2 energies are read; an undefined dihedral has no value; steps
+  must divide 360 and lie between 1 and 120 degrees, and 360/7 is read
+  back; the test for an open choice of modes asks whether any removed
+  frequency can be removed fewer times at equal cost (exact, checked
+  against enumeration); a lookup with all sources present rebuilds in
+  memory and uses the stored files only if identical; `meta.json` has a
+  closed list of fields and `top` is not one; numbers are checked before
+  conversion; the full count of vibrations is required; the oscillator
+  tails are formed from exp(-x/2) and checked against 420-digit
+  arithmetic; `hr1d rxn` prints its plan first and has `--plan`;
+  `smiles run` and the backend refuse a Gaussian entry; `hr1d g16`
+  refuses an unfinished frequency job; the status is shown as "record
+  checks passed".
+- README rewritten from "Install" on as the one starting document:
+  prerequisites, the defaults before the first command that computes,
+  what the rotor rule does not know, prepare/run/collect, resuming,
+  separate libraries per program, what the status means, what to do when
+  something stops.
+- Result: 306 tests pass with the local logs under default and
+  single-thread settings (302 and four skipped without them). None of the
+  593 stored example values changes against the candidate; the three real
+  Gaussian entries and their records are byte for byte the same; the real
+  Psi4 records of this morning's run are served and rebuilt identically;
+  two regeneration passes leave the examples unchanged. No earlier test
+  was changed. No calculation was run.
+- Not implemented as asked, and said so in the response: correlated
+  energies beyond MP2 are refused, not read; reduced frequency analyses
+  are refused by the library, not marked as supported.
+- What this round taught: twice now a rule was stated in the text
+  ("a lookup agrees with a fresh build") before the code made it true by
+  construction. The rule is now the implementation. And a control that
+  passes on the old code has to be read before it is trusted, in both
+  directions.
+- Not committed. The corrections have not been retested by the reviewer.
+  Record: `AUDIT.md`, `audit/response_round6.md`.
