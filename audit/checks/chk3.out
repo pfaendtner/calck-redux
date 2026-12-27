@@ -1,0 +1,96 @@
+=== A (F2). Table 2 from the SI coefficients: 4 steps x 5 temperatures = 20 triples per row
+rotor I | max|dS| max|dE| max|dCv| | cells that round to print S/E/Cv | triples exact | triples within .015 | E cells matched by truncation
+4-3    31.1 | 0.433791 0.013225 0.022054 | 0/5/15 | 0/20 | 0/20 | 15/20 (smallest E residual +0.002887)
+4-3  47.754 | 0.010836 0.009962 0.005308 | 8/6/19 | 0/20 | 20/20 | 20/20 (smallest E residual +0.000654)
+4-3    48.0 | 0.005835 0.009957 0.005322 | 19/6/19 | 5/20 | 20/20 | 20/20 (smallest E residual +0.000615)
+4-3  48.008 | 0.005673 0.009957 0.005322 | 19/6/19 | 5/20 | 20/20 | 20/20 (smallest E residual +0.000614)
+2-3    14.1 | 0.006168 0.006993 0.005332 | 18/17/19 | 14/20 | 20/20 | 13/20 (smallest E residual -0.002294)
+2-3   20.02 | 0.351474 0.005689 0.019951 | 0/18/15 | 0/20 | 0/20 | 12/20 (smallest E residual -0.003855)
+SI 30 deg 4-3, I=31.1, 200 K: S=4.31386 Cv=2.78032
+SI 30 deg 4-3, I=48.0, 200 K: S=4.73417 Cv=2.80167
+this work 30 deg 4-3 scan, I=31.1, 200 K: S=4.33713   (Table 1 prints 4.32; Table 2 prints 4.74)
+this work 30 deg scans against printed Table 2 (S,E,Cv max abs error):
+  4-3 I=31.1: 0.42991 0.00431 0.04941
+  2-3 I=14.1: 0.00609 0.00515 0.00338
+
+=== B (F3). Harmonic column: frequency from the printed entropies alone, then the anomalous Cv
+2-3: nu from each S: 46.7279 46.7376 46.8422 46.6357 46.7114; mean 46.7309566; at the mean S rounds 5/5, anomalous Cv rounds 5/5
+     nu allowed by S rounding [46.724383, 46.753262]; by anomalous-Cv rounding [46.574823, 46.760737]; leave-one-out max error 0.003682
+4-3: nu from each S: 88.2615 88.3793 88.4282 88.4306 88.1048; mean 88.3208856; at the mean S rounds 5/5, anomalous Cv rounds 3/5
+     nu allowed by S rounding [88.207881, 88.327089]; by anomalous-Cv rounding [88.172273, 88.229893]; leave-one-out max error 0.010209
+
+=== C (F4, Q3). Table 3 (2-3 rotor, SI 30 deg coefficients, 298.15 K)
+listed I | I from q (factor) | I from S (factor) | E implied by printed q,S | q printed/calc
+    4 | 5.91330 (1.47832) | 4.92941 (1.23235) | 0.74954 | 1.21899
+   10 | 14.79647 (1.47965) | 12.47511 (1.24751) | 0.74721 | 1.21768
+ 14.1 | 20.84695 (1.47851) | 17.60850 (1.24883) | 0.74665 | 1.21684
+   20 | 29.54006 (1.47700) | 24.83658 (1.24183) | 0.74449 | 1.21596
+   21 | 31.03025 (1.47763) | 26.12387 (1.24399) | 0.74479 | 1.21619
+factor interval common to all rows, from q: [1.476910, 1.478940]
+                                    from S: [1.242523, 1.238701]  (empty if lower > upper)
+row-by-row S-factor intervals: 4:[1.226037,1.238701] 10:[1.241196,1.253858] 14.1:[1.242523,1.255168] 20:[1.235569,1.248120] 21:[1.237724,1.250295]
+E(298.15) from the printed 14.1 row with rounding: [0.744692, 0.748601]
+  Table 2, 2-3, 1 deg, 400 K row: E(298.15) >= E400 - 0.4 (S400 - S298), worst-case rounding: 0.841000
+  Table 2, 2-3, 15 deg, 400 K row: E(298.15) >= E400 - 0.4 (S400 - S298), worst-case rounding: 0.837000
+  Table 2, 2-3, 30 deg, 400 K row: E(298.15) >= E400 - 0.4 (S400 - S298), worst-case rounding: 0.841000
+  Table 2, 2-3, 40 deg, 400 K row: E(298.15) >= E400 - 0.4 (S400 - S298), worst-case rounding: 0.837000
+printed q / calculated q: this work's 30 deg scan 1.21434-1.21736; SI 30 deg 1.21596-1.21899
+Table 3 printed S(20)-S(14.1) = 0.34; S(21)-S(14.1) = 0.39
+ground level above V(0), I=14.1: 36.4432 cm-1; exp(E0/kT) = 1.192275
+ground level above V(0), I=4: 67.5448 cm-1; exp(E0/kT) = 1.385346
+minimum of the SI 30 deg fit near 0: -0.00205760 kcal/mol at -1.392 deg
+
+=== D (F5). Table 1 (results/tables/table1_methods.md) against the printed table, without HF/3-21G
+rows read: 9; compared: 8
+(table rounded to two decimals) max|dS| 200 K 0.08, 1000 K 0.10; max rel |dq| 200 K 2.75%, 1000 K 3.69%
+rows with |dS| <= 0.08 at both temperatures: 7 of 8 ; <= 0.10 at both and rel dq <= 4% at both: 8
+   HF    6-31G(d)  dS200 -0.02 dS1000 +0.00  q200 1.57/1.6 q1000 15.5/15.58
+   HF    CBSB7     dS200 -0.01 dS1000 +0.00  q200 1.6/1.62 q1000 15.81/15.87
+   MP2   3-21G     dS200 +0.08 dS1000 +0.10  q200 1.73/1.75 q1000 17.15/16.54
+   MP2   6-31G(d)  dS200 +0.01 dS1000 +0.02  q200 1.72/1.76 q1000 17.57/17.51
+   MP2   CBSB7     dS200 +0.05 dS1000 +0.04  q200 1.77/1.82 q1000 18.38/18.15
+   B3LYP 3-21G     dS200 +0.06 dS1000 +0.08  q200 2.18/2.2 q1000 19.35/18.77
+   B3LYP 6-31G(d)  dS200 +0.01 dS1000 +0.01  q200 2.08/2.09 q1000 19.86/19.84
+   B3LYP CBSB7     dS200 +0.01 dS1000 +0.00  q200 2.26/2.26 q1000 20.9/20.89
+
+=== E (F7). Step size: SI 1 deg fit against this work's actual 5 deg scan points; thermodynamics against the 5 deg fit
+4-3: SI 1 deg fit minus 5 deg scan points: max +0.07621 kcal/mol at 160 deg
+   15 deg vs 5 deg, I=31.1, 200-1000 K: max|dS| 0.00023 max|dE| 0.00004 max|dCv| 0.00028
+   30 deg vs 5 deg, I=31.1, 200-1000 K: max|dS| 0.00349 max|dE| 0.00186 max|dCv| 0.01090
+   40 deg vs 5 deg, I=31.1, 200-1000 K: max|dS| 0.01376 max|dE| 0.00867 max|dCv| 0.05315
+   all three steps: 0.01376 0.00867 0.05315
+2-3: SI 1 deg fit minus 5 deg scan points: max +0.13181 kcal/mol at 160 deg
+   15 deg vs 5 deg, I=14.1, 200-1000 K: max|dS| 0.00164 max|dE| 0.00122 max|dCv| 0.00521
+   30 deg vs 5 deg, I=14.1, 200-1000 K: max|dS| 0.02924 max|dE| 0.00733 max|dCv| 0.02776
+   40 deg vs 5 deg, I=14.1, 200-1000 K: max|dS| 0.02213 max|dE| 0.00703 max|dCv| 0.02276
+   all three steps: 0.02924 0.00733 0.02776
+
+=== F (F8). Reaction example: reported Ea against the slope of ln k (five-point derivative)
+T=298.15: forward: Ea 7.734918, slope 7.733188, Ea - slope +0.001729516 (h-spread 2.1e-08); reverse: Ea 25.776325, slope 25.776292, Ea - slope +0.000033635 (h-spread 1.2e-07)
+T=600.0: forward: Ea 9.427894, slope 9.426436, Ea - slope +0.001457428 (h-spread 2.0e-07); reverse: Ea 25.933665, slope 25.936430, Ea - slope -0.002764769 (h-spread 1.9e-07)
+T=1000.0: forward: Ea 11.806349, slope 11.805714, Ea - slope +0.000635452 (h-spread 3.2e-07); reverse: Ea 26.149367, slope 26.152720, Ea - slope -0.003352536 (h-spread 1.9e-08)
+
+=== G (F10). Compute ledger (resources/compute_ledger.jsonl)
+rows: 1115 ; keys: ['basis', 'cpu_s', 'host', 'job', 'kind', 'method', 'n_opt_steps', 'natom', 'nbf', 'threads', 'timestamp', 'wall_s']
+paper-pair ledger rows: 301; both: 1416 rows; CPU core-hours 93.074 + 0.982 = 94.056
+   TSA_b3lyp_cbsb7_freq [7335.94]
+   TSB2_b3lyp_cbsb7_freq [10913.55]
+
+=== H (F5). Table 1 unrounded (own scan, own I(2,3) per level), without HF/3-21G
+   HF    6-31G(d)  dS200 -0.01632 dS1000 +0.00454 dq200 -1.897% dq1000 -0.511%
+   HF    CBSB7     dS200 -0.01215 dS1000 -0.00015 dq200 -1.407% dq1000 -0.368%
+   MP2   3-21G     dS200 +0.07877 dS1000 +0.09952 dq200 -0.947% dq1000 +3.677%
+   MP2   6-31G(d)  dS200 +0.01150 dS1000 +0.02416 dq200 -2.362% dq1000 +0.353%
+   MP2   CBSB7     dS200 +0.05046 dS1000 +0.04331 dq200 -2.986% dq1000 +1.292%
+   B3LYP 3-21G     dS200 +0.06336 dS1000 +0.08432 dq200 -0.915% dq1000 +3.066%
+   B3LYP 6-31G(d)  dS200 +0.01466 dS1000 +0.00649 dq200 -0.513% dq1000 +0.114%
+   B3LYP CBSB7     dS200 +0.01359 dS1000 -0.00356 dq200 -0.214% dq1000 +0.055%
+max|dS| 200 K 0.07877, 1000 K 0.09952; max rel |dq| 2.986%, 3.677%
+levels with |dS| <= 0.08 at both temperatures: 6 of 8; <= 0.10 and |dq| <= 4% at both: 8
+
+=== I (Q4). Fig. 7: largest change of I(2,3) of the 2-3 rotor between neighbouring 30 deg points (this work)
+points 13; max at 90 deg (21.282), min at 270 deg (3.879); largest 30 deg change 5.565 between 330 and 360 deg
+
+=== J (F11). 2017 barriers: this work against the repository's transcription of Table S1, all 100 cells
+   whole entry left out: ethanol_CH3 - different conformer from the paper
+cells 100; |d| <= 0.10: 89; |d| < 0.15: 93; mean abs over all cells 0.423512 kJ/mol; mean abs per column over kept cells: 0.030 0.041 0.037 0.033 0.040 (n = [20, 18, 20, 17, 18])

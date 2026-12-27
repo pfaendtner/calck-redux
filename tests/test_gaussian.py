@@ -103,9 +103,12 @@ def test_smiles_front_end(tmp_path):
     sp, msgs = S.collect(d)
     assert sp is None and "not found" in msgs[0]
     # rxn-style lookup finds an entry prepared under a name of the user's choosing
+    path, msgs = S.ensure("OCC", tmp_path)
+    assert path is None and str(d) in msgs[-1]          # found; its jobs have not been run
+    # a species file of unknown origin (no provenance record, no source records) is not used
     (d / "species.json").write_text("{}")
-    path, _ = S.ensure("OCC", tmp_path)
-    assert path == d / "species.json"
+    with pytest.raises(ValueError, match="cannot be verified"):
+        S.ensure("OCC", tmp_path)
 
 
 def test_real_gaussian_logs():

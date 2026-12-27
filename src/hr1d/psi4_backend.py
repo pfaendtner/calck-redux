@@ -6,6 +6,7 @@ by hr1d.smiles.collect().  Restartable: finished pieces are skipped.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -89,7 +90,8 @@ def run(d, threads: int = 4, memory: str = "4 GB", log=print):
         else:
             freqs, modes = [], []
         freq = {"symbols": meta["symbols"], "coords": xyz.tolist(), "energy_hartree": float(e),
-                "frequencies": freqs, "modes": modes, "mult": meta["mult"], "program": "Psi4 " + psi4.__version__}
+                "frequencies": freqs, "modes": modes, "mult": meta["mult"], "program": "Psi4 " + psi4.__version__,
+                "method": meta["method"], "basis": meta["basis"], "charge": meta["charge"]}
         fp.write_text(json.dumps(freq))
     step = float(meta["step_deg"])
     for k, r in enumerate(meta["rotors"], 1):
@@ -105,4 +107,9 @@ def run(d, threads: int = 4, memory: str = "4 GB", log=print):
             th.append(n * step); en.append(e)
             log(f"{meta['name']}: rotor {r['label']} {n * step:5.0f} deg  "
                 f"{(e - en[0]) * 627.5095:7.3f} kcal/mol")
-        sp.write_text(json.dumps({"theta_deg": th, "energy_hartree": en}))
+        # the scan names the calculation it belongs to, so that it can be checked later
+        sp.write_text(json.dumps({
+            "theta_deg": th, "energy_hartree": en, "dihedral": list(r["dihedral"]),
+            "step_deg": step, "method": meta["method"], "basis": meta["basis"],
+            "charge": meta["charge"], "mult": meta["mult"],
+            "freq_sha256": hashlib.sha256(fp.read_bytes()).hexdigest()}))

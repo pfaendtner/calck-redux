@@ -10,6 +10,11 @@ where d_i is the distance of atom i from the rotation axis, chosen as
     n = 1 : the rotating bond itself
     n = 2 : parallel to the bond, through the centre of mass of the lighter half
     n = 3 : the line through the centres of mass of the two halves
+
+A fourth, separately named variant, n = "2-two-axis", is not from the paper's
+text: each half about its own axis parallel to the bond through its own
+centre of mass.  It reproduces the values plotted in the paper's Fig. 7b at
+the minimum of structure C; see ``reduced_moment``.  Nothing uses it by default.
 """
 from __future__ import annotations
 
@@ -87,8 +92,11 @@ def _moment_about_axis(m, xyz, point, direction) -> float:
     return float(np.sum(m * np.einsum("ij,ij->i", perp, perp)))
 
 
+TWO_AXIS = "2-two-axis"
+
+
 def reduced_moment(symbols, coords, axis: tuple[int, int], top,
-                   n: int = 3, masses=None) -> float:
+                   n=3, masses=None) -> float:
     """I(2,n) in amu A^2.
 
     Parameters
@@ -96,7 +104,17 @@ def reduced_moment(symbols, coords, axis: tuple[int, int], top,
     symbols, coords : element symbols and Cartesian coordinates (Angstrom).
     axis  : 0-based indices (i, j) of the two atoms of the rotating bond.
     top   : 0-based indices of the atoms of one half (either one).
-    n     : 1, 2 or 3 (see module docstring).
+    n     : 1, 2 or 3 (see module docstring), or the string "2-two-axis"
+            (``inertia.TWO_AXIS``).  The latter is NOT a definition from the
+            2007 paper's text.  It takes each top about its own axis, parallel
+            to the bond, through its own centre of mass, and combines the two
+            as I_L I_R / (I_L + I_R).  It was inferred from the paper's
+            Fig. 7b, which it matches at the minimum-energy geometry of
+            structure C (about 48 and 20 amu A^2, with average atomic masses
+            passed as ``masses``); the paper's text defines I(2,2) with a
+            single axis, which is what n = 2 computes.  It is offered so that
+            the figure's values can be computed, never as a default.
+    masses: atomic masses in amu; default the most abundant isotopes.
     """
     xyz = np.asarray(coords, dtype=float)
     m = masses_of(symbols) if masses is None else np.asarray(masses, float)
@@ -111,15 +129,39 @@ def reduced_moment(symbols, coords, axis: tuple[int, int], top,
     bond = xyz[j] - xyz[i]
     com_l = (m[left, None] * xyz[left]).sum(0) / m[left].sum()
     com_r = (m[right, None] * xyz[right]).sum(0) / m[right].sum()
+    if n == TWO_AXIS:
+        il = _moment_about_axis(m[left], xyz[left], com_l, bond)
+        ir = _moment_about_axis(m[right], xyz[right], com_r, bond)
+        return il * ir / (il + ir)
     if n == 1:
         point, direction = xyz[i], bond
     elif n == 2:
-        point = com_l if m[left].sum() <= m[right].sum() else com_r
+        ml, mr = m[left].sum(), m[right].sum()
+        point = com_l if ml <= mr else com_r
         direction = bond
+        if abs(ml - mr) <= 1e-9 * (ml + mr):
+            # equal masses (exactly, or to within rounding): "the lighter top" is not
+            # defined.  For an exact tie the axis goes through the named top; otherwise
+            # through whichever sum is smaller, as always.  Report both candidates.
+            both = []
+            for pt in (com_l, com_r):
+                x = _moment_about_axis(m[left], xyz[left], pt, bond)
+                y = _moment_about_axis(m[right], xyz[right], pt, bond)
+                both.append(x * y / (x + y))
+            if abs(both[0] - both[1]) > 1e-9 * max(both):
+                import warnings
+                used = 0 if ml <= mr else 1       # the branch that chose the axis above
+                warnings.warn(
+                    "I(2,2): the two tops have equal mass to within rounding, so the paper's "
+                    "rule (axis through the lighter top) does not single one out. Axis through "
+                    f"the named top: {both[0]:.4f} amu A^2; through the other: {both[1]:.4f} "
+                    f"amu A^2. The mass sums as computed pick the {'named' if used == 0 else 'other'} "
+                    f"top: {both[used]:.4f} is returned",
+                    stacklevel=2)
     elif n == 3:
         point, direction = com_l, com_r - com_l
     else:
-        raise ValueError("n must be 1, 2 or 3")
+        raise ValueError('n must be 1, 2, 3 or "2-two-axis"')
     il = _moment_about_axis(m[left], xyz[left], point, direction)
     ir = _moment_about_axis(m[right], xyz[right], point, direction)
     return il * ir / (il + ir)

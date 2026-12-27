@@ -1,0 +1,4 @@
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_gaussian.py:120: Gaussian log files not present
+SKIPPED [1] tests/test_review_round5.py:375: Gaussian log files are not in the repository
+104 passed, 2 skipped in 10.99s

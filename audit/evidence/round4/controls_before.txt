@@ -1,0 +1,43 @@
+# tests/test_review_round4.py (final version) run on a fresh copy of the snapshot reviewed in round 3, before any change of this step
+# command: PYTHONPATH=<snapshot>/src python -B -m pytest -q -p no:cacheprovider tests/test_review_round4.py --tb=line
+# python 3.11.18 numpy 2.4.6 scipy 1.17.1 rdkit 2026.09.3 pytest 9.2.0
+# reason of each failure (file:line: message), then the summary
+tests/test_review_round4.py:99: Failed: DID NOT RAISE ValueError
+tests/test_review_round4.py:125: AssertionError: assert ({'scale_S': 1..._zpe': 0.9806} == {}
+tests/test_review_round4.py:143: StopIteration
+tests/test_review_round4.py:176: AssertionError: assert ({'label': 'CC (B3LYP/CBSB7)', 'symbols': ['C', 'C', 'H', 'H', 'H', 'H', ...], 'coords': [[-0.753838, 0.057357, 0.00428...-1.001993], [1.062053, -1.04677, -0.355119], ...], 'frequencie
+qm/driver.py:214: ValueError: <tmp>/test_scan_continuation_runs_on0/data/scans/x.json exists but was made with different settings (stored, requested): {'method': ('B3LYP', 'b3lyp'), 'basis': ('CBSB7', 'cbsb7')}. Use another name or move the
+tests/test_review_round4.py:237: Failed: DID NOT RAISE ValueError
+src/hr1d/species.py:120: ValueError: rotor (1, 2) replaces 100.0 cm^-1, which is not in the frequency list (or is already replaced by another rotor)
+tests/test_review_round4.py:327: assert 60.654867358337675 == 60.55980500719526 ± 1.0e-12
+tests/test_review_round4.py:346: AssertionError: assert 'kcal/mol' == 'kJ/mol'
+tests/test_review_round4.py:395: AssertionError: #   ln(k_f/k_r) - ln(Kc)       : 6.9e-01  (k and Kc both per molecule)
+tests/test_review_round4.py:408: AssertionError: assert (100000.0 == 100000.0 and 100000.0 == 200000.0)
+tests/test_review_round4.py:430: Failed: DID NOT RAISE ValueError
+tests/test_review_round4.py:463: Failed: DID NOT RAISE ValueError
+tests/test_review_round4.py:477: assert 0.9455292715954289 == 1.3618251779891895 ± 1.4e-12
+tests/test_review_round4.py:488: Failed: DID NOT WARN. No warnings of type (<class 'UserWarning'>,) were emitted.
+tests/test_review_round4.py:506: AssertionError: assert ('I(2,2)' not in 'two-axis I(...in its text)'
+tests/test_review_round4.py:514: ModuleNotFoundError: No module named 'scan_merge'
+tests/test_review_round4.py:540: ModuleNotFoundError: No module named 'scan_merge'
+tests/test_review_round4.py:555: ModuleNotFoundError: No module named 'f1_compare'
+FAILED tests/test_review_round4.py::test_library_same_name_prepared_at_another_level_does_not_return_the_old_species
+FAILED tests/test_review_round4.py::test_library_changed_scale_step_or_rotors_is_not_served_from_the_old_species
+FAILED tests/test_review_round4.py::test_library_refuses_what_it_cannot_verify
+FAILED tests/test_review_round4.py::test_library_collect_checks_the_level_recorded_in_the_source_records
+FAILED tests/test_review_round4.py::test_scan_continuation_runs_only_the_missing_points
+FAILED tests/test_review_round4.py::test_scan_continuation_refuses_changed_constraints_top_or_start
+FAILED tests/test_review_round4.py::test_replaced_modes_are_matched_one_to_one_whatever_the_order
+FAILED tests/test_review_round4.py::test_the_matched_oscillator_is_what_is_removed
+FAILED tests/test_review_round4.py::test_scan_arrays_carry_their_energy_unit
+FAILED tests/test_review_round4.py::test_cli_prints_the_balance_residual_with_its_sign
+FAILED tests/test_review_round4.py::test_standard_pressure_is_read_validated_and_labelled
+FAILED tests/test_review_round4.py::test_non_finite_or_out_of_range_input_is_refused_at_every_entry_point
+FAILED tests/test_review_round4.py::test_rotor_levels_that_cannot_be_represented_are_refused_not_returned_as_minus_infinity
+FAILED tests/test_review_round4.py::test_changing_a_prepared_rotor_does_not_leave_stale_levels
+FAILED tests/test_review_round4.py::test_common_axis_moment_reports_a_tie_between_equal_mass_tops
+FAILED tests/test_review_round4.py::test_cli_does_not_call_the_two_axis_value_I22
+FAILED tests/test_review_round4.py::test_only_the_named_scan_may_skip_the_closure_check
+FAILED tests/test_review_round4.py::test_stored_hf_321g_scans_are_the_only_ones_that_do_not_close
+FAILED tests/test_review_round4.py::test_two_pass_gate_fails_on_any_difference_error_or_missing_piece
+19 failed, 2 passed, 1 warning in 1.27s

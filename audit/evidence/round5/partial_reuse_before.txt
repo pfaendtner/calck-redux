@@ -1,0 +1,3 @@
+# unchanged tree (start of round 5): a species collected with strict=False after its only scan was removed
+collect(strict=False): rotors [] | messages: ['rotor C1-C2: no usable scan; left harmonic']
+ensure (no option): returned species.json | rotors [] | messages: []

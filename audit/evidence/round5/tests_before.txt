@@ -1,0 +1,200 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFF                                 [100%]
+=================================== FAILURES ===================================
+E   KeyError: 'status'
+tests/test_review_round5.py:118: KeyError: 'status'
+E   KeyError: 'status'
+tests/test_review_round5.py:118: KeyError: 'status'
+E   AssertionError: a species was returned for a 60-degree request from 30-degree records
+    assert PosixPath('<tmp>/test_library_rebuild_checks_th0/ethane/species.json') is None
+tests/test_review_round5.py:141: AssertionError: a species was returned for a 60-degree request from 30-degree records
+E   AssertionError: a species was returned for a 60-degree request from 30-degree records
+    assert PosixPath('<tmp>/test_library_rebuild_checks_th1/ethane/species.json') is None
+tests/test_review_round5.py:141: AssertionError: a species was returned for a 60-degree request from 30-degree records
+E   AssertionError: assert ({'label': 'CC (B3LYP/CBSB7)', 'symbols': ['C', 'C', 'H', 'H', 'H', 'H', ...], 'coords': [[-0.753838, 0.057357, 0.00428...-1.001993], [1.062053, -1.04677, -0.355119], ...], 'frequencies': [300.0, 397.0, 494.0, 591.0, 688.0, 785.0, ...], ...} is None)
+tests/test_review_round5.py:159: AssertionError: assert ({'label': 'CC (B3LYP/CBSB7)', 'symbols': ['C', 'C', 'H', 'H', 'H', 'H', ...], 'coords': [[-0.753838, 0.057357, 0.00428...-1.001993], [1.062053, -1.04677, -0.355119], ...], 'frequencies': [300.0, 397.0, 494.0, 591.0, 688.0, 785.0, ...], ...} is None)
+E   KeyError: 'status'
+tests/test_review_round5.py:178: KeyError: 'status'
+E   AssertionError: assert (PosixPath('<tmp>/test_library_does_not_mix_back0/ethane/species.json') is None)
+tests/test_review_round5.py:194: AssertionError: assert (PosixPath('<tmp>/test_library_does_not_mix_back0/ethane/species.json') is None)
+E   AssertionError: ('psi4_freq.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+    assert (PosixPath('<tmp>/test_library_state_and_level_i0/psi4_freq.json/mult/ethane/species.json') is None)
+tests/test_review_round5.py:219: AssertionError: ('psi4_freq.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+E   AssertionError: ('psi4_freq.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+    assert (PosixPath('<tmp>/test_library_state_and_level_i1/psi4_freq.json/charge/ethane/species.json') is None)
+tests/test_review_round5.py:219: AssertionError: ('psi4_freq.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+E   AssertionError: ('psi4_scan1.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+    assert (PosixPath('<tmp>/test_library_state_and_level_i2/psi4_scan1.json/method/ethane/species.json') is None)
+tests/test_review_round5.py:219: AssertionError: ('psi4_scan1.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+E   AssertionError: ('psi4_scan1.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+    assert (PosixPath('<tmp>/test_library_state_and_level_i3/psi4_scan1.json/basis/ethane/species.json') is None)
+tests/test_review_round5.py:219: AssertionError: ('psi4_scan1.json', ['rotor C1-C2: best matching mode (300.0 cm-1) has squared overlap 0.50 only; the torsion is mixed with other motions'])
+E   AssertionError: assert (PosixPath('<tmp>/test_library_psi4_scan_is_boun0/ethane/species.json') is None)
+tests/test_review_round5.py:231: AssertionError: assert (PosixPath('<tmp>/test_library_psi4_scan_is_boun0/ethane/species.json') is None)
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:250: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:267: Failed: DID NOT RAISE ValueError
+E   AttributeError: 'list' object has no attribute 'get'
+src/hr1d/smiles.py:232: AttributeError: 'list' object has no attribute 'get'
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:307: Failed: DID NOT RAISE ValueError
+E   assert (0 == 1)
+     +  where 0 = len([])
+tests/test_review_round5.py:329: assert (0 == 1)
+E   ValueError: <tmp>/test_library_rotor_selection_i0/ethanol holds CCO computed with different settings (stored, requested): {'rotors': ([[6, 9, 8, 7], [9, 8, 7, 1]], [[4, 1, 2, 3], [1, 2, 3, 9]])}. Use another --lib, or remove that entry.
+src/hr1d/smiles.py:358: ValueError: <tmp>/test_library_rotor_selection_i0/ethanol holds CCO computed with different settings (stored, requested): {'rotors': ([[6, 9, 8, 7], [9, 8, 7, 1]], [[4, 1, 2, 3], [1, 2, 3, 9]])}. Use another --lib, or remove that entry.
+E   AssertionError: assert ('b3lyp', '6-31g(d') == ('b3lyp', '6-31g(d,p)')
+      
+      At index 1 diff: '6-31g(d' != '6-31g(d,p)'
+      Use -v to get more diff
+tests/test_review_round5.py:361: AssertionError: assert ('b3lyp', '6-31g(d') == ('b3lyp', '6-31g(d,p)')
+E   ValueError: <tmp>/test_library_real_gaussian_ent0/C holds CC(Cl)C[CH]Cl computed with different settings (stored, requested): {'rotors': ([[5, 4, 3, 2], [4, 3, 2, 1], [3, 4, 5, 11]], [[7, 1, 2, 3], [3, 2, 4, 5], [2, 4, 5, 6]])}. Use another --lib, or remove that entry.
+src/hr1d/smiles.py:358: ValueError: <tmp>/test_library_real_gaussian_ent0/C holds CC(Cl)C[CH]Cl computed with different settings (stored, requested): {'rotors': ([[5, 4, 3, 2], [4, 3, 2, 1], [3, 4, 5, 11]], [[7, 1, 2, 3], [3, 2, 4, 5], [2, 4, 5, 6]])}. Use another --lib, or remove that entry.
+E   Failed: DID NOT RAISE ValueError
+----------------------------- Captured stdout call -----------------------------
+x theta=  30.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta=  60.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+x theta=  90.00 dE= -0.1883 kcal/mol steps=1 wall=0.0s
+tests/test_review_round5.py:442: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+----------------------------- Captured stdout call -----------------------------
+x theta=  30.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta=  60.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+x theta=  90.00 dE= -0.1883 kcal/mol steps=1 wall=0.0s
+x theta= 120.00 dE= -0.2510 kcal/mol steps=1 wall=0.0s
+x theta= 150.00 dE= -0.3138 kcal/mol steps=1 wall=0.0s
+x theta= 180.00 dE= -0.3765 kcal/mol steps=1 wall=0.0s
+x theta= 210.00 dE= -0.4393 kcal/mol steps=1 wall=0.0s
+x theta= 240.00 dE= -0.5020 kcal/mol steps=1 wall=0.0s
+x theta= 270.00 dE= -0.5648 kcal/mol steps=1 wall=0.0s
+x theta= 300.00 dE= -0.6275 kcal/mol steps=1 wall=0.0s
+x theta= 330.00 dE= -0.6903 kcal/mol steps=1 wall=0.0s
+x theta= 360.00 dE= -0.7530 kcal/mol steps=1 wall=0.0s
+tests/test_review_round5.py:455: Failed: DID NOT RAISE ValueError
+E   ValueError: <tmp>/test_scan_restart_ignores_the_0/data/scans/x.json exists but was made with different settings (stored, requested): {'frozen_distances': ([[1, 2, 0.95], [3, 4, 0.97]], [[3, 4, 0.97], [1, 2, 0.95]]), 'extra_frozen_dihedrals': ([[1, 2, 3, 4], [4, 3, 2, 1]], [[4, 3, 2, 1], [1, 2, 3, 4]])}. Use another name or move the file.
+----------------------------- Captured stdout call -----------------------------
+x theta=  30.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta=  60.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+qm/driver.py:224: ValueError: <tmp>/test_scan_restart_ignores_the_0/data/scans/x.json exists but was made with different settings (stored, requested): {'frozen_distances': ([[1, 2, 0.95], [3, 4, 0.97]], [[3, 4, 0.97], [1, 2, 0.95]]), 'extra_frozen_dihedrals': ([[1, 2, 3, 4], [4, 3, 2, 1]], [[4, 3, 2, 1], [1, 2, 3, 4]])}. Use another name or move the file.
+E   Failed: DID NOT RAISE ValueError
+----------------------------- Captured stdout call -----------------------------
+x theta=  30.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta=  60.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+x theta=  90.00 dE= -0.1883 kcal/mol steps=1 wall=0.0s
+x theta= 120.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta= 150.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+tests/test_review_round5.py:495: Failed: DID NOT RAISE ValueError
+E   KeyError: 'hessian_sha256'
+----------------------------- Captured stdout call -----------------------------
+x theta=  30.00 dE= -0.0628 kcal/mol steps=1 wall=0.0s
+x theta=  60.00 dE= -0.1255 kcal/mol steps=1 wall=0.0s
+tests/test_review_round5.py:508: KeyError: 'hessian_sha256'
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:535: Failed: DID NOT RAISE ValueError
+E   TypeError: Rotor.__init__() got an unexpected keyword argument 'mode'
+tests/test_review_round5.py:525: TypeError: Rotor.__init__() got an unexpected keyword argument 'mode'
+E   assert 40.84559729515256 == 49.97807708748266 ± 1.0e-12
+      
+      comparison failed
+      Obtained: 40.84559729515256
+      Expected: 49.97807708748266 ± 1.0e-12
+tests/test_review_round5.py:581: assert 40.84559729515256 == 49.97807708748266 ± 1.0e-12
+E   AssertionError: assert (100.0, 5.0, None, None) == (None, 100.0, 5.0, 'kcal/mol')
+      
+      At index 0 diff: 100.0 != None
+      Use -v to get more diff
+tests/test_review_round5.py:600: AssertionError: assert (100.0, 5.0, None, None) == (None, 100.0, 5.0, 'kcal/mol')
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:615: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:627: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_review_round5.py:649: Failed: DID NOT RAISE ValueError
+E   AttributeError: 'ModeThermo' object has no attribute 'lnq'
+tests/test_review_round5.py:670: AttributeError: 'ModeThermo' object has no attribute 'lnq'
+E   AssertionError: assert np.False_
+     +  where np.False_ = <built-in method all of numpy.ndarray object at 0x1248c3210>()
+     +    where <built-in method all of numpy.ndarray object at 0x1248c3210> = array([False,  True,  True]).all
+     +      where array([False,  True,  True]) = <ufunc 'isfinite'>([-inf, -2.286157775206595, 6.308598529422405])
+     +        where <ufunc 'isfinite'> = np.isfinite
+tests/test_review_round5.py:677: AssertionError: assert np.False_
+E   ValueError: could not convert string to float: 'A^2'
+tests/test_review_round5.py:698: ValueError: could not convert string to float: 'A^2'
+E   AssertionError: assert ('dimensionless' in 'bar^-1')
+tests/test_review_round5.py:718: AssertionError: assert ('dimensionless' in 'bar^-1')
+E   Failed: angle displaced by 0.4 degrees
+tests/test_review_round5.py:752: Failed: angle displaced by 0.4 degrees
+E   AttributeError: module 'scan_merge' has no attribute 'reverse_scan'
+tests/test_review_round5.py:761: AttributeError: module 'scan_merge' has no attribute 'reverse_scan'
+E   AssertionError: ('values and an error together', 'accepted')
+    assert []
+     +  where [] = <function compare at 0x124908400>({'files': {'a.json': '11', 'b.json': '22'}, '298.15': {'dH': -18.6, 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}, '600.... 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}, '1000.0': {'dH': -18.6, 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}, ...}, [{'files': {'a.json': '11', 'b.json': '22'}, '298.15': {'dH': -18.6, 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}, '600...8.6, 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}, '1000.0': {'dH': -18.6, 'dG': -6.9, 'lnk_f': -45.2, 'lnk_r': -12.4}}], [0, 0])
+     +    where <function compare at 0x124908400> = <module 'f1_compare' from 'audit/checks/f1_compare.py'>.compare
+tests/test_review_round5.py:798: AssertionError: ('values and an error together', 'accepted')
+=============================== warnings summary ===============================
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/thermo.py:124: RuntimeWarning: overflow encountered in expm1
+    S = R_CAL * (xs / np.expm1(xs) - np.log1p(-np.exp(-xs)))
+
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/thermo.py:125: RuntimeWarning: overflow encountered in expm1
+    E_th = kT * xe / np.expm1(xe)
+
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/thermo.py:127: RuntimeWarning: overflow encountered in exp
+    Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
+
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/thermo.py:127: RuntimeWarning: overflow encountered in expm1
+    Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
+
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/thermo.py:127: RuntimeWarning: invalid value encountered in scalar divide
+    Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
+
+tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+  src/hr1d/species.py:220: RuntimeWarning: divide by zero encountered in log
+    lnq += np.log(h.q); S += h.S; Cv += h.Cv; E += h.E
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_review_round5.py::test_library_verified_entry_is_built_recorded_and_reused[psi4]
+FAILED tests/test_review_round5.py::test_library_verified_entry_is_built_recorded_and_reused[g16]
+FAILED tests/test_review_round5.py::test_library_rebuild_checks_the_scan_grid_actually_in_the_records[psi4]
+FAILED tests/test_review_round5.py::test_library_rebuild_checks_the_scan_grid_actually_in_the_records[g16]
+FAILED tests/test_review_round5.py::test_library_scanned_dihedral_must_be_the_rotor_named_in_the_metadata
+FAILED tests/test_review_round5.py::test_library_partial_collection_is_not_reused_silently
+FAILED tests/test_review_round5.py::test_library_does_not_mix_backends - Asse...
+FAILED tests/test_review_round5.py::test_library_state_and_level_in_the_records_must_agree_with_the_metadata[mult-3]
+FAILED tests/test_review_round5.py::test_library_state_and_level_in_the_records_must_agree_with_the_metadata[charge-1]
+FAILED tests/test_review_round5.py::test_library_state_and_level_in_the_records_must_agree_with_the_metadata[method-HF]
+FAILED tests/test_review_round5.py::test_library_state_and_level_in_the_records_must_agree_with_the_metadata[basis-3-21G]
+FAILED tests/test_review_round5.py::test_library_psi4_scan_is_bound_to_its_frequency_calculation
+FAILED tests/test_review_round5.py::test_library_records_that_do_not_name_their_level_need_explicit_acceptance
+FAILED tests/test_review_round5.py::test_library_metadata_missing_with_results_present_is_not_prepared_again
+FAILED tests/test_review_round5.py::test_library_provenance_record_is_validated
+FAILED tests/test_review_round5.py::test_library_recovery_never_starts_a_calculation
+FAILED tests/test_review_round5.py::test_library_edited_species_is_kept_when_it_is_replaced
+FAILED tests/test_review_round5.py::test_library_rotor_selection_is_compared_chemically_not_by_atom_number
+FAILED tests/test_review_round5.py::test_gaussian_route_level_keeps_parentheses_and_commas
+FAILED tests/test_review_round5.py::test_library_real_gaussian_entries - Valu...
+FAILED tests/test_review_round5.py::test_scan_restart_checks_every_stored_point
+FAILED tests/test_review_round5.py::test_scan_step_count_must_be_a_positive_whole_number
+FAILED tests/test_review_round5.py::test_scan_restart_ignores_the_order_of_independent_constraints
+FAILED tests/test_review_round5.py::test_scan_restart_with_unknown_legacy_settings_needs_acknowledgement
+FAILED tests/test_review_round5.py::test_scan_restart_compares_the_supplied_hessian
+FAILED tests/test_review_round5.py::test_equally_good_assignments_that_remove_different_oscillators_are_refused
+FAILED tests/test_review_round5.py::test_explicit_mode_index_is_checked - Typ...
+FAILED tests/test_review_round5.py::test_assignment_follows_changes_made_after_construction
+FAILED tests/test_review_round5.py::test_rotor_keeps_its_positional_arguments
+FAILED tests/test_review_round5.py::test_frequencies_in_a_species_file_are_checked_before_any_is_left_out
+FAILED tests/test_review_round5.py::test_single_mode_functions_refuse_invalid_input
+FAILED tests/test_review_round5.py::test_reaction_refuses_an_invalid_tunnelling_frequency
+FAILED tests/test_review_round5.py::test_rotor_thermodynamics_do_not_depend_on_the_energy_zero
+FAILED tests/test_review_round5.py::test_species_totals_use_the_logarithm_where_q_itself_underflows
+FAILED tests/test_review_round5.py::test_common_axis_warning_names_the_value_that_is_returned
+FAILED tests/test_review_round5.py::test_kp_is_labelled_dimensionless_with_its_standard_pressure
+FAILED tests/test_review_round5.py::test_envelope_requires_the_complete_expected_grid_in_both_scans
+FAILED tests/test_review_round5.py::test_published_envelope_needs_its_reverse_scan
+FAILED tests/test_review_round5.py::test_gate_refuses_malformed_states - Asse...
+39 failed, 1 passed, 6 warnings in 0.96s

@@ -6,6 +6,7 @@ sys.path.insert(0, str(ROOT / "qm"))
 from rotors import ROTORS
 from hr1d import fit_fourier, fgh_levels, hindered_rotor, reduced_moment
 from paper_values import TABLE1, I23_STATIONARY
+from scan_merge import lower_envelope, raw_forward_fit, reverse_scan
 
 METHODS = [("hf", "HF"), ("mp2", "MP2"), ("b3lyp", "B3LYP")]
 BASES = [("321g", "3-21G", "s", "-"), ("631gd", "6-31G(d)", "^", ":"), ("cbsb7", "CBSB7", "o", "--")]
@@ -26,20 +27,22 @@ for ax, (m, M) in zip(axes, METHODS):
         except FileNotFoundError:
             continue
         closure[(M, B)] = v[-1] - v[0]
-        raw_pot = fit_fourier(th, v)
-        try:
-            # A scan that does not return to its starting energy has slipped into another
-            # well of a second coordinate.  Where a scan in the opposite direction exists,
-            # use the lower of the two energies at each angle (the relaxed potential).
-            thr, vr, _ = load_scan(f"{name}_r43_s30rev")
-            lo = {round(t % 360): e for t, e in zip(th, v)}
-            for t, e in zip(thr, vr):
-                k = round(t % 360)
-                lo[k] = min(lo.get(k, e), e)
-            th = np.array(sorted(lo) + [360.0]); v = np.array([lo[k] for k in sorted(lo)] + [lo[0]])
+        # The closure check is skipped for one named record only: the HF/3-21G forward
+        # scan, which is known not to close (table note; MANUSCRIPT 3.3) and is kept as it
+        # stands for the "forward scan only" row.  Any other scan that does not close
+        # stops here (scan_merge.KNOWN_OPEN_SCANS).
+        raw_pot = raw_forward_fit(f"{name}_r43_s30", th, v)
+        # A scan that does not return to its starting energy has slipped into another
+        # well of a second coordinate.  Where a scan in the opposite direction was made
+        # (scan_merge.REVERSE_OF), the main row uses the lower of the two energies at each
+        # angle; if that record is missing the script stops here.
+        rev = reverse_scan(f"{name}_r43_s30", load_scan)
+        if rev is not None:
+            thr, vr, _ = rev
+            th, v, gaps = lower_envelope(th, v, thr, vr)
+            print(f"{M}/{B}: end minus start, forward {gaps[0]:+.6f}, reverse {gaps[1]:+.6f} kcal/mol; "
+                  "main row uses the lower envelope of the two scans")
             merged[(M, B)] = raw_pot
-        except FileNotFoundError:
-            pass
         pot = fit_fourier(th, v)
         ax.plot(th, v, mk, color="k", ms=4)
         ax.plot(grid, pot(np.radians(grid)), ls, color="k", lw=0.8, label=B)

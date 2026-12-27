@@ -1,0 +1,37 @@
+A. rotor levels 0, 100, ..., 11900 cm-1 at 298.15 K, shifted by n kT; S in cal/mol/K
+   reference, -R sum p ln p: 3.454317
+   shift     0 kT  S, Cv: 3.454317 1.949085
+   shift   600 kT  S, Cv: 3.454317 1.949085
+   shift   700 kT  S, Cv: 3.454317 1.949085
+   shift   744 kT  S, Cv: 3.869907 1.949085
+   shift   745 kT  S, Cv: 4.841997 1.949085
+   shift   746 kT  S, Cv: refused: ValueError: rotor partition function cannot be represented at T=298.15 K (lowest level 154590 cm^-1 above the energy zero): give the levels relative to the bottom
+   shift  5000 kT  S, Cv: refused: ValueError: rotor partition function cannot be represented at T=298.15 K (lowest level 1.03612e+06 cm^-1 above the energy zero): give the levels relative to the b
+B. one rotor asking for 1.0 cm-1; modes 0.96875 and 1.03125 (each 0.03125 away); S(300 K)
+   list [0.96875, 1.03125], frequency only: 49.916928
+   list [1.03125, 0.96875], frequency only: 50.041168
+   list [99.96875, 100.03125], frequency only: 40.844988
+   list [100.03125, 99.96875], frequency only: 40.846207
+   expected difference between the two choices, R ln(1.03125/0.96875) = 0.124241 (classical limit)
+C. frequency list [1, 100] reversed in place after the species was built; rotor replaces 100
+   before reversal S = 49.978077
+   after reversal  S: 40.845597
+D. I(2,2) with the named top heavier by dm (u); candidates differ
+   dm = +0e+00  returned: 0.948091
+      warning: I(2,2): the two tops have equal mass, so the paper's rule (axis through the lighter top) does not pick one. Axis through the named top: 0.9481 amu A^2 (returned); through the other: 0.8697
+   dm = +1e-08  returned: 0.869694
+      warning: I(2,2): the two tops have equal mass, so the paper's rule (axis through the lighter top) does not pick one. Axis through the named top: 0.9481 amu A^2 (returned); through the other: 0.8697
+   dm = -1e-08  returned: 0.948091
+      warning: I(2,2): the two tops have equal mass, so the paper's rule (axis through the lighter top) does not pick one. Axis through the named top: 0.9481 amu A^2 (returned); through the other: 0.8697
+   dm = +1e-03  returned: 0.869694
+E. envelope of the stored HF/3-21G scans, intact and damaged; (forward gap, reverse gap) kcal/mol
+   intact: +1.963794 +1.963802
+   reverse energies one short: +1.963794 +3.945003
+   the same interior angle missing in both: +1.963794 +1.963802
+   one forward angle displaced by 0.4 deg: +1.963794 +1.963802
+F. V = (V0/2)(1 - cos n theta), I = 5 amu A^2, sigma = 1, 298.15 K: hindered-rotor q
+   n = 1, V0 = 0.1 kcal/mol: q = 12.793898892
+   n = 1, V0 = 0.2 kcal/mol: q = 11.821183461
+   n = 3, V0 = 0.1 kcal/mol: q = 12.793413143
+   n = 3, V0 = 0.2 kcal/mol: q = 11.819393023
+values written: 79 entries

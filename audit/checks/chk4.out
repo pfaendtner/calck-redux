@@ -1,0 +1,28 @@
+=== A (F8). Free-rotor switch, threshold 0.25, I = 5 amu A^2, sigma 1, 298.15 K, V = (V0/2)(1 - cos 3 theta)
+    'as audited' applies the rule of commit 41b1f09 (raw barrier number / (R T in kcal/mol)) to the same levels
+  barrier 0.1 kcal/mol: V/RT = 0.168781; free q = 13.895762, hindered q = 12.793413; correct branch: free
+    potential given in kcal/mol: as audited q = 13.895762; now q = 13.895762
+    potential given in kJ/mol  : as audited q = 12.793413; now q = 13.895762
+    potential given in cm-1    : as audited q = 12.793413; now q = 13.895762
+  barrier 0.2 kcal/mol: V/RT = 0.337561; free q = 13.895762, hindered q = 11.819393; correct branch: hindered
+    potential given in kcal/mol: as audited q = 11.819393; now q = 11.819393
+    potential given in kJ/mol  : as audited q = 11.819393; now q = 11.819393
+    potential given in cm-1    : as audited q = 11.819393; now q = 11.819393
+
+=== B (F4). 2-3 rotor, SI 30-degree coefficients: q referred to the ground level / q referred to the zero of energy
+  fitted minimum of the potential: -0.00205760 kcal/mol relative to V(0)
+  I = 14.1: lowest level 36.4432 cm^-1 above V(0); factor exp(E0/kT) = 1.192275 from V(0), 1.196423 from the fitted minimum
+  I = 4.0: lowest level 67.5448 cm^-1 above V(0); factor exp(E0/kT) = 1.385346 from V(0), 1.390165 from the fitted minimum
+
+=== C (F3). Table 2, 4-3 harmonic column: printed entropies against exactly 88.2 cm^-1 (scale 1.0015)
+  T: [200, 400, 600, 800, 1000]
+  printed: [2.92, 4.27, 5.07, 5.64, 6.09]
+  88.2  : [2.92134, 4.274, 5.07512, 5.64518, 6.08786]
+  round to the printed value: 3 of 5; within 0.01: 5 of 5
+
+=== D (F9). What subtracting the requested instead of the matched frequency left behind
+  a 1.000 cm^-1 mode replaced under the name 1.049: S(1.000) - S(1.049) = +0.095062 cal/mol K (R ln 1.049 = 0.095063)
+
+=== E (F9). End minus start of the two HF/3-21G scans of the 4-3 rotor, kcal/mol
+  C_hf_321g_r43_s30: +1.963794  (26 % of the scan's range)
+  C_hf_321g_r43_s30rev: +1.963802  (28 % of the scan's range)

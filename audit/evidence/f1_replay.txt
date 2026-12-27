@@ -1,0 +1,38 @@
+# tree: working tree of 41b1f09
+run 1: run_all.sh exit 0
+run 2: run_all.sh exit 0
+## after run 1
+example input files that differ from the baseline: none
+T=298.15: dH -18.633893 (delta +0.000e+00)  dG -6.984633 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+T=600.0: dH -17.698094 (delta +0.000e+00)  dG 4.478103 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+T=1000.0: dH -16.330222 (delta +0.000e+00)  dG 18.879930 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+largest |delta dH|, |delta dG|: 0.000e+00 kcal/mol -> PASS (<= 1e-6)
+## after run 2
+example input files that differ from the baseline: none
+T=298.15: dH -18.633893 (delta +0.000e+00)  dG -6.984633 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+T=600.0: dH -17.698094 (delta +0.000e+00)  dG 4.478103 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+T=1000.0: dH -16.330222 (delta +0.000e+00)  dG 18.879930 (delta +0.000e+00)  delta ln k_f +0.000e+00  delta ln k_r +0.000e+00
+largest |delta dH|, |delta dG|: 0.000e+00 kcal/mol -> PASS (<= 1e-6)
+
+=============== same replay on the revision before the fix
+# tree: 41b1f09 of 41b1f09
+run 1: run_all.sh exit 0
+f1_old/src/hr1d/reaction.py:104: RuntimeWarning: overflow encountered in exp
+  return {"k": float(np.exp(lnk)), "lnk": float(lnk), "dH_act": act["H"],
+run 2: run_all.sh exit 1
+10:Traceback (most recent call last):
+14:KeyError: 'energy_hartree'
+f1_old/src/hr1d/reaction.py:104: RuntimeWarning: overflow encountered in exp
+  return {"k": float(np.exp(lnk)), "lnk": float(lnk), "dH_act": act["H"],
+## after run 1
+example input files that differ from the baseline: ['species_C.json']
+T=298.15: dH 675865.728066 (delta +6.759e+05)  dG 675877.377325 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +1.141e+06
+T=600.0: dH 675866.663864 (delta +6.759e+05)  dG 675888.840061 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +5.669e+05
+T=1000.0: dH 675868.031736 (delta +6.759e+05)  dG 675903.241888 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +3.401e+05
+largest |delta dH|, |delta dG|: 6.759e+05 kcal/mol -> FAIL
+## after run 2
+example input files that differ from the baseline: ['species_C.json']
+T=298.15: dH 675865.728066 (delta +6.759e+05)  dG 675877.377325 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +1.141e+06
+T=600.0: dH 675866.663864 (delta +6.759e+05)  dG 675888.840061 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +5.669e+05
+T=1000.0: dH 675868.031736 (delta +6.759e+05)  dG 675903.241888 (delta +6.759e+05)  delta ln k_f +0.000e+00  delta ln k_r +3.401e+05
+largest |delta dH|, |delta dG|: 6.759e+05 kcal/mol -> FAIL

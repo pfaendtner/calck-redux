@@ -37,9 +37,15 @@ class Rotor:
     axis       : 1-based atom numbers (i, j) of the rotating bond
     top        : 1-based atom numbers of one half; found from connectivity if None
     sigma      : internal symmetry number of the top
-    potential  : FourierPotential, or give ``scan`` = (theta_deg, V) to fit
+    potential  : FourierPotential, or give ``scan`` = (theta_deg, V) to fit;
+                 V is in ``scan_unit`` (kcal/mol, kJ/mol or cm-1)
     frequency  : harmonic frequency (cm^-1) replaced by this rotor
     inertia    : reduced moment (amu A^2); computed as I(2, n_inertia) if None
+    scan_unit  : energy unit of ``scan`` (after the older arguments, so that
+                 positional calls written before it existed keep their meaning)
+    mode       : 1-based position, in the species' frequency list, of the
+                 harmonic mode this rotor replaces.  Needed only when
+                 ``frequency`` does not single one out
     """
 
     axis: tuple[int, int]
@@ -52,26 +58,152 @@ class Rotor:
     n_inertia: int = 3
     label: str = ""
     free_rotor_below: float = 0.0   # treat as free rotor if barrier/RT is below this
-    _levels: np.ndarray | None = field(default=None, repr=False)
+    scan_unit: str = "kcal/mol"
+    mode: int | None = None
+    # working storage, not part of the initialiser
+    _levels: np.ndarray | None = field(default=None, init=False, repr=False)
+    _levels_for: tuple | None = field(default=None, init=False, repr=False)
+    _n_grid: int = field(default=1001, init=False, repr=False)
+
+    def _state(self):
+        """What the stored levels depend on."""
+        p = self.potential
+        return (float(self.inertia), np.asarray(p.a, float).tobytes(),
+                np.asarray(p.b, float).tobytes(), p.unit)
 
     def prepare(self, symbols, coords, n_grid=1001):
         if self.potential is None:
             if self.scan is None:
                 raise ValueError("rotor needs a potential or scan data")
-            self.potential = fit_fourier(*self.scan)
+            if self.scan_unit not in _UNIT_TO_CM:
+                raise ValueError(f"unknown energy unit {self.scan_unit!r} for a rotor scan; "
+                                 f"use one of {sorted(_UNIT_TO_CM)}")
+            self.potential = fit_fourier(*self.scan, unit=self.scan_unit)
         if self.inertia is None:
             i, j = self.axis[0] - 1, self.axis[1] - 1
             top = ([t - 1 for t in self.top] if self.top
                    else find_top((symbols, coords), j, i))
             self.inertia = reduced_moment(symbols, coords, (i, j), top, self.n_inertia)
+        if not (np.isfinite(self.inertia) and self.inertia > 0):
+            raise ValueError(f"rotor {self.label or self.axis}: reduced moment of inertia must be "
+                             f"positive and finite, got {self.inertia}")
         self._levels = solve_levels(self.potential, self.inertia, n_grid=n_grid)
+        self._levels_for, self._n_grid = self._state(), n_grid
         return self
 
     def thermo(self, T: float) -> ModeThermo:
-        barrier = self.potential.checks()["barrier_max"]
-        if barrier / (R_CAL * T / 1000.0) < self.free_rotor_below:
+        # barrier/RT, with the barrier converted from the potential's own unit
+        unit = self.potential.unit
+        if unit not in _UNIT_TO_CM:
+            raise ValueError(f"unknown energy unit {unit!r} for a rotor potential")
+        if self._levels_for != self._state():
+            # the potential or the moment was changed after the levels were computed
+            self._levels = solve_levels(self.potential, self.inertia, n_grid=self._n_grid)
+            self._levels_for = self._state()
+        barrier_cm = self.potential.checks()["barrier_max"] * _UNIT_TO_CM[unit]
+        if barrier_cm / (KB_CM * T) < self.free_rotor_below:
             return free_rotor(self.inertia, T, self.sigma)
         return hindered_rotor(self._levels, T, self.sigma)
+
+
+_UNIT_TO_CM = {"kcal/mol": KCAL_TO_CM, "kJ/mol": KCAL_TO_CM / 4.184, "cm-1": 1.0}
+
+#: A rotor's ``frequency`` names a mode of the frequency list to within this (cm^-1).
+MODE_MATCH_TOL = 0.05
+
+
+def _is_number(x) -> bool:
+    return isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool)
+
+
+#: Two assignments whose total differences agree to this (cm^-1) count as equally good.
+MODE_TIE_TOL = 1e-9
+
+
+def _match_modes(frequencies, rotors) -> list:
+    """For every rotor, the index of the harmonic mode it replaces (None if it
+    replaces none).
+
+    A rotor names its mode by ``mode`` (1-based position in the list) or by
+    ``frequency`` (a value within MODE_MATCH_TOL of a mode).  Every rotor gets
+    a mode of its own.  Rotors that give a frequency are assigned together, by
+    the smallest total difference.  What the thermodynamics depend on is the
+    set of oscillators removed, so that set must be unique: if two equally
+    good assignments would remove different frequencies, the input is refused
+    and ``mode`` has to be given.  Exchanging identical copies of a frequency,
+    or which rotor takes which of the same modes, changes nothing and is not
+    an ambiguity.  The result does not depend on the order of the rotors or
+    of the frequency list.
+    """
+    fr = [float(f) for f in frequencies]
+    out = [None] * len(rotors)
+    tol = MODE_MATCH_TOL + 1e-9          # inclusive: 300.05 names 300.00
+    taken = set()
+    for n, r in enumerate(rotors):
+        who = r.label or r.axis
+        if r.frequency is not None and not (_is_number(r.frequency) and np.isfinite(r.frequency)
+                                            and r.frequency > 0):
+            raise ValueError(f"rotor {who}: the replaced frequency must be "
+                             f"positive and finite, got {r.frequency}")
+        if r.mode is None:
+            continue
+        if not (isinstance(r.mode, (int, np.integer)) and not isinstance(r.mode, bool)
+                and 1 <= r.mode <= len(fr)):
+            raise ValueError(f"rotor {who}: mode must be a whole number from 1 to {len(fr)} "
+                             f"(position in the frequency list), got {r.mode!r}")
+        k = int(r.mode) - 1
+        if k in taken:
+            raise ValueError(f"rotor {who}: mode {r.mode} is already replaced by another rotor")
+        if r.frequency is not None and abs(fr[k] - r.frequency) > tol:
+            raise ValueError(f"rotor {who}: mode {r.mode} is {fr[k]} cm^-1, but the rotor gives "
+                             f"frequency {r.frequency} cm^-1")
+        taken.add(k)
+        out[n] = k
+    asked = [(n, r) for n, r in enumerate(rotors) if r.mode is None and r.frequency is not None]
+    if not asked:
+        return out
+    # distinct frequency values still available, with the positions that hold each
+    where = {}
+    for k, f in enumerate(fr):
+        if k not in taken:
+            where.setdefault(f, []).append(k)
+    cand = [sorted((abs(f - r.frequency), f) for f in where if abs(f - r.frequency) <= tol)
+            for _, r in asked]
+    best = {"cost": np.inf, "sets": {}}
+    left = {f: len(v) for f, v in where.items()}
+
+    def walk(i, cost, picked):
+        if cost > best["cost"] + MODE_TIE_TOL:
+            return
+        if i == len(asked):
+            if cost < best["cost"] - MODE_TIE_TOL:
+                best["sets"] = {}
+            best["cost"] = min(best["cost"], cost)
+            best["sets"].setdefault(tuple(sorted(picked)), list(picked))
+            return
+        for dv, f in cand[i]:
+            if left[f]:
+                left[f] -= 1
+                walk(i + 1, cost + dv, picked + [f])
+                left[f] += 1
+
+    walk(0, 0.0, [])
+    if not best["sets"]:
+        short = next((r for (_, r), c in zip(asked, cand) if not c), asked[-1][1])
+        raise ValueError(
+            f"rotor {short.label or short.axis} replaces {short.frequency} cm^-1, which is not in "
+            "the frequency list (or is already replaced by another rotor)")
+    if len(best["sets"]) > 1:
+        sets = sorted(best["sets"])
+        raise ValueError(
+            "the rotors' frequencies do not single out the modes they replace: the sets "
+            + " and ".join(str(list(s)) for s in sets[:3]) + " cm^-1 fit equally well and give "
+            "different thermodynamics. Give each such rotor its `mode` (1-based position in the "
+            "frequency list).")
+    (picked,) = best["sets"].values()
+    for (n, _), f in zip(asked, picked):
+        out[n] = where[f].pop(0)
+    return out
 
 
 def principal_moments(symbols, coords) -> np.ndarray:
@@ -90,17 +222,44 @@ class Species:
     rotors: list[Rotor] = field(default_factory=list)
     sigma_ext: int = 1
     multiplicity: int = 1
-    energy: float = 0.0                # electronic energy, kcal/mol (any common reference;
-                                       # JSON may give "energy_hartree" instead)
+    energy: float | None = None        # electronic energy, kcal/mol (any common reference;
+                                       # JSON may give "energy_hartree" instead).  None =
+                                       # not given: reactions and rates then refuse to run.
     scale: dict = field(default_factory=dict)
     pressure: float = 1.0e5            # Pa
     label: str = ""
 
     def __post_init__(self):
         self.coords = np.asarray(self.coords, float)
+        if not np.all(np.isfinite(self.coords)):
+            raise ValueError("coordinates must be finite")
+        if not (_is_number(self.sigma_ext) and np.isfinite(self.sigma_ext) and self.sigma_ext >= 1):
+            raise ValueError(f"sigma_ext must be finite and >= 1, got {self.sigma_ext}")
+        if not (_is_number(self.multiplicity) and np.isfinite(self.multiplicity)
+                and self.multiplicity >= 1):
+            raise ValueError(f"multiplicity must be finite and >= 1, got {self.multiplicity}")
+        if not (_is_number(self.pressure) and np.isfinite(self.pressure) and self.pressure > 0):
+            raise ValueError(f"standard pressure must be positive and finite (Pa), got {self.pressure}")
+        for r in self.rotors:
+            if not (_is_number(r.sigma) and np.isfinite(r.sigma) and r.sigma >= 1):
+                raise ValueError(f"rotor {r.label or r.axis}: sigma must be finite and >= 1")
+        self._assign()
         for r in self.rotors:
             if r._levels is None:
                 r.prepare(self.symbols, self.coords)
+
+    def _assign(self):
+        """Check the frequency list and pair rotors with the modes they replace.  Done
+        again whenever the list or a rotor's ``frequency``/``mode`` has been changed."""
+        key = (tuple(self.frequencies), tuple((r.frequency, r.mode) for r in self.rotors))
+        if getattr(self, "_replaced_for", None) == key:      # (a NaN never compares equal)
+            return self._replaced
+        if not all(_is_number(f) and np.isfinite(f) and f > 0 for f in self.frequencies):
+            raise ValueError("frequencies must be positive and finite numbers "
+                             "(leave imaginary modes out)")
+        self._replaced = _match_modes(self.frequencies, self.rotors)
+        self._replaced_for = key
+        return self._replaced
 
     # --- individual contributions (ln q, S, Cv, E) -----------------------
     def _translation(self, T):
@@ -125,19 +284,26 @@ class Species:
 
     def thermo(self, T: float, hindered: bool = True) -> dict:
         """Total ln q, S, Cv, Cp (cal/mol K) and thermal E, H (kcal/mol)."""
+        if not (_is_number(T) and np.isfinite(T) and T > 0):
+            raise ValueError(f"temperature must be positive and finite, got {T}")
+        replaced = self._assign()
         lnq, S, Cv, E = map(sum, zip(self._translation(T), self._rotation(T)))
         lnq += np.log(self.multiplicity)
         S += R_CAL * np.log(self.multiplicity)
+        # ln q of each mode is taken directly (ModeThermo.lnq), not as log(q): q itself
+        # can be too small for a floating-point number when ln q is perfectly ordinary
         for nu in self.frequencies:
             h = self._ho(nu, T)
-            lnq += np.log(h.q); S += h.S; Cv += h.Cv; E += h.E
+            lnq += h.lnq; S += h.S; Cv += h.Cv; E += h.E
         if hindered:
-            for r in self.rotors:
-                if r.frequency is not None:
-                    h = self._ho(r.frequency, T)
-                    lnq -= np.log(h.q); S -= h.S; Cv -= h.Cv; E -= h.E
+            for r, k in zip(self.rotors, replaced):
+                if k is not None:
+                    # remove the oscillator that is in the list (the rotor's ``frequency``
+                    # names it to within MODE_MATCH_TOL; the two can differ in the last digits)
+                    h = self._ho(self.frequencies[k], T)
+                    lnq -= h.lnq; S -= h.S; Cv -= h.Cv; E -= h.E
                 t = r.thermo(T)
-                lnq += np.log(t.q); S += t.S; Cv += t.Cv; E += t.E
+                lnq += t.lnq; S += t.S; Cv += t.Cv; E += t.E
         RT = R_CAL * T / 1000
         return {"T": T, "lnq": float(lnq), "S": float(S), "Cv": float(Cv),
                 "Cp": float(Cv + R_CAL), "E": float(E), "H": float(E + RT),
@@ -154,21 +320,38 @@ class Species:
                                        r.get("unit", "kcal/mol"))
             scan = (r["theta_deg"], r["energy"]) if "theta_deg" in r else None
             rotors.append(Rotor(axis=tuple(r["axis"]), sigma=r.get("sigma", 1),
-                                potential=pot, scan=scan, top=r.get("top"),
+                                potential=pot, scan=scan, scan_unit=r.get("unit", "kcal/mol"),
+                                top=r.get("top"), mode=r.get("mode"),
                                 frequency=r.get("frequency"), inertia=r.get("inertia"),
                                 n_inertia=r.get("n_inertia", 3), label=r.get("label", ""),
                                 free_rotor_below=r.get("free_rotor_below", 0.0)))
+        # every entry is checked before any is left out: only a finite negative number
+        # (the imaginary mode of a transition state, as programs print it) is dropped
+        for f in d["frequencies"]:
+            if not (_is_number(f) and np.isfinite(f) and f != 0):
+                raise ValueError(f"frequencies must be finite, non-zero numbers, got {f!r}")
         return cls(symbols=d["symbols"], coords=d["coords"],
                    frequencies=[f for f in d["frequencies"] if f > 0],
                    rotors=rotors, sigma_ext=d.get("sigma_ext", 1),
                    multiplicity=d.get("multiplicity", 1),
                    energy=(d["energy_hartree"] * HARTREE_KCAL if "energy_hartree" in d
-                           else d.get("energy", 0.0)),
-                   scale=d.get("scale", {}), label=d.get("label", ""))
+                           else d.get("energy")),
+                   scale=d.get("scale", {}), label=d.get("label", ""),
+                   pressure=d.get("pressure", 1.0e5))
 
     @classmethod
     def from_json(cls, path):
         return cls.from_dict(json.loads(Path(path).read_text()))
+
+
+def require_energy(sp: Species) -> float:
+    """Electronic energy of a species, or an error if the input gave none."""
+    if sp.energy is None or not np.isfinite(sp.energy):
+        raise ValueError(
+            f"species {sp.label or sp.symbols!r} has no electronic energy "
+            "('energy_hartree' or 'energy' in its file): reaction energies and rate "
+            "coefficients cannot be computed without it")
+    return float(sp.energy)
 
 
 def tst_rate(ts: Species, reactants: list[Species], T: float,
@@ -187,6 +370,8 @@ def tst_rate(ts: Species, reactants: list[Species], T: float,
         # remove the kT/p volume from the translational partition function
         return sp.thermo(T, hindered)["lnq"] - np.log(kT / sp.pressure)
 
+    for sp in (ts, *reactants):
+        require_energy(sp)
     dlnq = lnq_per_volume(ts) - sum(lnq_per_volume(r) for r in reactants)
     dE = ts.energy - sum(r.energy for r in reactants)
     k_si = kappa * kT / H * np.exp(dlnq - dE * 1000 / (R_CAL * T))  # m^3(n-1)/s

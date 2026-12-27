@@ -1,16 +1,42 @@
 # hr1d — an open, laptop-scale reproduction of "The 1-D hindered rotor approximation"
 
-This repository independently reproduces
+This repository is an independent attempt to reproduce
 
 > J. Pfaendtner, X. Yu, L. J. Broadbelt, *The 1-D hindered rotor approximation*,
 > Theor. Chem. Acc. **118**, 881–898 (2007). doi:[10.1007/s00214-007-0376-5](https://doi.org/10.1007/s00214-007-0376-5)
 
 and packages the method as a small, tested Python library and command-line
-tool (`hr1d`). Everything here was rebuilt from the text of the paper: the
+tool (`hr1d`). The method was rebuilt from the text of the paper: the
 original codes (Calctherm, Calck) and the Gaussian 03 outputs were not used.
-The Supplementary Information was obtained only after the results existed
-and is used for one after-the-fact check (see PROVENANCE.md). All electronic-structure data were
-regenerated with open-source software (Psi4) on one laptop.
+Some of the paper's results are reproduced, some are not, and some of its
+printed numbers are inconsistent with each other; MANUSCRIPT.md, Sect. 1,
+lists which. The Supplementary Information was obtained after the scans and
+tables for the main molecule existed. The electronic-structure runs did not
+need it. Two analysis scripts (`reproduce/si_fourier_check.py`,
+`reproduce/gaussian_check.py`) compute with its coefficients, and their
+results are marked as such (see PROVENANCE.md, Sect. 1). The
+electronic-structure data of the reproduction were regenerated with
+open-source software (Psi4) on one laptop; a separate cross-check of one
+molecule and one reaction used Gaussian 16.
+
+> **Review in progress.** An independent review of this repository (OpenAI
+> Codex, December 2026) found errors in the text and defects in the
+> software. Corrections are being made and have not all been retested by
+> the reviewer. Its assessment after four rounds has two parts: a
+> substantial partial reproduction of the paper, and software that is
+> verified for the stored example but not shown to be generally reliable.
+> See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
+> commands below on the committed versions up to and including `41b1f09`.
+> It is corrected from version 0.3.0 on (the commit after `41b1f09`; check
+> `pyproject.toml` or `hr1d.__version__`). Version 0.3.0 also stops some
+> input that 0.2.0 accepted; the migration table is in
+> `audit/response_round4.md`, Sect. 6. The code of 0.3.0 that answers the
+> reviewer's fourth round has not been retested by the reviewer.
+> On the affected versions,
+> `bash reproduce/run_all.sh` removes an energy from an example file, and
+> `hr1d reaction` then prints a reaction enthalpy wrong by about 676 000
+> kcal/mol without an error. On those commits, run
+> `python reproduce/build_reaction_example.py` after `run_all.sh`.
 
 > **What this repository is.** It is an artifact of an AI model. The code, the
 > calculations, the analysis and the text were produced by Claude Fable 5.2
@@ -32,6 +58,7 @@ regenerated with open-source software (Psi4) on one laptop.
 | [PROVENANCE.md](PROVENANCE.md) | Where every number and figure comes from: script → data file → calculation |
 | [PROGRESS.md](PROGRESS.md) | Chronological lab notebook, including dead ends |
 | [RESOURCES.md](RESOURCES.md) | What the reproduction cost: CPU core-hours, wall time, model tokens |
+| [AUDIT.md](AUDIT.md) | The independent review: findings, what was checked by whom, corrections, what is still open |
 | [CLAUDE.md](CLAUDE.md) | Guide for AI assistants: open a clone in Claude Code (or another coding assistant) and ask it how to install and use the code, or where any number came from |
 
 ## Install
@@ -74,6 +101,12 @@ Reduced moments of inertia I(2,1), I(2,2), I(2,3) for a bond:
 hr1d inertia examples/data/C.xyz --axis 3 2
 ```
 
+Add `--two-axis` for a fourth value, a two-axis estimate that approximates
+the two equilibrium values in the paper's Fig. 7b (47.8 and 19.9 amu Å²
+with the package's isotopic masses, 48.0 and 20.0 with average atomic
+masses). It is inferred from that figure and is not a definition from the
+paper's text (MANUSCRIPT.md, Sect. 5.2).
+
 Whole-species thermochemistry, rigid-rotor/harmonic-oscillator against
 1-DHR-corrected:
 
@@ -95,9 +128,16 @@ prints ΔH, ΔS, ΔG, Kp, Kc, then k, A, Ea, ΔH‡, ΔS‡, ΔG‡ in both dire
 `--species` adds H, S, G, Cp of every species; `--rrho` switches the rotors
 back to harmonic oscillators; `--tunneling wigner` adds a Wigner correction.
 All quantities derive from one G(T) per species, so ΔG = ΔH − TΔS,
-K = exp(−ΔG/RT) and k_f/k_r = Kc hold to machine precision; the command
-prints the residuals, and `tests/` checks them together with the van 't Hoff,
-Gibbs–Helmholtz and Arrhenius derivative relations.
+K = exp(−ΔG/RT) and k_f/k_r = Kc × L_f/L_r (the path degeneracies in the
+reaction file; k and Kc in molecule units) hold to machine precision. The
+command prints the residuals, the balance one with its sign. They show that
+the code is self-consistent, not that the inputs or the path degeneracies
+are right. Ea is reported as ΔH‡ + nRT, plus a Wigner term when tunnelling
+is on. With property-specific frequency scale factors it is close to, not
+equal to, the slope RT² d ln k/dT: in the stored example the difference is
+at most 0.0034 kcal/mol, which is not a bound for other species
+(MANUSCRIPT.md, Sect. 5.4). A species file used in a reaction must contain
+its electronic energy; the command stops if one is missing.
 
 From Python:
 
@@ -138,20 +178,34 @@ hr1d rxn "C[CH]Cl + C=CCl -> CC(Cl)C[CH]Cl" --lib mylib -T 298.15 600 1000
 
 Add `--backend psi4` to run everything locally with Psi4 instead of Gaussian.
 See `examples/04_gaussian_and_smiles.md`. The SMILES commands need RDKit.
-The Gaussian route has been run end to end with Gaussian 16 (Rev. A.03) on
-structure C and reaction B at UB3LYP/CBSB7: rotor entropies agree with the
+The Gaussian route has been run end to end once, with Gaussian 16 (Rev.
+A.03) on structure C and reaction B at UB3LYP/CBSB7; no other level,
+version or molecule was tested. There, rotor entropies agree with the
 Psi4 route within 0.012 cal/mol K and the reaction enthalpy within
 0.01 kcal/mol (`results/tables/gaussian_check.md`).
 
 ## Reproduce the paper
 
-The analysis runs in seconds from the data shipped in `data/`:
+The analysis runs in a few minutes from the stored data. It reads `data/`,
+`reproduce/paper_values.py` and the compute ledgers; it rewrites `results/`
+and every file in `examples/data/`, and runs no quantum chemistry:
 
 ```bash
 bash reproduce/run_all.sh
 ```
 
-Outputs go to `results/figures` and `results/tables`. To regenerate the
+Conventions and limits worth knowing before use. The standard pressure is
+1 bar by default; a species file may give another as `pressure`, in Pa.
+Kp is the dimensionless exp(−ΔG°/RT) for that pressure and is printed with
+it. A library made by `hr1d smiles` or `hr1d rxn` records what each species
+was built from and reuses a species only against that record: a species
+built with a rotor left harmonic needs `--allow-missing` again, and a
+library made with the Psi4 backend of an earlier version, whose records do
+not name their own level of theory, needs `--accept-unverified` or a rerun
+(`MANUSCRIPT.md`, Sect. 5.7).
+
+Outputs go to `results/figures` and `results/tables`. (On commit `41b1f09`
+or earlier, see the note on the review at the top first.) To regenerate the
 electronic-structure data as well (about a day of laptop time; see
 RESOURCES.md), follow the "Regenerating the data" section of PROVENANCE.md.
 
@@ -166,6 +220,7 @@ reproduce/     one script per table/figure of the paper
 results/       generated figures and tables
 examples/      worked examples of the CLI and the Python API
 resources/     compute ledger (one line per quantum-chemistry job) and token accounting
+audit/         the independent review: responses, check scripts and their stored output
 ```
 
 ## Status

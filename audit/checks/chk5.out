@@ -1,0 +1,41 @@
+A. rotor levels 0, 100, ..., 11900 cm-1 at 298.15 K, shifted by n kT; S in cal/mol/K
+   reference, -R sum p ln p: 3.454317
+   shift     0 kT  S, Cv: 3.454317 1.949085
+   shift   600 kT  S, Cv: 3.454317 1.949085
+   shift   700 kT  S, Cv: 3.454317 1.949085
+   shift   744 kT  S, Cv: 3.454317 1.949085
+   shift   745 kT  S, Cv: 3.454317 1.949085
+   shift   746 kT  S, Cv: 3.454317 1.949085
+   shift  5000 kT  S, Cv: 3.454317 1.949085
+B. one rotor asking for 1.0 cm-1; modes 0.96875 and 1.03125 (each 0.03125 away); S(300 K)
+   list [0.96875, 1.03125], frequency only: refused: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [0.96875] and [1.03125] cm^-1 fit equally well and give different thermodyn
+   list [1.03125, 0.96875], frequency only: refused: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [0.96875] and [1.03125] cm^-1 fit equally well and give different thermodyn
+   list [99.96875, 100.03125], frequency only: refused: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [99.96875] and [100.03125] cm^-1 fit equally well and give different thermo
+   list [100.03125, 99.96875], frequency only: refused: ValueError: the rotors' frequencies do not single out the modes they replace: the sets [99.96875] and [100.03125] cm^-1 fit equally well and give different thermo
+   expected difference between the two choices, R ln(1.03125/0.96875) = 0.124241 (classical limit)
+   list [0.96875, 1.03125], mode naming 0.96875: 49.916928
+   list [0.96875, 1.03125], mode naming 1.03125: 50.041168
+   list [1.03125, 0.96875], mode naming 0.96875: 49.916928
+   list [1.03125, 0.96875], mode naming 1.03125: 50.041168
+C. frequency list [1, 100] reversed in place after the species was built; rotor replaces 100
+   before reversal S = 49.978077
+   after reversal  S: 49.978077
+D. I(2,2) with the named top heavier by dm (u); candidates differ
+   dm = +0e+00  returned: 0.948091
+      warning: I(2,2): the two tops have equal mass to within rounding, so the paper's rule (axis through the lighter top) does not single one out. Axis through the named top: 0.9481 amu A^2; through the other: 0.8697 amu A^2. The mass sums as computed pick the named top: 0.9481 is returned
+   dm = +1e-08  returned: 0.869694
+      warning: I(2,2): the two tops have equal mass to within rounding, so the paper's rule (axis through the lighter top) does not single one out. Axis through the named top: 0.9481 amu A^2; through the other: 0.8697 amu A^2. The mass sums as computed pick the other top: 0.8697 is returned
+   dm = -1e-08  returned: 0.948091
+      warning: I(2,2): the two tops have equal mass to within rounding, so the paper's rule (axis through the lighter top) does not single one out. Axis through the named top: 0.9481 amu A^2; through the other: 0.8697 amu A^2. The mass sums as computed pick the named top: 0.9481 is returned
+   dm = +1e-03  returned: 0.869694
+E. envelope of the stored HF/3-21G scans, intact and damaged; (forward gap, reverse gap) kcal/mol
+   intact: +1.963794 +1.963802
+   reverse energies one short: refused: ValueError: each scan needs one energy per angle (forward 13 angles and 13 energies, reverse 13 and 12)
+   the same interior angle missing in both: refused: ValueError: forward and reverse scans must cover the same angles over a full turn: the forward scan must be at 0, 30, ..., 360 deg (13 points), got 12 points
+   one forward angle displaced by 0.4 deg: refused: ValueError: forward and reverse scans must cover the same angles over a full turn: the forward scan must be at 0, 30, ..., 360 deg (13 points), got 13 points, off
+F. V = (V0/2)(1 - cos n theta), I = 5 amu A^2, sigma = 1, 298.15 K: hindered-rotor q
+   n = 1, V0 = 0.1 kcal/mol: q = 12.793898892
+   n = 1, V0 = 0.2 kcal/mol: q = 11.821183461
+   n = 3, V0 = 0.1 kcal/mol: q = 12.793413143
+   n = 3, V0 = 0.2 kcal/mol: q = 11.819393023
+values written: 79 entries

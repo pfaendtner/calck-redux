@@ -409,3 +409,101 @@ the paper. "Finding" marks something learned about the paper itself.
 - **Open:** code fixes for F1, F8, F9; six frequency calculations for F6;
   an out-of-date note in CLAUDE.md; Codex's comments on the response; a
   manuscript section on the audit. All wait for the first author.
+
+### Independent review, rounds 2 and 3
+- Codex reviewed commit `41b1f09` (round 2): major revision still needed.
+  It accepted three points of the response, corrected two points of its own
+  first report, and listed where the corrected text still overstated.
+- On the first author's instruction (round 3), the software defects were
+  corrected and the text revised again. Nothing committed or pushed; left
+  for his review and for Codex's retest. Record: `AUDIT.md`,
+  `audit/response_round2.md`.
+- **Code (F1):** `reproduce/build_examples.py` keeps the electronic energy;
+  `reproduce/run_all.sh` runs the example builders before
+  `gaussian_check.py`; a species has no default energy any more, and every
+  reaction or rate calculation stops if one is missing. Two full
+  consecutive `run_all.sh` runs in a copy: all files in `examples/data/`
+  unchanged, ΔH, ΔG and ln k unchanged (differences 0). The same replay on
+  `41b1f09` fails (`audit/evidence/f1_replay.txt`).
+- **Code (F8–F10):** free-rotor threshold compared in consistent units
+  (was wrong for kcal/mol and kJ/mol; the option is off by default and was
+  not used anywhere here); symmetry numbers, temperatures, levels checked;
+  `fit_fourier` warns when a scan does not close and refuses a fit the
+  angles cannot determine; a rotor's replaced frequency must be in the
+  list, once; path degeneracies checked, and ln(k_f/k_r) − ln Kc reported
+  as well as the built-in identity; scan restart and SMILES library refuse
+  files made with other settings; queue scripts create `logs/`; a negative
+  scan step no longer needs an explicit count. 13 new tests (44 in all);
+  10 of them fail on the old code.
+- **A mistake of this session:** `audit/checks/chk1.py` counted triples
+  within 0.015 and reported them as the printed Table 2 block being
+  "reproduced"; it never tested 48.0 itself, and its exact-rounding test
+  was computed and not used. The reviewer found this. Exact counts at 48.0:
+  5 of 20 triples (S 19, E 6, Cv 19). Text corrected.
+- No number computed by this work changed. No quantum chemistry was run.
+  `results/` was not regenerated in the checkout; in the copies only the
+  timing column of `grid_convergence.md` differs.
+- **Open:** see `AUDIT.md`. In particular the saddle character of the
+  re-optimised transition-state points (needs new computation of a kind the
+  reviewer specifies, not six plain frequency jobs), an optional two-axis
+  I(2,2), and whether the review files are published.
+- **Added on the first author's decision (same day):** the two-axis reduced
+  moment as a separately named option (`n="2-two-axis"`, `hr1d inertia
+  --two-axis`), documented as inferred from the paper's Fig. 7b; defaults
+  and I(2,1), I(2,2), I(2,3) unchanged; one more test (45). MANUSCRIPT
+  Sect. 9 rewritten as an account of the review process.
+
+### Independent review, round 3 and the response to it (26 Dec)
+
+- The reviewer retested the uncommitted working tree. It closed the
+  regeneration defect (F1) for that snapshot and verified the two-axis
+  option. It found that the first corrections for F8–F10 were incomplete:
+  the SMILES library still returned a species made at another level; a scan
+  could be resumed under changed constraints; the pairing of rotors with
+  close frequencies depended on their order. It also found two errors in
+  the text written after round 2 (the free-rotor unit history was reversed;
+  the largest Fig. 5 difference is 2.75 kcal/mol, not 0.26).
+- Response prepared as a patch on a disposable copy, not applied to the
+  checkout before the first author has read it: 21 controls written first
+  (19 failed on the snapshot), then the software changes, then the text. No electronic
+  structure was run. The two-pass regeneration replay passes on the patched
+  copy; stored example values are unchanged. Record: `AUDIT.md`,
+  `audit/response_round3.md`.
+- Mistakes of this round's predecessor worth remembering: a correction
+  described from memory instead of from the old code (the unit history);
+  a reviewer's example quoted as its maximum; "each" and "every" used for
+  lists that had only been sampled.
+
+### Independent review, round 4 and the response to it (26 Dec)
+
+- The patch of the previous entry was applied to the checkout after the
+  first author had read it. The reviewer retested the checkout: 66 tests,
+  two regeneration passes, the reduced moments and the reporting cells
+  confirmed; F1 stays closed. It still asked for a major revision of the
+  software, with new counterexamples: a library species rebuilt from
+  30-degree scans under metadata altered to 60 degrees; a scan continued
+  from a non-finite point; two equally good pairings of a rotor with
+  distinct frequencies that gave different entropies; a positional
+  argument of `Rotor` displaced by the scan unit added one step earlier.
+- From here on the scientific reproduction and the reliability of the
+  software are assessed separately (the reviewer's suggestion, the first
+  author's decision).
+- Response in the checkout, uncommitted: 40 tests written first (39 fail
+  on the tree as it was), then the corrections. Library species now carry
+  a status and are built only after the source records have been compared
+  with the request; scan restart checks every stored point; an ambiguous
+  pairing is refused; rotor thermodynamics are computed from relative
+  levels. No electronic structure was run. The two-pass regeneration
+  passes; 14 of 581 stored example values moved in the last binary digit
+  and none in a printed digit. Record: `AUDIT.md`,
+  `audit/response_round4.md`.
+- What this round taught: a fix that makes the reported counterexample
+  pass is not the same as a rule; the second library fix signed whatever
+  the metadata said. And a new argument inserted in the middle of a
+  constructor is a breaking change even when every test passes.
+- Decisions by the first author on the response: version 0.3.0; an
+  ambiguous pairing of modes is refused; old Psi4 libraries only on
+  explicit request; commit and push before the reviewer's fifth round; the
+  constrained transition-state Hessian analysis is not pursued and the
+  claim stays open. Committed as 0.3.0: the first commit that holds the
+  code changes of the review.

@@ -1,0 +1,15 @@
+# tests/test_core.py of the corrected working tree, run against the source tree of commit 41b1f09
+# (git archive 41b1f09, then the new test file copied in; PYTHONPATH set to that tree's src)
+E         comparison failed
+FAILED tests/test_core.py::test_reaction_refuses_species_without_energy - Ass...
+FAILED tests/test_core.py::test_fit_rejects_or_flags_bad_scans - Failed: DID ...
+FAILED tests/test_core.py::test_invalid_symmetry_number_and_temperature_are_rejected
+FAILED tests/test_core.py::test_free_rotor_switch_does_not_depend_on_energy_unit
+FAILED tests/test_core.py::test_rotor_must_replace_a_listed_frequency_once - ...
+FAILED tests/test_core.py::test_reaction_energy_must_be_given_for_every_species_but_may_be_zero
+FAILED tests/test_core.py::test_unequal_path_degeneracies_are_reported_not_hidden
+FAILED tests/test_core.py::test_fit_closure_modes - TypeError: fit_fourier() ...
+FAILED tests/test_core.py::test_scan_restart_refuses_a_file_made_with_other_settings
+FAILED tests/test_core.py::test_smiles_library_refuses_an_entry_made_at_another_level
+FAILED tests/test_core.py::test_two_axis_reduced_moment_is_a_separate_named_option
+11 failed, 33 passed, 1 skipped, 1 warning in 20.55s

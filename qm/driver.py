@@ -15,6 +15,7 @@ Run inside the ``hr1d`` conda environment:  python qm/driver.py --help
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -183,13 +184,27 @@ def frequencies(name, symbols, coords, charge=0, mult=1, method="b3lyp",
 def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
          method=None, basis=None, frozen_distances=(), frozen_bends=(),
          extra_frozen_dihedrals=(), ts=False, threads=4, memory="4 GB",
-         extra=None, top=None, hessian_file=None):
+         extra=None, top=None, hessian_file=None, accept_unknown_legacy=False):
     """Relaxed scan of dihedral ``dihedral_atoms`` (1-based a-b-c-d).
 
     Starts from the optimised structure ``start`` (theta = 0), rotates the top
     on the ``c`` side rigidly by ``step_deg`` and re-optimises with the
-    dihedral frozen, for a full 360 degrees.  Restartable: completed points in
-    data/scans/<name>.json are skipped.
+    dihedral frozen, for a full 360 degrees (``n_steps`` None) or for
+    ``n_steps`` steps.  Restartable: completed points in
+    data/scans/<name>.json are skipped, provided
+
+    * the file records the same scan as the one now asked for (level,
+      molecule, dihedral, step, top, constraints, optimiser options, supplied
+      Hessian and starting structure; constraints compare as sets, the atom
+      order inside one constraint is kept), and
+    * every stored point is sound: its angle, a finite energy, finite
+      coordinates for every atom, and relative energies that follow from the
+      point energies.
+
+    A file written before the optimiser options and the Hessian were recorded
+    does not say what they were.  It is returned as it is when it is complete;
+    points are added to it only with ``accept_unknown_legacy`` (the record is
+    then marked ``legacy_settings_unknown``).
     """
     out = ROOT / "data" / "scans" / f"{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -199,9 +214,89 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
     a, b, c, d = [i - 1 for i in dihedral_atoms]
     if top is None:
         top = find_top((symbols, start["coords"]), c, b)
-    n_steps = n_steps or int(round(360 / step_deg))
+    if not (_real(step_deg) and step_deg):
+        raise ValueError(f"step_deg must be finite and non-zero, got {step_deg}")
+    # a negative step scans in the opposite direction; the count is positive either way
+    if n_steps is None:                 # only None means "a whole turn" (0 is an error)
+        whole = 360 / abs(step_deg)
+        if abs(whole - round(whole)) > 1e-9:
+            raise ValueError(f"360 deg is not a whole number of steps of {step_deg} deg; "
+                             "give n_steps")
+        n_steps = int(round(whole))
+    elif not (_real(n_steps) and float(n_steps).is_integer() and n_steps >= 1):
+        raise ValueError(f"n_steps must be a positive whole number, got {n_steps!r}")
+    n_steps = int(n_steps)
+    if n_steps * abs(step_deg) > 360 + 1e-6:
+        raise ValueError(f"n_steps = {n_steps} with a step of {step_deg} deg is not within one turn")
+    hsha = None if hessian_file is None else hashlib.sha256(Path(hessian_file).read_bytes()).hexdigest()
+    # what identifies the scan, as written to and compared with the file
+    want = {"method": method, "basis": basis, "symbols": list(symbols),
+            "dihedral_atoms_1based": list(dihedral_atoms), "step_deg": step_deg,
+            "charge": start["charge"], "mult": start["mult"], "ts": bool(ts),
+            "top_1based": sorted(int(i) + 1 for i in top),
+            "frozen_distances": [list(x) for x in frozen_distances],
+            "frozen_bends": [list(x) for x in frozen_bends],
+            "extra_frozen_dihedrals": [list(x) for x in extra_frozen_dihedrals],
+            "extra": dict(extra) if extra else {}, "hessian_sha256": hsha}
     if out.exists():
         rec = json.loads(out.read_text())
+        if not isinstance(rec, dict):
+            raise ValueError(f"{out} is not a scan record")
+        # resuming: the stored scan must be the one now requested.  Settings the file
+        # does not record at all (files older than the setting) are unknown, not equal.
+        unknown = [k for k in LEGACY_UNRECORDED if k not in rec]
+        diff = {k: (rec.get(k), v) for k, v in want.items()
+                if k not in unknown and _norm(k, rec.get(k)) != _norm(k, v)}
+        if diff:
+            raise ValueError(f"{out} exists but was made with different settings "
+                             f"(stored, requested): {diff}. Use another name or move the file.")
+        pts = rec.get("points")
+        if not (isinstance(pts, list) and pts):
+            raise ValueError(f"{out} holds no points; move the file to start this scan again.")
+        # ... every point must be sound, and the points the unbroken prefix 0, step, 2 step, ...
+        for k, p in enumerate(pts):
+            if not isinstance(p, dict):
+                raise ValueError(f"{out}: stored point {k} is not a record")
+            th, en = p.get("theta_deg"), p.get("energy_hartree")
+            if not (_real(th) and abs(th - k * step_deg) <= 1e-6):
+                raise ValueError(f"{out}: stored point {k} is at {th} deg, expected "
+                                 f"{k * step_deg} deg; the file is not a prefix of this scan.")
+            if not _real(en):
+                raise ValueError(f"{out}: stored point {k} has no finite energy ({en!r})")
+            try:
+                xyz = np.asarray(p.get("coords"), float)
+            except (TypeError, ValueError):
+                xyz = np.empty(0)
+            if xyz.shape != (len(symbols), 3) or not np.all(np.isfinite(xyz)):
+                raise ValueError(f"{out}: stored point {k} does not hold finite coordinates "
+                                 f"for {len(symbols)} atoms")
+        if "relative_kcal" in rec:
+            rel = rec["relative_kcal"]
+            e0 = pts[0]["energy_hartree"]
+            if not (isinstance(rel, list) and len(rel) == len(pts) and all(_real(x) for x in rel)
+                    and max(abs(x - (p["energy_hartree"] - e0) * HARTREE_KCAL)
+                            for x, p in zip(rel, pts)) <= 1e-6):
+                raise ValueError(f"{out}: the stored relative energies do not follow from the "
+                                 "point energies; the file has been altered or is damaged.")
+        if len(pts) > n_steps + 1:
+            raise ValueError(f"{out} holds more points ({len(pts)}) than this scan asks for "
+                             f"({n_steps + 1}); use another name or ask for the stored length.")
+        # ... and it must have started from the structure now given
+        dx = np.abs(np.asarray(pts[0]["coords"], float) - np.asarray(start["coords"], float)).max()
+        de = abs(pts[0]["energy_hartree"] - start["energy_hartree"])
+        if not (dx <= 1e-6 and de <= 1e-8):
+            raise ValueError(f"{out} was made from a different start structure (largest coordinate "
+                             f"difference {dx:.2e} A, energy difference {de:.2e} hartree).")
+        if unknown and len(pts) < n_steps + 1:
+            if not accept_unknown_legacy:
+                raise ValueError(
+                    f"{out} does not record {' or '.join(LEGACY_UNRECORDED[k] for k in unknown)} "
+                    "(it was written before they were stored), so it cannot be shown that new points "
+                    "would be computed as the stored ones were. Pass accept_unknown_legacy=True to "
+                    "continue it all the same, or use another name.")
+            rec["legacy_settings_unknown"] = True
+            for k in unknown:
+                rec[k] = want[k]
     else:
         rec = {"name": name, "method": method, "basis": basis,
                "charge": start["charge"], "mult": start["mult"],
@@ -211,6 +306,7 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
                "frozen_distances": [list(x) for x in frozen_distances],
                "frozen_bends": [list(x) for x in frozen_bends],
                "extra_frozen_dihedrals": [list(x) for x in extra_frozen_dihedrals],
+               "extra": dict(extra) if extra else {}, "hessian_sha256": hsha,
                "start_energy_hartree": start["energy_hartree"],
                "start_dihedral_deg": dihedral(start["coords"], a, b, c, d),
                "points": [{"theta_deg": 0.0, "energy_hartree": start["energy_hartree"],
@@ -238,6 +334,31 @@ def scan(name, start: dict, dihedral_atoms, step_deg, n_steps=None,
         print(f"{name} theta={k * step_deg:7.2f} dE={rec['relative_kcal'][-1]:8.4f} "
               f"kcal/mol steps={res['n_opt_steps']} wall={res['wall_s']:.1f}s", flush=True)
     return rec
+
+
+#: Settings that scan files written before round 5 of the review do not record.
+LEGACY_UNRECORDED = {"extra": "the optimiser options", "hessian_sha256": "the supplied Hessian"}
+
+
+def _real(x) -> bool:
+    """A finite real number (not a Boolean, not text)."""
+    return (isinstance(x, (int, float, np.integer, np.floating)) and not isinstance(x, bool)
+            and bool(np.isfinite(x)))
+
+
+def _norm(key, value):
+    """Form in which a stored and a requested scan setting are compared."""
+    if key in ("method", "basis"):          # Psi4 names are case-insensitive
+        return str(value).lower()
+    if key == "top_1based":
+        return sorted(value) if value is not None else None
+    if key in ("frozen_distances", "frozen_bends", "extra_frozen_dihedrals"):
+        # independent constraints: their order carries no meaning, the atom order
+        # inside each one does
+        return sorted([list(x) for x in value], key=repr) if value is not None else None
+    if key == "extra":
+        return value or {}
+    return value
 
 
 def load(path):

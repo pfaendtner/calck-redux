@@ -1,0 +1,5 @@
+# whole test suite on the patched copy; local Gaussian logs of structure C present
+# command: PYTHONPATH=<copy>/src python -B -m pytest -q -p no:cacheprovider tests -rs
+..................................................................       [100%]
+66 passed in 23.85s
+# the same without the local logs (as in a clone): 65 passed, 1 skipped (tests/test_gaussian.py::test_real_gaussian_logs)

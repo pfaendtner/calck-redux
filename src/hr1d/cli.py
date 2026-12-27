@@ -91,6 +91,11 @@ def cmd_inertia(args):
     print("top atoms (1-based):", [t + 1 for t in top])
     for n in (1, 2, 3):
         print(f"I(2,{n}) = {reduced_moment(sym, xyz, (i, j), top, n):.4f} amu A^2")
+    if args.two_axis:
+        from .inertia import TWO_AXIS
+        print(f"two-axis estimate = {reduced_moment(sym, xyz, (i, j), top, TWO_AXIS):.4f} amu A^2"
+              "   (each top about its own parallel axis; inferred from Fig. 7b of the 2007 "
+              "paper, not a definition from its text)")
 
 
 def cmd_species(args):
@@ -100,6 +105,9 @@ def cmd_species(args):
     for r in sp.rotors:
         print(f"#   rotor {r.label or r.axis}: I = {r.inertia:.3f} amu A^2, sigma = {r.sigma}, "
               f"replaces {r.frequency} cm^-1")
+    if args.absolute and (sp.energy is None or not np.isfinite(sp.energy)):
+        sys.exit(f"{args.json}: no finite electronic energy ('energy_hartree' or 'energy') in the "
+                 "file; --absolute needs one")
     if args.absolute:
         print(f"# H and G include the electronic energy, {sp.energy:.3f} kcal/mol")
     else:
@@ -138,7 +146,7 @@ def cmd_reaction(args):
                       f"{p['G']:14.3f} {p['Cp']:8.3f}")
     th0 = rx.thermo(args.T[0])
     print(f"\n# reaction thermochemistry: dH, dG in kcal/mol; dS in cal/mol/K; "
-          f"Kp in {th0['Kp_unit']}; Kc in {th0['Kc_unit']}")
+          f"Kp {th0['Kp_unit']}; Kc in {th0['Kc_unit']}")
     print(f"{'T/K':>8} {'dH':>9} {'dS':>9} {'dG':>9} {'Kp':>12} {'Kc':>12}")
     for T in args.T:
         t = rx.thermo(T)
@@ -152,6 +160,8 @@ def cmd_reaction(args):
         conv = (lambda k, n: k) if args.per_molecule else per_mole
         print(f"\n# TST kinetics (tunnelling: {rx.tunneling}); k_f in {unit(nr)}, k_r in {unit(npd)};")
         print("# dH_act, dG_act, Ea in kcal/mol; dS_act in cal/mol/K; A in the units of k")
+        print("# Ea = dH_act + n R T (+ Wigner term); A = k exp(Ea/RT). With property-specific")
+        print("# frequency scale factors Ea is close to, not equal to, -R dln k/d(1/T).")
         print(f"{'T/K':>8} {'k_f':>11} {'A_f':>11} {'Ea_f':>7} {'dH_act':>7} {'dS_act':>7} {'dG_act':>7} "
               f"{'k_r':>11} {'A_r':>11} {'Ea_r':>7} {'kappa':>6}")
         for T in args.T:
@@ -160,17 +170,29 @@ def cmd_reaction(args):
             print(f"{T:8.2f} {conv(f['k'], nr):11.4e} {conv(f['A'], nr):11.4e} {f['Ea']:7.2f} "
                   f"{f['dH_act']:7.2f} {f['dS_act']:7.2f} {f['dG_act']:7.2f} "
                   f"{conv(r['k'], npd):11.4e} {conv(r['A'], npd):11.4e} {r['Ea']:7.2f} {k['kappa']:6.3f}")
-    worst = {}
+    worst, at = {}, {}              # for each check, the value of largest magnitude, with its sign
     for T in args.T:
         for key, v in rx.consistency(T).items():
-            worst[key] = max(worst.get(key, 0.0), v)
-    print("\n# consistency checks (largest deviation over the temperatures above)")
-    print(f"#   dG - (dH - T dS)           : {worst['dG_identity']:.1e} kcal/mol")
+            if key not in worst or abs(v) > abs(worst[key]):
+                worst[key], at[key] = v, T
+    print("\n# consistency checks (value of largest magnitude over the temperatures above)")
+    print(f"#   |dG - (dH - T dS)|         : {abs(worst['dG_identity']):.1e} kcal/mol")
     if "detailed_balance" in worst:
-        print(f"#   ln(k_f/k_r) - ln(Kc)       : {worst['detailed_balance']:.1e}")
-    note = "" if worst["lnK_vs_q"] < 1e-8 else \
+        Lf = rx.path_degeneracy
+        Lr = Lf if rx.path_degeneracy_reverse is None else rx.path_degeneracy_reverse
+        if Lf == Lr:
+            print(f"#   ln(k_f/k_r) - ln(Kc)       : {worst['lnkf_over_kr_minus_lnKc']:+.1e}"
+                  "  (k and Kc both per molecule)")
+        else:
+            print(f"#   ln(k_f/k_r) - ln(Kc)       : {worst['lnkf_over_kr_minus_lnKc']:+.6f}"
+                  f"  (signed; at {at['lnkf_over_kr_minus_lnKc']:g} K; k and Kc both per molecule)")
+            print(f"#   path degeneracies differ (L_f/L_r = {Lf / Lr:g}): the line above equals "
+                  f"ln(L_f/L_r) = {np.log(Lf / Lr):+.6f} by construction;")
+            print(f"#   |ln(k_f/k_r) - ln(Kc L_f/L_r)|: {abs(worst['detailed_balance']):.1e}. "
+                  "This identity cannot show whether the degeneracies are the right ones.")
+    note = "" if abs(worst["lnK_vs_q"]) < 1e-8 else \
         "  (non-zero because property-specific frequency scale factors are in use)"
-    print(f"#   ln Kp - ln Kp(partition fn): {worst['lnK_vs_q']:.1e}{note}")
+    print(f"#   |ln Kp - ln Kp(partition fn)|: {abs(worst['lnK_vs_q']):.1e}{note}")
 
 
 def _report(msgs):
@@ -246,7 +268,8 @@ def cmd_smiles(args):
         run(args.target, threads=args.threads)
         args.action = "collect"
     if args.action == "collect":
-        sp, msgs = S.collect(args.target, scale=args.scale, strict=not args.allow_missing)
+        sp, msgs = S.collect(args.target, scale=args.scale, strict=not args.allow_missing,
+                             accept_unverified=args.accept_unverified)
         _report(msgs)
         if sp is None:
             sys.exit(1)
@@ -262,7 +285,8 @@ def cmd_rxn(args):
     paths, missing = {}, []
     for smi in dict.fromkeys(reac + prod):
         p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,
-                           threads=args.threads, **_prep_kw(args))
+                           threads=args.threads, allow_partial=args.allow_missing,
+                           accept_unverified=args.accept_unverified, **_prep_kw(args))
         _report(msgs)
         paths[smi] = p
         if p is None:
@@ -315,6 +339,9 @@ def main(argv=None):
     s = sub.add_parser("inertia")
     s.add_argument("xyz"); s.add_argument("--axis", type=int, nargs=2)
     s.add_argument("--top", type=int, nargs="+")
+    s.add_argument("--two-axis", action="store_true",
+                   help="also print the two-axis I(2,2) inferred from Fig. 7b of the 2007 "
+                        "paper (each top about its own parallel axis); not the paper's text")
     s.set_defaults(fn=cmd_inertia)
     s = sub.add_parser("species")
     s.add_argument("json")
@@ -368,13 +395,21 @@ def main(argv=None):
     s.add_argument("--lib", default="hr1d_lib", help="library directory (prepare)")
     s.add_argument("--name"); s.add_argument("--skip-rotors", type=int, nargs="*")
     s.add_argument("--allow-missing", action="store_true",
-                   help="collect: leave rotors without a usable scan harmonic")
+                   help="collect: leave rotors without a usable scan harmonic (the species is "
+                        "marked partial)")
+    s.add_argument("--accept-unverified", action="store_true",
+                   help="collect: build from records that do not state their own level or scan "
+                        "(the species is marked unverified)")
     qm_args(s); s.set_defaults(fn=cmd_smiles)
     s = sub.add_parser("rxn", help="reaction thermochemistry from SMILES")
     s.add_argument("reaction", help="'A.B>>C' or 'A + B -> C' with SMILES")
     s.add_argument("--lib", default="hr1d_lib")
     s.add_argument("--ts", help="species.json of the transition state (e.g. from `hr1d g16`)")
     s.add_argument("--path-degeneracy", type=float, default=1.0)
+    s.add_argument("--allow-missing", action="store_true",
+                   help="use library species in which a rotor without a scan was left harmonic")
+    s.add_argument("--accept-unverified", action="store_true",
+                   help="use library species whose source records do not state their own level")
     for act in rx_parser._actions:          # same output options as `hr1d reaction`
         if act.dest in ("T", "species", "rrho", "tunneling", "per_molecule"):
             s._add_action(act)

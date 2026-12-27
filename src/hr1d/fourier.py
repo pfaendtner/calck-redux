@@ -7,6 +7,7 @@ start at the minimum-energy structure, as in the paper.
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -92,7 +93,7 @@ def default_n_pairs(n_points: int) -> int:
 
 
 def fit_fourier(theta_deg, energy, n_pairs: int | None = None,
-                unit: str = "kcal/mol") -> FourierPotential:
+                unit: str = "kcal/mol", closure: str = "warn") -> FourierPotential:
     """Least-squares fit of scan data to Eq. 3 (normal equations of Eq. 4-5).
 
     Parameters
@@ -100,11 +101,31 @@ def fit_fourier(theta_deg, energy, n_pairs: int | None = None,
     theta_deg : scan angles in degrees, measured from the starting structure.
     energy    : energies relative to the theta=0 point (any unit).
     n_pairs   : number of (a_k, b_k) pairs; default follows the paper.
+    closure   : what to do when a point one full turn from the first does not
+                return to the starting energy (by more than 2 % of the range):
+                "warn" (default), "raise", or "ignore".  Use "ignore" only for
+                a scan that is known not to close and is reported as such.
     """
+    if closure not in ("warn", "raise", "ignore"):
+        raise ValueError("closure must be 'warn', 'raise' or 'ignore'")
     theta = np.radians(np.asarray(theta_deg, dtype=float))
     e = np.asarray(energy, dtype=float)
     if theta.shape != e.shape:
         raise ValueError("theta and energy must have the same length")
+    if theta.size == 0 or not (np.all(np.isfinite(theta)) and np.all(np.isfinite(e))):
+        raise ValueError("scan data are empty or contain non-finite values")
+    # A point one full turn from the first one has a zero row in the design
+    # matrix: the fit cannot see it.  Say so when its energy does not close.
+    span = float(e.max() - e.min())
+    for k in np.flatnonzero(np.isclose(np.abs(theta - theta[0]), 2.0 * np.pi, atol=1e-6)):
+        gap = float(e[k] - e[0])
+        if abs(gap) > max(0.02 * span, 1e-9) and closure != "ignore":
+            msg = (f"scan does not close: the point at {np.degrees(theta[k] - theta[0]):.0f} deg "
+                   f"differs from the start by {gap:+.4g} {unit} ({abs(gap) / span:.0%} of the "
+                   "range). The fit ignores that point; the scan may have changed conformer.")
+            if closure == "raise":
+                raise ValueError(msg)
+            warnings.warn(msg, stacklevel=2)
     if n_pairs is None:
         n_pairs = default_n_pairs(len(theta))
     if 2 * n_pairs > len(theta):
@@ -114,5 +135,9 @@ def fit_fourier(theta_deg, energy, n_pairs: int | None = None,
     A = np.empty((len(theta), 2 * n_pairs))
     A[:, 0::2] = 1.0 - np.cos(kt)
     A[:, 1::2] = np.sin(kt)
-    x, *_ = np.linalg.lstsq(A, e, rcond=None)
+    x, _, rank, _ = np.linalg.lstsq(A, e, rcond=None)
+    if rank < 2 * n_pairs:
+        raise ValueError(
+            f"scan angles cannot determine {n_pairs} cos/sin pairs (rank {rank} of "
+            f"{2 * n_pairs}): use fewer pairs or more distinct angles")
     return FourierPotential(x[0::2], x[1::2], unit)

@@ -25,9 +25,21 @@ class ModeThermo:
     S: float    # cal/(mol K)
     Cv: float   # cal/(mol K)
     E: float    # kcal/mol
+    lnq: float | None = None    # ln q; kept separately because q can under- or overflow
+
+    def __post_init__(self):
+        if self.lnq is None:
+            self.lnq = float(np.log(self.q)) if self.q > 0 else float("-inf")
 
     def as_dict(self):
         return {"T": self.T, "q": self.q, "S": self.S, "Cv": self.Cv, "E": self.E}
+
+
+def _check_sigma_T(sigma, T):
+    if not (np.isfinite(sigma) and sigma >= 1):
+        raise ValueError(f"symmetry number must be >= 1, got {sigma}")
+    if not (np.isfinite(T) and T > 0):
+        raise ValueError(f"temperature must be positive and finite, got {T}")
 
 
 def hindered_rotor(levels_cm, T: float, sigma: int = 1,
@@ -37,28 +49,46 @@ def hindered_rotor(levels_cm, T: float, sigma: int = 1,
     Raises if the Boltzmann weight of the highest retained level is not
     negligible, which signals that the basis/grid is too small for this T.
     """
+    _check_sigma_T(sigma, T)
     e = np.asarray(levels_cm, dtype=float)
+    if e.size == 0 or not np.all(np.isfinite(e)):
+        raise ValueError("rotor levels are empty or not finite")
     kT = KB_CM * T
+    # Everything is computed from the levels relative to the lowest one, in units of
+    # kT, so that the result does not depend on where the energy zero lies:
+    #   ln q = ln z - e0/kT - ln sigma,   S/R = ln z - ln sigma + <x>,
+    #   Cv/R = <(x - <x>)^2>,             E = e0 + kT <x>
+    # with z = sum exp(-x) and <.> the Boltzmann average.  Forming q first and taking
+    # its logarithm loses digits once exp(-e0/kT) leaves the normal floating-point
+    # range (it gave a wrong S before it failed altogether).
     e0 = e.min()
-    w = np.exp(-(e - e0) / kT)
+    x = (e - e0) / kT
+    w = np.exp(-x)
     z = w.sum()
     if w[e.argmax()] / z > tail_tol:
         raise ValueError(
             f"level sum not converged at T={T} K: increase n_grid/m_max "
             "or use the free-rotor limit")
-    mean = (w * e).sum() / z
-    mean2 = (w * e * e).sum() / z
-    q = z * np.exp(-e0 / kT) / sigma
+    p = w / z
+    mean_x = (p * x).sum()
+    var_x = (p * (x - mean_x) ** 2).sum()
+    lnq = np.log(z) - e0 / kT - np.log(sigma)
+    with np.errstate(over="ignore", under="ignore"):
+        q = np.exp(lnq)             # 0.0 or inf if it cannot be represented; lnq is exact
     return ModeThermo(
         T=T, q=float(q),
-        S=float(R_CAL * (np.log(q) + mean / kT)),
-        Cv=float(R_CAL * (mean2 - mean ** 2) / kT ** 2),
-        E=float(mean / KCAL_TO_CM),
+        S=float(R_CAL * (np.log(z) - np.log(sigma) + mean_x)),
+        Cv=float(R_CAL * var_x),
+        E=float((e0 + kT * mean_x) / KCAL_TO_CM),
+        lnq=float(lnq),
     )
 
 
 def free_rotor(inertia: float, T: float, sigma: int = 1) -> ModeThermo:
     """Classical free rotor: q = sqrt(8 pi^3 I k T) / (sigma h)."""
+    _check_sigma_T(sigma, T)
+    if not (np.isfinite(inertia) and inertia > 0):
+        raise ValueError(f"reduced moment of inertia must be positive and finite, got {inertia}")
     I_si = inertia * AMU * ANGSTROM ** 2
     q = np.sqrt(8.0 * np.pi ** 3 * I_si * KB * T) / (sigma * H)
     return ModeThermo(T=T, q=float(q), S=float(R_CAL * (np.log(q) + 0.5)),
@@ -97,16 +127,27 @@ def harmonic_oscillator(freq_cm: float, T: float, include_zpe: bool = True,
     for B3LYP/CBSB7 frequencies.  ``q`` is referenced to the well bottom when
     ``include_zpe`` is true (consistent with the hindered-rotor q).
     """
+    for name, v in (("frequency", freq_cm), ("temperature", T), ("scale_S", scale_S),
+                    ("scale_E", scale_E), ("scale_zpe", scale_zpe), ("scale_Cv", scale_Cv)):
+        if not (np.ndim(v) == 0 and np.isfinite(v) and v > 0):
+            raise ValueError(f"harmonic oscillator: {name} must be positive and finite, got {v}")
     kT = KB_CM * T
 
     def x(scale):
         return freq_cm * scale / kT
 
     xs, xe, xc = x(scale_S), x(scale_E), x(scale_Cv)
-    S = R_CAL * (xs / np.expm1(xs) - np.log1p(-np.exp(-xs)))
-    E_th = kT * xe / np.expm1(xe)
     zpe = 0.5 * freq_cm * scale_zpe if include_zpe else 0.0
-    Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
-    q = np.exp(-zpe / kT) / (-np.expm1(-xs))
+    with np.errstate(over="ignore", under="ignore"):
+        # for very large x, e^x overflows to inf and x / inf is the correct limit, 0
+        S = R_CAL * (xs / np.expm1(xs) - np.log1p(-np.exp(-xs)))
+        E_th = kT * xe / np.expm1(xe)
+        if xc < 500.0:
+            Cv = R_CAL * xc ** 2 * np.exp(xc) / np.expm1(xc) ** 2
+        else:                       # the same function, written so that nothing overflows
+            Cv = R_CAL * xc ** 2 * np.exp(-xc) / np.expm1(-xc) ** 2
+        q = np.exp(-zpe / kT) / (-np.expm1(-xs))
+    # ln q: from q where q is an ordinary number, directly where exp(-zpe/kT) underflows
+    lnq = np.log(q) if q > 1e-290 else -zpe / kT - np.log(-np.expm1(-xs))
     return ModeThermo(T=T, q=float(q), S=float(S), Cv=float(Cv),
-                      E=float((E_th + zpe) / KCAL_TO_CM))
+                      E=float((E_th + zpe) / KCAL_TO_CM), lnq=float(lnq))

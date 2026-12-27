@@ -1,0 +1,214 @@
+##### TSA_b3lyp_cbsb7_reoptTS@30: 41858 lines
+harmonic analyses: 1 at line(s) [40601]
+optimiser convergence checks: 2 at line(s) [41071, 41809]
+'Final optimized geometry' at line(s) [41840]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode: 1800.7823i [cm^-1] (V)
+  post-proj low-frequency mode:   60.6015  [cm^-1] (V)
+  Vibration                       1                   8                   9
+  Freq [cm^-1]                1800.7823i           60.6015             125.6396
+  Irrep                           A                   A                   A
+  Reduced mass [u]              1.0997              1.0736              4.8681
+  Force const [mDyne/A]        -2.1011              0.0023              0.0453
+  Turning point v=0 [a0]        0.0000              1.3603              0.4437
+  RMS dev v=0 [a0 u^1/2]        0.0000              0.9967              0.6922
+  IR activ [km/mol]            76.5564              0.5058              1.1626
+  Char temp [K]                 0.0000             87.1921             180.7674
+  ----------------------------------------------------------------------------------
+      1   C                0.01 -0.07 -0.00   -0.00 -0.00 -0.02    0.00  0.00 -0.13
+      2   O               -0.02 -0.01  0.00   -0.00  0.01 -0.00   -0.00 -0.01 -0.23
+      3   O               -0.04  0.01  0.00   -0.02  0.01  0.03    0.02 -0.01  0.36
+      4   H                0.75  0.65 -0.02   -0.02  0.00 -0.01    0.01 -0.00 -0.08
+      5   C               -0.00  0.00 -0.00    0.01  0.03 -0.01    0.04  0.20 -0.01
+      6   C               -0.00  0.01  0.00    0.01 -0.04 -0.01   -0.06 -0.18 -0.03
+      7   H               -0.00  0.00  0.00   -0.20  0.52  0.16    0.12 -0.01  0.02
+      8   H                0.00  0.01  0.01   -0.32 -0.34 -0.29    0.19  0.40  0.22
+      9   H                0.00  0.01  0.00    0.57 -0.10  0.09   -0.15  0.40 -0.18
+     10   H               -0.00 -0.00 -0.00    0.01 -0.07 -0.01   -0.07 -0.28  0.05
+     11   H                0.00  0.00 -0.00    0.00 -0.05 -0.02   -0.18 -0.25 -0.14
+     12   H               -0.00  0.00 -0.01    0.04 -0.04  0.02    0.02 -0.18  0.07
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1    -268.85737208   -2.69e+02 o    7.41e-04      1.80e-04 *    3.04e-02      7.19e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2    -268.85739790   -2.58e-05 o    7.23e-05 *    1.72e-05 *    7.67e-04 *    2.43e-04 *  ~
+
+##### TSA_b3lyp_cbsb7_reoptTS@60: 41858 lines
+harmonic analyses: 1 at line(s) [40601]
+optimiser convergence checks: 2 at line(s) [41071, 41809]
+'Final optimized geometry' at line(s) [41840]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode: 1792.0365i [cm^-1] (V)
+  post-proj low-frequency mode:  205.6983i [cm^-1] (V)
+  Vibration                       1                   2                   9
+  Freq [cm^-1]                1792.0365i          205.6983i            111.7820
+  Irrep                           A                   A                   A
+  Reduced mass [u]              1.1051              1.0394              5.7813
+  Force const [mDyne/A]        -2.0910             -0.0259              0.0426
+  Turning point v=0 [a0]        0.0000              0.0000              0.4316
+  RMS dev v=0 [a0 u^1/2]        0.0000              0.0000              0.7339
+  IR activ [km/mol]            74.4431              0.1665              1.4754
+  Char temp [K]                 0.0000              0.0000             160.8295
+  ----------------------------------------------------------------------------------
+      1   C                0.02 -0.08 -0.00    0.00  0.00  0.00   -0.00  0.00 -0.15
+      2   O               -0.02 -0.01  0.00    0.00 -0.02 -0.02   -0.01  0.00 -0.25
+      3   O               -0.04  0.01  0.00    0.02 -0.01  0.01    0.01 -0.01  0.40
+      4   H                0.74  0.66 -0.03    0.02  0.00  0.03   -0.01 -0.00 -0.10
+      5   C                0.00  0.01 -0.00   -0.00  0.01  0.00    0.05  0.23 -0.02
+      6   C               -0.00  0.01  0.00   -0.02  0.02  0.01   -0.06 -0.22 -0.04
+      7   H               -0.01  0.01  0.00    0.43 -0.36 -0.01   -0.03  0.26  0.16
+      8   H               -0.00  0.01  0.00    0.04  0.51  0.25    0.08  0.24 -0.05
+      9   H               -0.00  0.01  0.00   -0.51 -0.14 -0.26    0.18  0.36 -0.07
+     10   H               -0.00 -0.00 -0.00   -0.02  0.00  0.03   -0.06 -0.32  0.03
+     11   H                0.00  0.00 -0.00   -0.05  0.04  0.01   -0.18 -0.31 -0.16
+     12   H               -0.00  0.00 -0.01   -0.01  0.03 -0.01    0.03 -0.22  0.09
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1    -268.85535123   -2.69e+02 o    1.52e-03      4.24e-04      2.22e-02      5.56e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2    -268.85536068   -9.45e-06 o    4.74e-05 *    1.01e-05 *    3.71e-04 *    1.19e-04 *  ~
+
+##### TSA_b3lyp_cbsb7_reoptTS@90: 41796 lines
+harmonic analyses: 1 at line(s) [40539]
+optimiser convergence checks: 2 at line(s) [41009, 41747]
+'Final optimized geometry' at line(s) [41778]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode: 1778.0484i [cm^-1] (V)
+  post-proj low-frequency mode:   82.5773  [cm^-1] (V)
+  Vibration                       1                   8                   9
+  Freq [cm^-1]                1778.0484i           82.5773             117.5111
+  Irrep                           A                   A                   A
+  Reduced mass [u]              1.1060              1.1104              4.1227
+  Force const [mDyne/A]        -2.0601              0.0045              0.0335
+  Turning point v=0 [a0]        0.0000              1.1459              0.4985
+  RMS dev v=0 [a0 u^1/2]        0.0000              0.8538              0.7157
+  IR activ [km/mol]            75.3891              0.2850              1.2763
+  Char temp [K]                 0.0000             118.8104            169.0723
+  ----------------------------------------------------------------------------------
+      1   C                0.02 -0.08 -0.00   -0.01  0.01 -0.02   -0.00  0.00 -0.12
+      2   O               -0.02 -0.01  0.00   -0.01 -0.02 -0.03   -0.01  0.02 -0.19
+      3   O               -0.04  0.01  0.00    0.02 -0.02  0.05    0.01 -0.01  0.32
+      4   H                0.75  0.66 -0.01    0.02  0.01  0.01   -0.01 -0.00 -0.09
+      5   C               -0.00  0.01 -0.00    0.02  0.03 -0.01    0.04  0.18 -0.02
+      6   C               -0.00  0.01  0.00   -0.03 -0.00 -0.00   -0.04 -0.19 -0.03
+      7   H               -0.01  0.00  0.00    0.56 -0.10  0.17   -0.29  0.24  0.05
+      8   H                0.00 -0.00 -0.00   -0.20  0.54  0.11    0.22 -0.01 -0.15
+      9   H               -0.01  0.00  0.00   -0.28 -0.35 -0.30    0.24  0.46  0.14
+     10   H               -0.00 -0.00 -0.00   -0.03 -0.00  0.02   -0.04 -0.31  0.04
+     11   H                0.00  0.00 -0.00   -0.04 -0.01 -0.01   -0.17 -0.25 -0.13
+     12   H               -0.00  0.00 -0.01   -0.03 -0.00 -0.00    0.07 -0.18  0.07
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1    -268.85751980   -2.69e+02 o    1.38e-03      3.49e-04      1.31e-02      3.26e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2    -268.85752254   -2.74e-06 o    3.06e-05 *    5.64e-06 *    2.89e-04 *    7.10e-05 *  ~
+
+##### TSB2_b3lyp_cbsb7_reoptTS@90: 48024 lines
+harmonic analyses: 1 at line(s) [46712]
+optimiser convergence checks: 2 at line(s) [47211, 47973]
+'Final optimized geometry' at line(s) [48005]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode:  417.9913i [cm^-1] (V)
+  post-proj low-frequency mode:   12.6725  [cm^-1] (V)
+  post-proj low-frequency mode:   77.6167  [cm^-1] (V)
+  Vibration                       1                   8                   9
+  Freq [cm^-1]                417.9913i            12.6725             77.6167
+  Irrep                           A                   A                   A
+  Reduced mass [u]              9.7563              5.0963              6.2548
+  Force const [mDyne/A]        -1.0043              0.0005              0.0222
+  Turning point v=0 [a0]        0.0000              1.3654              0.4980
+  RMS dev v=0 [a0 u^1/2]        0.0000              2.1795              0.8807
+  IR activ [km/mol]            10.9361              1.7894              0.8005
+  Char temp [K]                 0.0000             18.2328             111.6732
+  ----------------------------------------------------------------------------------
+      1   CL               0.02  0.01 -0.01   -0.08 -0.10 -0.11    0.06  0.23 -0.14
+      2   C               -0.01  0.09 -0.03   -0.06  0.05  0.13    0.13 -0.12 -0.00
+      3   C               -0.04  0.62 -0.22    0.11  0.07  0.20    0.21 -0.19  0.03
+      4   C                0.03 -0.55  0.19    0.02  0.03  0.13   -0.04 -0.16  0.11
+      5   C               -0.00 -0.09  0.09   -0.22 -0.02  0.14   -0.19 -0.04  0.10
+      6   CL              -0.02 -0.03  0.00    0.14  0.05 -0.13   -0.09 -0.03  0.05
+      7   H                0.02  0.03 -0.04   -0.21  0.11  0.20    0.09 -0.17  0.03
+      8   H               -0.01 -0.00 -0.12    0.12  0.16  0.35    0.21 -0.24  0.07
+      9   H                0.04  0.02 -0.07    0.26 -0.01  0.13    0.23 -0.15 -0.00
+     10   H                0.04 -0.10 -0.02    0.11  0.08  0.26   -0.02 -0.32  0.22
+     11   H               -0.01  0.02 -0.05   -0.29 -0.06  0.02   -0.15  0.15 -0.04
+     12   H               -0.02  0.05  0.41   -0.27 -0.04  0.11   -0.43 -0.02  0.19
+     13   H                0.00 -0.02 -0.05   -0.28 -0.01  0.30   -0.13 -0.18  0.16
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1   -1077.04558430   -1.08e+03 o    6.27e-05 *    2.86e-05 *    5.69e-03      1.96e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2   -1077.04558366    6.37e-07 o    5.17e-06 *    1.10e-06 *    1.21e-04 *    4.79e-05 *  ~
+
+##### TSB2_b3lyp_cbsb7_reoptTS@180: 48787 lines
+harmonic analyses: 1 at line(s) [46712]
+optimiser convergence checks: 3 at line(s) [47211, 47974, 48736]
+'Final optimized geometry' at line(s) [48768]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode:  419.7368i [cm^-1] (V)
+  post-proj low-frequency mode:   31.9346i [cm^-1] (V)
+  post-proj low-frequency mode:   73.3250  [cm^-1] (V)
+  Vibration                       1                   2                   9
+  Freq [cm^-1]                419.7368i            31.9346i            73.3250
+  Irrep                           A                   A                   A
+  Reduced mass [u]              9.7501              3.6735             15.3274
+  Force const [mDyne/A]        -1.0121             -0.0022              0.0486
+  Turning point v=0 [a0]        0.0000              0.0000              0.3273
+  RMS dev v=0 [a0 u^1/2]        0.0000              0.0000              0.9061
+  IR activ [km/mol]            12.1533              0.2053              0.0178
+  Char temp [K]                 0.0000              0.0000             105.4984
+  ----------------------------------------------------------------------------------
+      1   CL              -0.01 -0.00 -0.02    0.11  0.03 -0.07   -0.03  0.40 -0.19
+      2   C                0.01  0.09 -0.01   -0.14 -0.05 -0.02    0.02 -0.02 -0.12
+      3   C               -0.01  0.63 -0.20   -0.20  0.06  0.11    0.00 -0.22 -0.16
+      4   C                0.07 -0.55  0.17   -0.00  0.01 -0.07   -0.03 -0.09  0.08
+      5   C                0.01 -0.08  0.08    0.22 -0.09 -0.07   -0.06  0.16  0.07
+      6   CL              -0.01 -0.03  0.00   -0.07  0.00  0.09    0.06 -0.34  0.23
+      7   H               -0.01  0.02 -0.02   -0.25 -0.21 -0.12    0.06  0.02 -0.06
+      8   H               -0.09  0.01  0.02   -0.39  0.00  0.15    0.07 -0.27 -0.15
+      9   H               -0.04  0.03 -0.05   -0.10  0.23  0.23   -0.03 -0.25 -0.21
+     10   H                0.07 -0.15 -0.02   -0.08  0.08 -0.23    0.00 -0.13  0.16
+     11   H               -0.01  0.04 -0.08    0.26 -0.17  0.11   -0.10  0.17 -0.03
+     12   H               -0.03  0.06  0.39    0.36 -0.11 -0.15   -0.02  0.24  0.23
+     13   H                0.01 -0.02 -0.05    0.24 -0.06 -0.16   -0.11  0.25 -0.01
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1   -1077.04346526   -1.08e+03 o    3.42e-04 *    1.27e-04 *    2.53e-02      9.22e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2   -1077.04344509    2.02e-05 o    1.17e-04 *    2.39e-05 *    2.46e-03      9.41e-04 *  ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     3   -1077.04344498    1.12e-07 o    8.17e-06 *    1.89e-06 *    1.92e-04 *    7.98e-05 *  ~
+
+##### TSB2_b3lyp_cbsb7_reoptTS@270: 48787 lines
+harmonic analyses: 1 at line(s) [46712]
+optimiser convergence checks: 3 at line(s) [47211, 47974, 48736]
+'Final optimized geometry' at line(s) [48768]
+-> the Hessian precedes every optimisation step
+  post-proj low-frequency mode:  410.8168i [cm^-1] (V)
+  post-proj low-frequency mode:    3.4476  [cm^-1] (V)
+  post-proj low-frequency mode:   66.9656  [cm^-1] (V)
+  Vibration                       1                   8                   9
+  Freq [cm^-1]                410.8168i             3.4476             66.9656
+  Irrep                           A                   A                   A
+  Reduced mass [u]              9.4879              4.9517              8.8285
+  Force const [mDyne/A]        -0.9434              0.0000              0.0233
+  Turning point v=0 [a0]        0.0000              2.6557              0.4513
+  RMS dev v=0 [a0 u^1/2]        0.0000              4.1786              0.9481
+  IR activ [km/mol]             8.5437              0.4890              0.0597
+  Char temp [K]                 0.0000              4.9604             96.3485
+  ----------------------------------------------------------------------------------
+      1   CL              -0.02  0.01  0.01   -0.06 -0.08 -0.14   -0.08  0.34 -0.07
+      2   C                0.02  0.09 -0.04   -0.03 -0.05  0.12   -0.11 -0.00  0.14
+      3   C                0.02  0.61 -0.21    0.13  0.05  0.13   -0.12 -0.03  0.15
+      4   C                0.06 -0.56  0.14    0.05 -0.02 -0.05    0.03 -0.07 -0.07
+      5   C                0.00 -0.08  0.06    0.26 -0.13 -0.05    0.19 -0.22 -0.07
+      6   CL              -0.02 -0.03 -0.00   -0.11  0.15  0.08    0.07 -0.21  0.01
+      7   H               -0.02  0.07  0.00   -0.17 -0.12  0.26   -0.10 -0.11  0.21
+      8   H                0.04  0.11  0.06    0.14  0.07  0.31   -0.12 -0.10  0.21
+      9   H               -0.02  0.02  0.08    0.27  0.12  0.01   -0.10  0.08  0.08
+     10   H                0.06 -0.18 -0.02   -0.04 -0.05 -0.19    0.00  0.07 -0.18
+     11   H               -0.01  0.04 -0.10    0.35 -0.08  0.10    0.18 -0.37  0.09
+     12   H               -0.03  0.05  0.38    0.23 -0.17 -0.13    0.37 -0.25 -0.18
+     13   H               -0.00 -0.01 -0.07    0.35 -0.23 -0.12    0.15 -0.14 -0.11
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp   ~
+	     1   -1077.04482743   -1.08e+03 o    3.41e-04 *    1.18e-04 *    2.81e-02      9.31e-03    ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     2   -1077.04480945    1.80e-05 o    1.23e-04 *    2.52e-05 *    2.99e-03      1.08e-03 *  ~
+	   Step    Total Energy     Delta E     Max Force     RMS Force      Max Disp      RMS Disp
+	     3   -1077.04480920    2.55e-07 o    9.99e-06 *    2.28e-06 *    2.68e-04 *    1.04e-04 *  ~
+

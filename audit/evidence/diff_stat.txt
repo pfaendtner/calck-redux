@@ -1,0 +1,31 @@
+ AUDIT.md                         | 307 ++++++++++-------
+ CLAUDE.md                        |  37 +-
+ MANUSCRIPT.md                    | 721 +++++++++++++++++++++++++++++----------
+ PROGRESS.md                      |  43 +++
+ PROVENANCE.md                    | 109 ++++--
+ README.md                        |  43 ++-
+ qm/driver.py                     |  18 +-
+ qm/queue_reopt.sh                |   1 +
+ qm/queue_tsb2.sh                 |   1 +
+ reproduce/build_examples.py      |   4 +-
+ reproduce/run_all.sh             |   5 +-
+ reproduce/table1_fig5_methods.py |   5 +-
+ src/hr1d/cli.py                  |  25 +-
+ src/hr1d/fourier.py              |  29 +-
+ src/hr1d/inertia.py              |  28 +-
+ src/hr1d/reaction.py             |  49 ++-
+ src/hr1d/smiles.py               |   8 +
+ src/hr1d/species.py              |  45 ++-
+ src/hr1d/thermo.py               |  13 +
+ tests/test_core.py               | 248 ++++++++++++++
+ 20 files changed, 1386 insertions(+), 353 deletions(-)
+
+untracked (git status --short):
+?? audit/checks/README.md
+?? audit/checks/chk3.out
+?? audit/checks/chk3.py
+?? audit/checks/f1_replay.sh
+?? audit/checks/f1_values.py
+?? audit/checks/ts_reopt_extract.py
+?? audit/evidence/
+?? audit/response_round2.md

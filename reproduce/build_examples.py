@@ -83,6 +83,8 @@ with open(EX / "C.xyz", "w") as fh:
 species = {"label": "C: CH3-CHCl-CH2-CHCl radical, UB3LYP/CBSB7", "symbols": sym,
            "coords": xyz.round(6).tolist(), "frequencies": freqs.round(2).tolist(),
            "multiplicity": 2, "sigma_ext": 1, "scale": SCOTT_RADOM_B3LYP_CBSB7,
-           "rotors": rot_json}
+           "rotors": rot_json,
+           # electronic energy: needed by `hr1d reaction` and by gaussian_check.py
+           "energy_hartree": load_json("data/structures/C_b3lyp_cbsb7.json")["energy_hartree"]}
 (EX / "species_C.json").write_text(json.dumps(species, indent=1))
 write_table("rotor_mode_assignment.md", "\n".join(rows) + "\n")
