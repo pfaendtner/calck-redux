@@ -131,6 +131,26 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
   entry replaced by thirteen values of a wrong type, or removed, and the
   entry used through six actions for both programs, with a trap in place
   of Psi4 (`../evidence/round9/meta_fuzz.txt`).
+- `chk10.py` (round 9): this work's own versions of the reviewer's
+  ninth-round counterexamples (the structure of the final evaluation, a
+  calculation appended without a boundary, three chained jobs, exchanged
+  rows of the normal modes, long route sections, a stored species without
+  its source records in a reaction, what is prepared when a Gaussian
+  output cannot be read), on made-up files and on the retained log of C.
+  Run as `PYTHONPATH=<tree>/src python chk10.py <tests directory>
+  <scratch directory> [<directory of the logs of C>]`. Outputs: for an
+  untouched copy of `b06862f` `../evidence/round10/chk10_before.out`,
+  for the corrected tree `chk10_after.out`.
+- `chk10_enum.py` (round 9): the enumeration of one-, two- and three-job
+  Gaussian files of `tests/test_review_round10.py` against the rule "one
+  calculation per file", with counts (`../evidence/round10/enum_before.txt`,
+  `enum_after.txt`). `chk9_enum.py` enumerates against the rule of round
+  8, which was withdrawn; on trees after `b06862f` it reports the files
+  that rule read and the new one refuses.
+- `chk10_lines.py` (round 9): every line of a log deleted, repeated and
+  exchanged with the next, and the file read again; lists the damaged
+  files that give another record than the intact one
+  (`../evidence/round10/lines_before.txt`, `lines_after.txt`).
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

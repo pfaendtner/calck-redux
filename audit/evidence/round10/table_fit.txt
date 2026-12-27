@@ -1,0 +1,8 @@
+Input and standard orientation of the final evaluation of the three retained Opt+Freq logs (data/g16, local;
+this work's Gaussian 16 cross-check): the largest distance of an atom from its place after the best proper
+rotation and shift (hr1d.gaussian._fit_error).  The limit of the reader, TABLE_TOL, is 5e-05 A.
+Six printed decimals allow a rounding misfit of up to about sqrt(3) x 0.5e-6 A per table.
+C                13 atoms  misfit 9.043e-07 A   limit / misfit = 55
+chloroethyl       7 atoms  misfit 1.200e-06 A   limit / misfit = 42
+vinyl_chloride    6 atoms  misfit 6.979e-07 A   limit / misfit = 72
+largest misfit 1.200e-06 A; limit / largest misfit = 42

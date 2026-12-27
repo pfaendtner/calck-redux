@@ -1,0 +1,7 @@
+Search of every file changed or added in round 10 (play/ left out) for local user names, home and temporary paths,
+the cluster name, and e-mail addresses other than GitHub noreply.  grep -nE, case-insensitive for the first pattern.
+files searched: 45
+pattern 1: (the local user names)|(home paths)|(the university mail domain)|(temporary paths)|(the cluster name)
+matches: 0
+pattern 2: any e-mail address other than noreply
+matches: 0

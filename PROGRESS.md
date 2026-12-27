@@ -771,3 +771,63 @@ the paper. "Finding" marks something learned about the paper itself.
 - Committed locally for the reviewer, as its instructions allow; not
   pushed. The corrections have not been retested by the reviewer.
   Record: `AUDIT.md`, `audit/response_round8.md`.
+
+## 2026-12-27: ninth round of the review, and the response
+
+- The reviewer's ninth round (on commit `b06862f`, the fourth 0.4.0
+  candidate): the round-8 case corrected, every named control passing,
+  decision hold. Four new cases, all in the Gaussian reader: the earlier
+  of two structures printed by one frequency job was returned; a
+  calculation appended without a boundary supplied the termination or
+  the state of an unfinished frequency job; a chain of three jobs with
+  multiplicities 3, not stated, 1 was accepted; and normal-mode rows
+  were taken by position, so that two exchanged lines in the stored log
+  of C gave S(300 K) 95.8504836650 in place of 93.1787119526 cal/mol/K
+  under a verified record (the reviewer's numbers; reproduced here).
+  Also: `hr1d rxn` refused a stored species whose source records had
+  been removed, which a lookup serves (my regression of the last round);
+  route sections were read over six lines only; two statements in my
+  last response were wrong.
+- The first author's reaction to the report: a great deal of work has
+  gone into the Gaussian parser, without it being clear that it is
+  needed, and it has become too complicated. I proposed to narrow what
+  the reader accepts; he agreed ("Narrow the contract").
+- Done, with every finding repeated first on an untouched copy of
+  `b06862f` (`audit/checks/chk10.py`) and the tests written before the
+  changes (`tests/test_review_round10.py`, 164; 102 fail and 62 pass on
+  that copy). A Gaussian log is one calculation: one job, or the two jobs
+  of one "Opt Freq" input; everything else with several jobs is refused.
+  One route section per job, read to its closing line. The tables of the
+  final evaluation must be one structure. Every normal-mode row must
+  name its atom. The reaction command reuses a stored species as a
+  lookup does, and looks for outright refusals in Gaussian records too
+  before it prepares anything.
+- The reader did not get shorter: `gaussian.py` grew from 870 to 1,065 lines,
+  because the checks of rows, tables and route sections are new. What
+  went away is the selection among jobs and the comparison along chains.
+- A check of my own, not taken from the report: every line of the three
+  stored Opt+Freq logs and of three made-up logs deleted, repeated and
+  exchanged with the next (`audit/checks/chk10_lines.py`; 39,088 damaged
+  files). The held commit gave another record than the intact file for
+  654 of them; the corrected tree for none. It found two defects that
+  were not in the report (a block of modes dropped when its line of
+  frequencies is missing; the input orientation returned when the title
+  of the standard orientation is missing).
+- Earlier tests changed, for the first time because the software does
+  less: 25 functions of `tests/test_review_round9.py` and one of
+  `tests/test_review_round8.py`; one enumeration removed. Listed in the
+  response.
+- Result: 917 tests pass with the local logs under default and
+  single-thread settings (894 and 23 skipped without them). None of the
+  593 stored example values changes against `b06862f`; the three real
+  Gaussian entries and the real Psi4 library are byte for byte the same;
+  two regeneration passes leave the examples unchanged. No calculation
+  was run.
+- What this round taught: each of the last three rounds added rules to
+  read more kinds of file, and each rule had cases its author had not
+  thought of. The files the package itself asks for are of one kind.
+  Refusing the rest is less function and far fewer rules to be wrong
+  about. That question came from the first author, not from me.
+- Committed locally for the reviewer, as its instructions allow; not
+  pushed. The corrections have not been retested by the reviewer.
+  Record: `AUDIT.md`, `audit/response_round9.md`.

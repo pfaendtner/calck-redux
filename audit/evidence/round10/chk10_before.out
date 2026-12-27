@@ -1,0 +1,100 @@
+audit/checks/chk10.py on an untouched copy of commit b06862f (git archive, plus the local logs of C).  SYNTHETIC files except where the log of C is named.
+
+==================== A1. Which geometry of the frequency job (N2; correct: 1.15 A, S(300 K) 46.0121910302)
+--- Input 1.15, Standard 1.15, energy (control)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- Input 1.22, Standard 1.22, Input 1.15, energy (no energy between the two structures)
+  reader  : job 2 of 2; first two atoms 1.2200 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.2470345227 cal/mol/K
+--- Input 1.22, Standard 1.22, energy, Input 1.15, energy (control: an energy between)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- Input 1.15 and Standard 1.22 in one evaluation (two structures)
+  reader  : job 2 of 2; first two atoms 1.2200 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.2470345227 cal/mol/K
+==================== A2. A calculation appended without a boundary
+--- frequency job without its termination line, then another route section, state, geometry, energy, termination
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- the same with the new run marked
+  reader  : job 2 of 3; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: False
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+--- the unfinished pair alone (control)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: False
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+--- frequency job states nothing; the appended calculation states a triplet
+  reader  : refused: job 2 of 2 (lines 25-78) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+  library : not built: job 2 of 2 (lines 25-78) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and 
+==================== A3. Three jobs chained with Geom=AllCheck
+--- multiplicities (3, 3, 1)
+  reader  : refused: job 3 of 3 (lines 49-89) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and is not used
+  library : not built: job 3 of 3 (lines 49-89) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and 
+--- multiplicities (3, 1, 1)
+  reader  : refused: job 2 of 3 (lines 25-48) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and is not used
+  library : not built: job 2 of 3 (lines 25-48) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and
+--- multiplicities (3, None, 1)
+  reader  : job 3 of 3; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- multiplicities (1, None, 1)
+  reader  : job 3 of 3; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- multiplicities (1, 1, None)
+  reader  : job 3 of 3; first two atoms 1.1500 A apart; charge None, multiplicity None; E -109.1; frequency job ended normally: True
+  library : not built: nitrogen cannot be verified: nitrogen_optfreq.log does not state its charge; nitrogen_optfreq.log does not state its mult. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverified): the 
+==================== A4. Rows of the normal-mode displacements exchanged
+--- ethane, ordinary print, intact (control)
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+--- ethane, ordinary print, rows of atoms 2 (C) and 3 (H) exchanged
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+--- ethane, high precision print, intact (control)
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+--- ethane, high precision print, rows of atoms 2 (C) and 3 (H) exchanged (x rows)
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+==================== A2 and A4 on the retained log of C (B3LYP/CBSB7, Gaussian 16)
+--- intact (control)
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: True
+  library : verified, S(300 K) = 93.1787119526 cal/mol/K
+  (rows exchanged: ['1', '17'] and ['2', '6'], lines 2797 and 2798)
+--- rows of atoms 1 (Cl) and 2 (C) of the first block exchanged
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: True
+  library : verified, S(300 K) = 95.8504836650 cal/mol/K
+--- last termination line cut; route, state, geometry, energy and termination appended
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: True
+  library : verified, S(300 K) = 93.1787119526 cal/mol/K
+--- last termination line cut, nothing appended (control)
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: False
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+==================== B. Long route sections
+--- Freq=Numer on the ninth line of the route
+  reader  : job 1 of 1; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+--- Geom=AllCheck on the ninth line; the job states a triplet after a singlet optimisation
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 3; E -109.1; frequency job ended normally: True
+  library : not built: mult is 3, meta.json says 1: the entry is not used
+==================== B. A stored species without its source records, in a reaction (Psi4 records, made up)
+--- ethanol without: nothing (control)
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records)
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records)
+--- ethanol without: psi4_freq.json
+  lookup  : served
+  rxn     : CCO>>C=C.O: stopped; calculations started []; no result; said: no calculation is started for any species
+  rxn     : C=C.O>>CCO: stopped; calculations started []; no result; said: no calculation is started for any species
+--- ethanol without: every record
+  lookup  : served
+  rxn     : CCO>>C=C.O: stopped; calculations started []; no result; said: no calculation is started for any species
+  rxn     : C=C.O>>CCO: stopped; calculations started []; no result; said: no calculation is started for any species
+--- ethanol without: psi4_scan1.json
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records); said: taken on its build record
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records); said: taken on its build record
+--- ethanol with scans and build record but neither frequency record nor species (must stay refused)
+  rxn     : CCO>>C=C.O: stopped; calculations started []; no result; said: no calculation is started for any species
+==================== B. What is prepared when a Gaussian output of one species cannot be read
+  rxn     : O.C=C>>CCO: stopped; calculations started []; no result
+  directories in the library afterwards: ['C2H4_67f56f', 'C2H6O_89b394', 'H2O_08a914']

@@ -1,0 +1,83 @@
+audit/checks/chk8.py on the tree after the round-9 corrections, with a copy of the real Psi4 library as argument.
+Identical, line for line, to ../round9/chk8_round9.out below its header.
+
+
+== A1 (real Psi4 library, copy): meta.json of ethanol relabelled COC, index unchanged
+   intact, rxn CCO>>C=C.O:
+   # plan: backend psi4; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15 K; library TMP/real
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # status: CCO: record checks passed (status: verified)
+   # status: C=C: record checks passed (status: verified)
+   # status: O: record checks passed (status: verified)
+   298.15 20.273 30.922 11.053 7.9037e-09 1.9201e+11
+   exit 0
+   backend calls: none
+   relabelled, rxn COC>>C=C.O:
+   # plan: backend psi4; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15 K; library TMP/real
+   # plan: next: nothing is built and nothing is started: the entry is not used (index.json of the library records C2H6O_89b394 as CCO, meta.json says COC; meta.json: the structure is not the molecule COC: its atoms are not bonded as the SMILES says (bonds are ta
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   # plan: next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+   exit The reaction is not evaluated and no calculation is started for any species: COC (TMP/real/C2H6O_89b394): index.json of the library records C2H6O_89b394 as CCO, meta.json says COC; meta.json: the structure is not the molecule COC: its atoms are not bonded as t
+   backend calls: none
+   index: {'CCO': 'C2H6O_89b394', 'C=C': 'C2H4_67f56f', 'O': 'H2O_08a914'}; species.json says CCO
+
+== A1 (synthetic ethanol records)
+   intact, asked as CCO: SERVED as CCO with status verified, E = -79.0
+   relabelled COC, asked as COC: not served: index.json of the library records ethanol as CCO, meta.json says COC: the entry is not used | meta.json: the structure is not the molecule COC: its atoms are not bonded as the SMILES says (bonds are taken from the interatomic distances: below 1.3 times the sum
+   relabelled C, asked as C: not served: index.json of the library records ethanol as CCO, meta.json says C: the entry is not used | meta.json: the atoms listed (C2H6O) are not those of C (CH4): the entry is not used | C: inputs are in TMP/a1/ethanol
+
+== A2 (four-atom synthetic record, Python interface)
+   input [250.01, 250.015], torsion = mode 2 (squared overlap 1.0): written [250.01, 250.02], rotor names 250.02; read back it removes mode 2; S(300 K) = 58.6792427346, with mode 2 named outright 58.6792427346
+   input [250.01, 250.016], torsion = mode 2 (squared overlap 1.0): written [250.01, 250.02], rotor names 250.02; read back it removes mode 2; S(300 K) = 58.6792427346, with mode 2 named outright 58.6792427346
+
+== A2 (two rotors, library; torsions are modes 2 and 3)
+   status verified; written [250.01, 250.02, 250.02]; rotors name [250.02, 250.02]; read back they remove modes [2, 3]
+
+== A3 (real C_optfreq.log, copy)
+   second SCF line after line 2294: not built: TMP/a3/C/C_optfreq.log: 2 energies are printed for the final geometry (lines 2294, 2295): which of them is the energy of the structure cannot be told; the file is not used: the entry is not used
+   as --energy-log with its last termination line (3738) cut:
+   exit TMP/a3/cut.log is not used: the job that printed the energy did not end normally (no normal termination line of Gaussian after it)
+   backend calls: none
+
+== A3 (synthetic frequency log, second SCF line after the final one)
+   not built: TMP/a3s/ethane/ethane_optfreq.log: 2 energies are printed for the final geometry (lines 75, 76): which of them is the energy of the structure cannot be told; the file is not used: the entry is not used
+
+== B (which energy a route means)
+   scan with route '#P Opt,CCSD(T)/STO-3G Opt=ModRedundant' and a line 'CCSD(T)= -1.503123D+02' after every SCF: ValueError: TMP/b1_POptCCSDTSTO/ethane/ethane_scan1.log: the energy of a CCSD(T) calculation is not read by hr1d (only SCF and MP2 energies are): the electronic energy would be taken from the wrong line
+   scan with route '#P B2GPPLYP/CBSB7 Opt=ModRedundant': ValueError: TMP/b1_PB2GPPLYPCBS/ethane/ethane_scan1.log: the route names the method B2GPPLYP, which hr1d does not recognise: which printed energy is the energy of the job cannot be told, and none is taken (recognised: HF, MP2 and the density 
+   scan with route '#P B3LYP/CBSB7 Opt=ModRedundant': read as scf, energy of point 4 = -78.997610
+
+== B (printed rotational symmetry number 2.9)
+   not built: TMP/b2/ethane/ethane_optfreq.log: line 175: the rotational symmetry number printed is not a whole number >= 1 ('2.9.'): the entry is not used
+
+== B (stored record)
+   status set to unverified/'bogus', lookup without consent: SERVED as CC with status verified, E = -79.0
+   recorded charge set to false, lookup: SERVED as CC with status verified, E = -79.0; recorded charge after the lookup: 0
+   meta.json rotors = [null], lookup: not served: meta.json: rotor 1 does not name a dihedral of four different atoms: the entry is not used | CC: inputs are in TMP/b3/ethane
+
+== B (rotor taken out of meta.json, its scan left in the entry)
+   not served: propane holds scan record(s) for which meta.json names no rotor (psi4_scan2.json): a rotor was taken out of meta.json after it was scanned, or the files belong to another entry. To treat that torsion as a harmonic oscillator on purpose, move the files away: th
+
+== B (plan)
+   --plan --step 0: exit the scan step must be a number of degrees from 1 to 120 that divides 360, got 0.0 (no calculation is started for any species of the reaction)
+   --plan --step -30: exit the scan step must be a number of degrees from 1 to 120 that divides 360, got -30.0 (no calculation is started for any species of the reaction)
+   --plan --step 30: # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; no entry in TMP/b5 yet / # plan: next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of 12 optimisations each / exit 0
+   library directory created by the plans: False
+   Gaussian request over an empty Psi4 entry (--plan): # plan: backend g16; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/b5 / exit TMP/b5/C2H6O_89b394 holds CCO computed with different settings (stored, requested): {
+   Gaussian request over an empty Psi4 entry: # plan: backend g16; level B3LYP/6-31G(d); scan step 30 deg; no frequency scaling (--scale auto scales only B3LYP/CBSB7, and this is B3LYP/6-31G(d)); reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/b5 / exit TMP/b5/C2H6O_89b394 holds CCO computed with different settings (stored, requested): {
+
+== B (execution)
+   `hr1d smiles run` in an interrupted entry (sound): CRASH RuntimeError: stopped at the optimiser trap / backend calls: ['setup', 'optimize']
+   `hr1d smiles run` in an interrupted entry (HF frequency record): exit no Psi4 calculation is started in TMP/b6_HF/ethanol: psi4_freq.json was computed at hf/cbsb7, but meta.json says b3lyp/cbsb7; psi4_scan1.json was made from another psi4_freq.json than the one now present / backend calls: none
+   `hr1d smiles run` in an interrupted entry (scan without frequency record): exit no Psi4 calculation is started in TMP/b6_scan/ethanol: TMP/b6_scan/ethanol holds psi4_scan1.json but no psi4_freq.json: the entry is incomplete in a way a run does not leave behind / backend calls: none
+   `hr1d smiles run` in an interrupted entry (unknown field top): exit no Psi4 calculation is started in TMP/b6_unknown/ethanol: meta.json has field(s) this program does not use ('top'): they would have no effect. Remove them (free text can go in "note") / backend calls: none
+   automatic request, entry with only meta.json and an unknown field: backend not called; meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"): the entry is not used | CCO: inputs are in TMP/b7/C2H6O_89b394
+
+== N1 (oscillator at the end of the number range)
+   x = 1e+308, kT = 1 cm-1, without zero-point energy: S = 0.0, Cv = 0.0, E = 0.0, ln q = 0.0
+   x = 1.7976931348623157e+308, kT = 1 cm-1, without zero-point energy: S = 0.0, Cv = 0.0, E = 0.0, ln q = 0.0
+   x = 746.0, kT = 1 cm-1, without zero-point energy: S = 1.54e-321, Cv = 1.14825e-318, E = 0.0, ln q = 0.0
+   x = 755.0, kT = 1 cm-1, without zero-point energy: S = 0.0, Cv = 1.43e-322, E = 0.0, ln q = 0.0
+   largest frequency at the smallest temperature, with zero-point energy: ValueError: harmonic oscillator: the result for frequency 1.7976931348623157e+308 cm^-1 at 5e-324 K cannot be held by a floating-point number (S, Cv, E, ln q = 0.0, 0.0, 2.569931355112832e+305, -inf)

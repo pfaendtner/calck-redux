@@ -1,0 +1,124 @@
+audit/checks/chk9.py (the round-8 counterexamples) on the tree after the round-9 corrections.
+The made-up files of this script hold two or three independent jobs (no Geom=AllCheck).  The fourth candidate read
+them and returned the record of the frequency job (../round9/chk9_after.out); this tree refuses every one of them as
+more than one calculation per file.  That is the decision of round 9, not a regression of the round-8 correction:
+the same cases written as the Opt+Freq pair are in tests/test_review_round9.py and pass.
+
+==================== A. Gaussian job boundaries: synthetic two-job N2 file
+correct S(300 K) at 1.15 A: 46.0121910302; at the 1.10 A of the first job: 45.8355215664
+--- first job Standard, frequency job Standard (control)
+  reader    : ValueError: TMP/n2_1/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_1/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_1/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- first job Standard, frequency job Input
+  reader    : ValueError: TMP/n2_2/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_2/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_2/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- first job Input, frequency job Input (control)
+  reader    : ValueError: TMP/n2_3/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_3/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_3/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- frequency job without a geometry
+  reader    : ValueError: TMP/n2_4/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_4/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_4/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- frequency job states charge +1, doublet
+  reader    : ValueError: TMP/n2_5/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_5/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_5/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- frequency job states a triplet
+  reader    : ValueError: TMP/n2_6/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_6/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_6/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- frequency job states no charge and multiplicity
+  reader    : ValueError: TMP/n2_7/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_7/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_7/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+--- third job prints symmetry number 1
+  reader    : ValueError: TMP/n2_8/nitrogen/nitrogen_optfreq.log: the file holds 3 jobs; jobs st
+  library   : not built: TMP/n2_8/nitrogen/nitrogen_optfreq.log: the file holds 3 jobs; jobs start at lines 1, 17, 42. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own l
+  hr1d g16  : not written: SystemExit: TMP/n2_8/nitrogen/nitrogen_optfreq.log: the file holds 3 jobs; jobs st
+--- HF job, then a B3LYP frequency job
+  reader    : ValueError: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+  library   : not built: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and the second does not continue the first (no Geom=AllCheck in its route, or the first did not end normally); jobs start at lines 1, 17. hr1d reads one calculation per file: one job, or the opti
+  hr1d g16  : not written: SystemExit: TMP/n2_9/nitrogen/nitrogen_optfreq.log: the file holds two jobs, and t
+==================== A. energy override: which job's state is compared
+  override jobs state multiplicity 2 then 2 (energy from the second); frequency log is a doublet: refused: SystemExit: TMP/main.log: the file holds two jobs, and the second does not continu
+  override jobs state multiplicity 2 then 4 (energy from the second); frequency log is a doublet: refused: SystemExit: TMP/main.log: the file holds two jobs, and the second does not continu
+  override jobs state multiplicity 4 then 2 (energy from the second); frequency log is a doublet: refused: SystemExit: TMP/main.log: the file holds two jobs, and the second does not continu
+==================== A. the retained two-job log data/g16/C/C_optfreq.log (private copies, edited)
+  intact
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  line 2033: multiplicity 4
+      reader : ValueError: TMP/C_1/C_optfreq.log: job 2 of 2 (lines 2008-3738) continues the job 
+      library: not built: om=AllCheck) but states charge 0 and multiplicity 4, where that job states charge 0 and multiplicity 2: the file contradicts itself and is not used: the entry is not used
+  line 2033: charge 1, multiplicity 1
+      reader : ValueError: TMP/C_2/C_optfreq.log: job 2 of 2 (lines 2008-3738) continues the job 
+      library: not built: om=AllCheck) but states charge 1 and multiplicity 1, where that job states charge 0 and multiplicity 2: the file contradicts itself and is not used: the entry is not used
+  line 2033 removed
+      reader : charge None, multiplicity None, E -1077.09025028
+      library: not built: ate its mult. It is not used. If you know what these records are, pass accept_unverified=True (--accept-unverified): the species is then built and marked as not verified.
+  both geometry tables of the frequency job removed
+      reader : ValueError: TMP/C_4/C_optfreq.log: job 2 of 2 (lines 2008-3700), the frequency job
+      library: not built: eometry of another job is not taken in its place: which structure the frequencies and the energy belong to cannot be told, and the file is not used: the entry is not used
+  intact again
+      reader : charge 0, multiplicity 2, E -1077.09025028
+      library: verified; species.json identical to the stored one
+  as override, lines 113 and 2033 state multiplicity 2 and 2: written
+  as override, lines 113 and 2033 state multiplicity 2 and 4: refused: SystemExit: TMP/real_over.log: job 2 of 2 (lines 2008-3738) continues the job befo
+  as override, lines 113 and 2033 state multiplicity 4 and 2: refused: SystemExit: TMP/real_over.log: job 2 of 2 (lines 2008-3738) continues the job befo
+==================== B. malformed metadata: a list as rotor label
+  psi4 plan       set-up calls 0:   next: nothing is built and nothing is started: the entry is not used (meta.json: rotor 1 has no label (a label is a text that is not empty; got []))
+  psi4 ensure     set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used', 'CCN: inputs are in TMP/label_psi4/C2H
+  psi4 collect    set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used'])
+  psi4 smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/label_psi4/C2H7N_495b6b: meta.js
+  psi4 backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/label_psi4/C2H7N_495b6b: meta.js
+  g16  plan       set-up calls 0:   next: nothing is built and nothing is started: the entry is not used (meta.json: rotor 1 has no label (a label is a text that is not empty; got []))
+  g16  ensure     set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used', 'CCN: inputs are in TMP/label_g16/C2H7
+  g16  collect    set-up calls 0: (None, ['meta.json: rotor 1 has no label (a label is a text that is not empty; got []): the entry is not used'])
+  g16  smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/label_g16/C2H7N_495b6b: meta.jso
+  g16  backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/label_g16/C2H7N_495b6b: meta.jso
+==================== B. a new Psi4 calculation in an entry without a scan step
+  step_deg missing      plan       set-up calls 0:   next: nothing is started: meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is 
+  step_deg missing      ensure     set-up calls 0: (None, ['meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is not guessed and not
+  step_deg missing      smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/step_missing/C2H7N_495b6b: meta.
+  step_deg missing      backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/step_missing/C2H7N_495b6b: meta.
+  step_deg null         plan       set-up calls 0:   next: nothing is started: meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is 
+  step_deg null         ensure     set-up calls 0: (None, ['meta.json declares no scan step (step_deg) and 2 scan(s) are still to be made (rotor C1-C2, C2-N3): the step is not guessed and not
+  step_deg null         smiles run set-up calls 0: SystemExit: no Psi4 calculation is started in TMP/step_null/C2H7N_495b6b: meta.jso
+  step_deg null         backend    set-up calls 0: ValueError: no Psi4 calculation is started in TMP/step_null/C2H7N_495b6b: meta.jso
+  step_deg 30 (control) plan       set-up calls 0:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies and 2 relaxed scan(s) of 12 optimisations each
+  step_deg 30 (control) ensure     set-up calls 1: ValueError: stopped at the set-up trap
+  step_deg 30 (control) smiles run set-up calls 1: SystemExit: stopped at the set-up trap
+  step_deg 30 (control) backend    set-up calls 1: ValueError: stopped at the set-up trap
+==================== B. MP2 routes: energy kind and level
+  #p opt,mp2=full/cc-pVDZ          kind mp2                                      level ('mp2=full', 'cc-pvdz')
+  #p Freq UMP2(FC)/6-31G(d,p)      kind mp2                                      level ('ump2(fc)', '6-31g(d,p)')
+  #p MP2=(Full,Direct)/cc-pVDZ     kind mp2                                      level ('mp2=(full,direct)', 'cc-pvdz')
+  #P MP2/cc-pVDZ                   kind mp2                                      level ('mp2', 'cc-pvdz')
+  #P HF/STO-3G                     kind scf                                      level ('hf', 'sto-3g')
+  #p CCSD(T)/STO-3G                kind ValueError: the energy of a CCSD(T) calc level None
+==================== B. EUMP2 markers with other spacing
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02'                      ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2= -1.204D+02'                       ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2  = -1.204D+02'                     ('mp2', [(0, -120.4)])
+  #P MP2/cc-pVDZ   ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ('mp2', [(0, -120.4), (1, -120.5)])
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02'                      ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+  #P HF/STO-3G     ' EUMP2= -1.204D+02'                       ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2=
+  #P HF/STO-3G     ' EUMP2  = -1.204D+02'                     ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+  #P HF/STO-3G     ' EUMP2 = -1.204D+02\n EUMP2= -1.205D+02'  ValueError: the route names an SCF calculation, but the file prints an energy of another kind (line 1: 'EUMP2 
+==================== B. a reaction with one species that cannot be used
+  hr1d rxn CCO>>CCO: set-up calls 0; directories in the library: ['C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/reaction/C2H6O_89b394): meta.json has field(s) this program does not use ('extra'): they would have no e
+  hr1d rxn CCO>>C=C.O: set-up calls 0; directories in the library: ['C2H6O_89b394']
+      # plan:   next: nothing is built and nothing is started: the entry is not used (meta.json has field(s) this program does not use ('extra'): they would have no effect. Remove them (free text can go in "note"))
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/reaction/C2H6O_89b394): meta.json has field(s) this program does not use ('extra'): they would have no e
+==================== B. library index: a directory the index does not list
+  index lists nothing: []
+  index lists the directory under an equivalent SMILES: []
+  index lists the directory under another molecule: ['index.json of the library records C2H7N_495b6b as CCO, meta.json says CCN']
+backend set-up calls in the whole run that were not expected: see the counts above

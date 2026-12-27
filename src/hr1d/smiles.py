@@ -852,14 +852,13 @@ def _examine(d: Path, meta: dict) -> dict:
         if refuse:
             return out
         # the level, the state and the structure are those of the job the reader
-        # selected (the frequency job), never of another job of the file
+        # reads (the frequency job), never of the optimisation in front of it
         if freq.get("level") is None and freq.get("level_open"):
             unknown.append(f"{log.name}: the level of theory of the frequency job is not "
                            f"established ({freq['level_open']})")
         else:
             level(log.name, freq.get("level"))
         state(log.name, freq.get("charge"), freq.get("mult"))
-        out["warnings"] += list(freq.get("notes") or [])
         for k, r in enumerate(meta["rotors"], 1):
             p = d / f"{name}_scan{k}.log"
             s = None
@@ -1357,26 +1356,68 @@ def run_problems(d) -> list[str]:
     return bad
 
 
+def _stands_on_record(d: Path, meta: dict, scale):
+    """(a stored species of the entry <d> is served without a build, why not).
+
+    The first is True where ensure() returns the stored species on its build record:
+    the record is whole and describes this entry and this species file (_stale), and
+    recorded source records are absent, all of them, or some of them with those
+    still present unchanged and readable.  Whether the species may then be *used*
+    (its status against the consent given) is ensure()'s decision and is not judged
+    here.  The second is what a collection would refuse in the records still
+    present; the first is then False."""
+    if not (d / "species.json").exists() or _foreign_records(d, meta):
+        return False, []
+    why, notes, prov = _stale(d, meta, scale)
+    if why is not None or not notes:
+        return False, []
+    if not _source_files(d, meta):
+        return True, []
+    ex = _examine(d, meta)
+    if ex["refuse"]:
+        return False, list(ex["refuse"])
+    return set(ex["unknown"]) <= set(prov["unverified"]), []
+
+
 def reaction_problems(smiles_list, lib, backend="g16", scale="auto", **prep) -> list[str]:
-    """Why no calculation should be started for a set of species that are needed
+    """Why nothing should be prepared or started for a set of species that are needed
     together (the species of one reaction): one line for every species whose library
     entry cannot be used as it is (empty list: nothing stands in the way).
 
     ensure() and plan() judge one species.  A reaction needs all of its species, so
-    `hr1d rxn` asks this first and starts nothing for any of them when one cannot be
-    used: a calculation for the others would be work for a reaction that cannot be
-    evaluated.  "Cannot be used" is what a collection of the entry would refuse (see
-    run_problems) or what _locate() reports; a species that only waits for its
-    calculation, for Gaussian jobs, or for `hr1d smiles run` is not a reason.  A
-    request that _locate() refuses with an error (another molecule, other settings)
-    raises ValueError here as it does there.  Writes nothing and starts nothing."""
+    `hr1d rxn` asks this first and prepares and starts nothing for any of them when
+    one cannot be used: a calculation for the others would be work for a reaction
+    that cannot be evaluated.  Three questions are kept apart:
+
+      may a stored species be reused?   As a lookup decides it (_stands_on_record):
+          a species whose source records were removed stands on its build record,
+          and the checks for starting a calculation are not applied to it.
+      may a calculation be started or continued?   run_problems(), for a Psi4 entry
+          in which something is still to be computed or collected.
+      do the records contradict the entry?   What a collection of the entry would
+          refuse outright (_examine), for the records of either program that are
+          present, and what _locate() reports.
+
+    Not judged here: whether a species needs consent (--accept-unverified,
+    --allow-missing).  That is known only when the species is built, so the command
+    can still stop at such a species after it has started another.  A species that
+    only waits for its calculation, for Gaussian jobs, or for `hr1d smiles run` is
+    not a reason.  A request that _locate() refuses with an error (another molecule,
+    other settings) raises ValueError here as it does there.  Writes nothing and
+    starts nothing."""
     out = []
     for smi in dict.fromkeys(smiles_list):
         can, d, meta, stop = _locate(smi, lib, backend, scale, prep)
-        if d is not None and not stop and meta is not None and _backend_of(d, meta) == "psi4":
-            stop = run_problems(d)
-            if not stop and not (d / "psi4_freq.json").exists() and _results(d):
-                stop = [f"{d} holds results but no psi4_freq.json"]
+        if d is not None and not stop and meta is not None:
+            reused, stop = _stands_on_record(d, meta, scale)
+            if reused or stop:
+                pass
+            elif _backend_of(d, meta) == "psi4":
+                stop = run_problems(d)
+                if not stop and not (d / "psi4_freq.json").exists() and _results(d):
+                    stop = [f"{d} holds results but no psi4_freq.json"]
+            elif _source_files(d, meta):
+                stop = list(_examine(d, meta)["refuse"])
         if stop:
             out.append(f"{can} ({d}): " + "; ".join(stop))
     return out

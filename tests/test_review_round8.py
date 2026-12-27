@@ -521,7 +521,9 @@ def test_energies_of_the_optimisation_before_the_frequency_job_do_not_conflict(t
     ln = _lines(log)
     end1 = next(i for i, x in enumerate(ln) if "Normal termination" in x)
     g0 = next(i for i, x in enumerate(ln) if "orientation:" in x)
-    _put(log, ln[:g0] + ln[end1 + 1:])                              # the frequency job only
+    # the frequency job only (round 9: without the route section of the optimisation in
+    # front of it, which was passed over before and is now a job of its own)
+    _put(log, ln[end1 + 1:])
     from hr1d.gaussian import parse_log
     rec = parse_log(log)
     assert rec["energy_hartree"] == -79.0 and rec["frequencies_ended_normally"]

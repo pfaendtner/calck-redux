@@ -298,6 +298,17 @@ the README explains the two.
 
 ## 5. Earlier tests that were changed
 
+> **Correction, 27 December 2026 (after the reviewer's ninth round).** The
+> description below of the earlier fixture is wrong in one point: the
+> second job of the old `fake_g16.py` log had **no route section at all**;
+> it did not have "a route in the user's spelling". The reviewer showed
+> this by running both versions of the writer. Sect. 3 of this response
+> is also wrong where it says that a new group of orientation tables
+> begins when a kind of table repeats: the code of that commit grouped
+> the tables by the energy lines between them and nothing else, which is
+> the reviewer's finding A1 of round 9. Both are corrected in
+> `audit/response_round9.md`; the text below is left as it was sent.
+
 One fixture, no assertion. `tests/fake_g16.py` writes the made-up Opt+Freq
 logs of the earlier test files. Its second job had a route in the user's
 spelling, no line "Link1: Proceeding to internal job step", no statement

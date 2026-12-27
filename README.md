@@ -22,18 +22,20 @@ molecule and one reaction used Gaussian 16.
 > **Review in progress.** An independent review of this repository (OpenAI
 > Codex, December 2026) found errors in the text and defects in the
 > software. Corrections are being made and have not all been retested by
-> the reviewer. Its assessment after eight rounds has two parts. The
+> the reviewer. Its assessment after nine rounds has two parts. The
 > reproduction: a substantial partial reproduction of the paper. The
 > software: the archived workflow passes its checks and the named
-> acceptance controls passed; none of the three 0.4.0 candidates was
-> accepted for release. The third (commit `15ce4ff`) corrected the three
-> cases that held the second, and was held for one new case outside the
-> named controls: a Gaussian log file that holds several jobs was read in
-> parts, the energy and the normal modes from the frequency job, the
-> structure, the charge and multiplicity or the symmetry number from
-> another job, and the entry passed its record checks with a wrong
-> entropy. The correction of that finding is in this tree, still as
-> version 0.4.0, and has not been retested by the reviewer.
+> acceptance controls passed; none of the four 0.4.0 candidates was
+> accepted for release. The fourth (commit `b06862f`) corrected the case
+> that held the third, and was held for four new cases outside the named
+> controls, all in the reading of Gaussian log files with several jobs or
+> with damaged tables; in one of them two exchanged lines of a real log
+> gave another entropy under "record checks passed". In answer the reader
+> was not made more general but narrower: it now reads one calculation
+> per file and refuses the rest (see
+> [Gaussian log files and SMILES input](#gaussian-log-files-and-smiles-input)).
+> That change is in this tree, still as version 0.4.0, and has not been
+> retested by the reviewer.
 > See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
 > commands below on the committed versions up to and including `41b1f09`.
 > It is corrected from version 0.3.0 on (the commit after `41b1f09`; check
@@ -96,8 +98,8 @@ pytest -q
 ```
 
 The tests take a few minutes (three to seven in the recorded runs,
-`audit/evidence/round9/tests_after.txt`) and should end with a line such as
-`737 passed, 18 skipped`. The skips are expected: those tests read
+`audit/evidence/round10/tests_after.txt`) and should end with a line such as
+`894 passed, 23 skipped`. The skips are expected: those tests read
 Gaussian log files that are not in the repository. Every command below is
 run from the `calck-redux` directory with the `hr1d` environment active.
 
@@ -227,9 +229,19 @@ command would give. The plan looks at the request and at what the library
 holds; it does not predict whether a calculation will succeed. Each
 `next:` line speaks of one species. The reaction is then looked at as a
 whole: if the library entry of one species cannot be used (the line says
-why), no calculation is started for the others either, and a line
-`reaction: no calculation is started for any species` says so. A species
-that only waits for its calculation does not hold the others back. The
+why), nothing is prepared and no calculation is started for the others
+either, and a line `reaction: no calculation is started for any species`
+says so. "Cannot be used" means what a collection of the entry would
+refuse outright, for records of either program: a `meta.json` that
+cannot be used, records that contradict the entry or each other, an
+output file that cannot be read, results without the species or the
+frequency record they would belong to. A species that only waits for
+its calculation does not hold the others back, and neither does a stored
+species whose output files were removed: it is used on its build record,
+with a note, as a lookup uses it. One thing this look ahead does not
+cover: whether a species needs your consent (`--accept-unverified`,
+`--allow-missing`) is known only when it is built, so the command can
+still stop at such a species after it has prepared or started another. The
 same lines are printed (marked `# plan:`) at the start of a real run,
 before Psi4 is called. The real run is the same command without `--plan`:
 
@@ -296,14 +308,15 @@ hr1d smiles collect lib_g16/ethanol
 every species of a reaction: the first time it writes the inputs and
 stops; once the logs are there it reads them and prints the tables.
 
-A Gaussian log file may hold several jobs: "Opt Freq" itself writes
-two, the optimisation and the frequency job that continues it. `hr1d`
-reads the record of one job, the last one that printed frequencies, and
-takes the structure, the energy, the charge and multiplicity, the
-symmetry number and the normal modes from that job alone. What that job
-does not print is missing; it is not filled in from another job of the
-file. All jobs of a file must be at one level of theory, and a scan file
-must hold the scan job alone ([Use](#use) has the details).
+One calculation per file. `hr1d` reads a Gaussian log that holds one job,
+or the two jobs Gaussian writes for one "Opt Freq" input (the
+optimisation, then the frequency job that continues it); the input files
+that `hr1d` prepares give exactly these. From the pair it takes the
+structure, the energy, the charge and multiplicity, the symmetry number
+and the normal modes from the frequency job alone; what that job does
+not print is missing and is not filled in from the optimisation. A file
+with any other combination of jobs is refused, and a scan file must hold
+the scan job alone ([Use](#use) has the details).
 
 For Gaussian logs that were not made this way, `hr1d g16` builds a
 species file from one Opt+Freq log and one scan log per rotor, with the
@@ -327,8 +340,9 @@ used.
   The records name the level of theory, charge, multiplicity, atoms,
   dihedrals and scan grid of the entry; every number is finite; the
   frequency record holds the complete set of vibrations and one final
-  energy, and in a Gaussian log all of it is read from the one job that
-  printed the frequencies; every scan geometry is on its grid and has the bonds of the
+  energy, and in a Gaussian log all of it is read from the frequency job,
+  whose orientation tables agree with each other and whose normal-mode
+  rows name the atoms of the structure; every scan geometry is on its grid and has the bonds of the
   frequency structure, and every scan energy belongs to its final
   geometry; each hindered rotor replaces one harmonic mode that the
   normal modes single out, and the species file, read back, removes
@@ -370,15 +384,21 @@ not a defence against records that were deliberately made to agree.
 | `is not used: ...` for a Gaussian log | The file is incomplete or inconsistent (the message says where) | Rerun that job; a damaged file is never repaired or partly used |
 | `the structure is not the molecule ...`, `the atoms listed ... are not those of ...` or `index.json of the library records ... as ...` | A structure or the library index contradicts the SMILES of the entry | The entry is not used. Find out which is right; prepare the molecule again in a new `--lib` if in doubt |
 | `energies are printed for the final geometry` | A Gaussian frequency log holds more than one final energy of the kind the route asks for | Rerun the job, or split the file so that it holds one calculation |
-| `prints no geometry of its own` | The job that printed the frequencies (or the energy) holds no structure; the structure of another job in the file is not taken for it | Rerun the frequency job, or give the log of the job that holds both |
+| `hr1d reads one calculation per file` | The log holds several jobs that are not the optimisation and frequency job of one "Opt Freq" input: runs appended to one file, jobs chained with `--Link1--`, three or more jobs | Give each calculation its own log file. Up to the fourth 0.4.0 candidate such files were read, with a note |
+| `starts a second route section` | A job of the log holds two route sections: a second calculation begins without the line that ends the first, or the title of the job starts with `#` | Split the file; if it is the title, remove the `#` from it |
+| `the route section ... is not closed` | The route is not followed by the dashed line that ends it | The file is damaged; rerun the job |
+| `do not describe the same structure` | The input and the standard orientation printed for the final geometry are not two views of one structure | The file is damaged or was edited; rerun the job |
+| `a row of the normal-mode displacements for atom ... is expected` or `must hold N finite numbers` | A row of the normal modes is missing, repeated, out of order, or does not name the atom of the structure at its place | The file is damaged; rerun the frequency job. Rows are not put back in order |
+| `the line that names the table ... is not in front of it` | A coordinate table has lost its title line | The file is damaged; rerun the job |
+| `prints no geometry of its own` | The frequency job (or the job that printed the energy) holds no structure; the structure of the optimisation in front of it is not taken for it | Rerun the frequency job, or give the log of the job that holds both |
 | `continues the job before it (Geom=AllCheck) but states ...` | The frequency job and the optimisation it continues state different charges or multiplicities: the file contradicts itself | The file is not used; rerun the job |
-| `the file holds jobs at different levels of theory` or `continues the job before it ... but the two do not print the same method and basis set` | A log file with calculations at more than one level | Give each calculation its own log file |
+| `jobs at different levels of theory in one file are not read` | The optimisation and the frequency job of one log are at two levels | Give each calculation its own log file |
 | `does not state its charge` after `cannot be verified` (Gaussian) | The frequency job itself states no charge and multiplicity; an earlier job's statement is not taken for it | `--accept-unverified` if you know the state, or rerun the job |
 | `the level of theory of the frequency job is not established` | The frequency job continues another job, the two are named differently, and they do not both print the method and basis they used | `--accept-unverified`, or rerun |
-| `holds N jobs; the record is that of job K` | A note, not a refusal: the file holds jobs that were not read | Check that job K is the calculation you mean |
 | `the file holds N jobs` for a scan | A scan log with a second job in it | Give the scan job its own file |
 | `declares no scan step (step_deg)` | A Psi4 entry in which scans are still to be made has no step in `meta.json` | Add `"step_deg"` (30 is the default of `prepare`) |
-| `reaction: no calculation is started for any species` | The library entry of one species of the reaction cannot be used | Repair or move that entry, or use another `--lib`; nothing was computed for the other species |
+| `reaction: no calculation is started for any species` | The library entry of one species of the reaction cannot be used | Repair or move that entry, or use another `--lib`; nothing was prepared or computed for the other species |
+| `source records not present ...; the species is taken on its build record` | A note, not a refusal: the output files a stored species was built from are no longer in its entry, and the species is used as its record describes it | Nothing, if you removed them on purpose. Put the files back to have the species checked against them again |
 | `the route names the method ..., which hr1d does not recognise` or `no method is named in the route` | The Gaussian reader knows Hartree-Fock, a list of density functionals and MP2, and refuses a route it cannot place. A functional that is not on the list, and a semi-empirical method, are refused too | Only SCF and MP2 energies are read (list: `hr1d.gaussian.SCF_METHODS`) |
 | `holds scan record(s) for which meta.json names no rotor` | A rotor was removed from `meta.json` while its scan is still in the entry | Restore the rotor, or move the scan file out if the rotor is meant to stay harmonic |
 
@@ -464,37 +484,78 @@ unless `--scale b3lyp-cbsb7`):
 hr1d g16 mol_optfreq.log --scan mol_scan1.log mol_scan2.log --sigma 3 1 -o mol.json
 ```
 
-Which job of a file is read. A log may hold several jobs (the
-optimisation and the frequency job of "Opt Freq", jobs chained with
-`--Link1--`, runs appended to one file). One job is selected: the last
-one that printed frequencies or, for `--energy-log` files without
-frequencies, the last one that printed a geometry or an energy. The
-structure, the energy, the charge and multiplicity, the rotational
-symmetry number, the frequencies and normal modes, and whether the job
-ended normally are all read inside that job. Nothing is filled in from
-another job: a selected job without a geometry is refused, and one that
-does not state its charge and multiplicity is refused by `hr1d g16`
-(the library asks for `--accept-unverified`). The structure is the one
-of the last evaluation before the frequencies, in the standard
-orientation when the job prints one (the frame of the normal modes) and
-in the input orientation otherwise. When other jobs of the file were
-not read, a note says which job the record is.
+What a log file may hold: one calculation. Three kinds of file are read:
 
-What is supported. All jobs of a file must be at one level of theory; a
-file with jobs at different levels is refused, and so is a file with a
-job whose route cannot be placed. The frequency job that Gaussian writes
-for "Opt Freq" (route with `Geom=AllCheck`) takes the *name* of its
-level from the job it continues, when both name the same method and
-either the same basis set or two names of a basis set that both print
-alike (CBSB7 and 6-311G(2d,d,p)); if it states another charge or
-multiplicity than that job, the file is refused. Frequencies by
-numerical differentiation (`Freq=Numer`) are refused. A scan file must
-hold the scan job alone. These rules were tested on the three retained
-Opt+Freq logs and on made-up files (`tests/test_review_round9.py`), not
-on logs of other Gaussian versions or of MP2 jobs, of which none is at
-hand.
+- a file with **one job** (a frequency job, or a single point for
+  `--energy-log`);
+- a file with the **two jobs of one "Opt Freq" input**: an optimisation
+  that ended normally and printed no frequencies, then the frequency job
+  Gaussian starts from it, whose route says `Geom=AllCheck`;
+- for a scan, a file with the **scan job alone**.
 
-A log is used only if the selected job ended normally, states its charge
+Every other file with several jobs is refused with `hr1d reads one
+calculation per file`: runs appended to one file, jobs chained with
+`--Link1--` that are not that pair (`Geom=Check`, a new structure, a
+single point after the frequencies), three or more jobs, two frequency
+jobs. Split such a file into one log per calculation. This is narrower
+than the fourth 0.4.0 candidate, which selected the last frequency job
+of any file and passed over the others with a note; the rules that
+needed (where a job ends when a line is missing, what a chain of jobs
+carries from one to the next) were found wanting in three rounds of the
+review, and the first author decided to read less (27 December 2026).
+
+How the jobs are told apart. A job ends at Gaussian's termination line;
+a line that starts a new run or job step starts a new job. A job has one
+route section, read over as many lines as it has, up to the dashed line
+that closes it. A second line that starts with ` #` in the same job is a
+second route section, and the file is refused (a title that starts with
+`#` looks the same and is refused with it; lines of the archive entry at
+the end of a job are not counted). A route that is not closed is
+refused.
+
+What is read, in the pair from the frequency job only: the structure,
+the energy, the charge and multiplicity, the rotational symmetry number,
+the frequencies and normal modes, and whether the job ended normally.
+Nothing is filled in from the optimisation: a frequency job without a
+geometry is refused, and one that does not state its charge and
+multiplicity is refused by `hr1d g16` (the library asks for
+`--accept-unverified`). The one thing taken from the optimisation is the
+*name* of the level, when both jobs name the same method and either the
+same basis set or two names of a basis set that both print alike (CBSB7
+and 6-311G(2d,d,p)). If the two jobs state different charges or
+multiplicities, or are at different levels, the file is refused.
+
+The structure is that of the last evaluation before the frequencies.
+Gaussian prints the tables of one evaluation together, the input (or
+Z-matrix) orientation and then the standard orientation, so an input or
+Z-matrix table opens a new evaluation, and so does a standard table
+that follows a standard table or an energy. Of the one or two tables of
+the last evaluation the standard orientation is returned (the frame of
+the normal modes); a job that prints none (NoSymm) gives the input or
+Z-matrix orientation. Two tables must be two views of one structure: if
+an atom is more than 0.00005 Å from its place after the best rotation
+and shift, the file is refused. A table of an earlier evaluation is
+never returned.
+
+The normal modes are checked row by row. Each row must carry the number
+and the atomic number of the atom at its place (and the coordinate
+number in the `Freq=HPModes` layout) and one finite value for every
+coordinate of every mode of its block; each block must hold one row per
+atom (three in the high-precision layout). A missing, repeated,
+exchanged or malformed row is refused; rows are not put back in order.
+A file with both layouts must give the same frequencies in both.
+Frequencies by numerical differentiation (`Freq=Numer`) are refused, and
+so is a job with a geometry or an energy between two frequency sections
+(`Opt=CalcAll`).
+
+These rules were tested on the three retained Opt+Freq logs and on
+made-up files (`tests/test_review_round9.py`,
+`tests/test_review_round10.py`), and by damaging every line of those
+logs in turn (`audit/checks/chk10_lines.py`). They were not tested on
+logs of other Gaussian versions, on a real `Freq=HPModes` log or on MP2
+logs, of which none is at hand.
+
+A log is used only if the job that is read ended normally, states its charge
 and multiplicity, prints exactly one energy for its final geometry, and,
 for a scan, every point has a whole geometry on the requested grid and
 one energy evaluated at that geometry. Only SCF (Hartree-Fock and the
@@ -546,7 +607,10 @@ Kp is the dimensionless exp(−ΔG°/RT) for that pressure and is printed with
 it. A library made by `hr1d smiles` or `hr1d rxn` records what each species
 was built from. When the source records are present, a stored species is
 used only if building it again from them gives the same file and the same
-record; otherwise it is rebuilt, or refused. What its status means, and
+record; otherwise it is rebuilt, or refused. When they have been removed
+(all of them, or some, with those that remain unchanged), the species is
+used on its build record and a note says so; `hr1d rxn` does the same.
+A species file without a whole build record of its own entry is refused. What its status means, and
 what it does not, is described under
 [What "record checks passed" means](#what-record-checks-passed-means);
 what the software refuses or only warns about is listed in

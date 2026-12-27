@@ -1,0 +1,100 @@
+audit/checks/chk10.py on the tree after the round-9 corrections.  SYNTHETIC files except where the log of C is named.
+
+==================== A1. Which geometry of the frequency job (N2; correct: 1.15 A, S(300 K) 46.0121910302)
+--- Input 1.15, Standard 1.15, energy (control)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- Input 1.22, Standard 1.22, Input 1.15, energy (no energy between the two structures)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- Input 1.22, Standard 1.22, energy, Input 1.15, energy (control: an energy between)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: True
+  library : verified, S(300 K) = 46.0121910302 cal/mol/K
+--- Input 1.15 and Standard 1.22 in one evaluation (two structures)
+  reader  : refused: the two orientation tables of the final geometry (lines 31 and 39: Input and Standard orientation) do not describe the same structure: after the best rotation and shift an atom is 0.035000 A from its place (limit 5e-05). Which of 
+  library : not built: the two orientation tables of the final geometry (lines 31 and 39: Input and Standard orientation) do not describe the same structure: after the best rotation and shift an atom is 0.035000 A f
+==================== A2. A calculation appended without a boundary
+--- frequency job without its termination line, then another route section, state, geometry, energy, termination
+  reader  : refused: line 66 starts a second route section ('#P HF/STO-3G SP') inside the job that starts at line 25, whose own route section ends at line 28. Another calculation begins there without a termination line or a job-step line in front of i
+  library : not built: line 66 starts a second route section ('#P HF/STO-3G SP') inside the job that starts at line 25, whose own route section ends at line 28. Another calculation begins there without a termination
+--- the same with the new run marked
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 65. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 65. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Giv
+--- the unfinished pair alone (control)
+  reader  : job 2 of 2; first two atoms 1.1500 A apart; charge 0, multiplicity 1; E -109.1; frequency job ended normally: False
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+--- frequency job states nothing; the appended calculation states a triplet
+  reader  : refused: line 65 starts a second route section ('#P HF/STO-3G SP') inside the job that starts at line 25, whose own route section ends at line 28. Another calculation begins there without a termination line or a job-step line in front of i
+  library : not built: line 65 starts a second route section ('#P HF/STO-3G SP') inside the job that starts at line 25, whose own route section ends at line 28. Another calculation begins there without a termination
+==================== A3. Three jobs chained with Geom=AllCheck
+--- multiplicities (3, 3, 1)
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Giv
+--- multiplicities (3, 1, 1)
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Gi
+--- multiplicities (3, None, 1)
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 48. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 48. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Gi
+--- multiplicities (1, None, 1)
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 48. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 48. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Gi
+--- multiplicities (1, 1, None)
+  reader  : refused: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Give each calculation its own log file
+  library : not built: the file holds 3 jobs; jobs start at lines 1, 25, 49. hr1d reads one calculation per file: one job, or the optimisation and the frequency job that Gaussian writes for one "Opt Freq" input. Gi
+==================== A4. Rows of the normal-mode displacements exchanged
+--- ethane, ordinary print, intact (control)
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+--- ethane, ordinary print, rows of atoms 2 (C) and 3 (H) exchanged
+  reader  : refused: line 88: a row of the normal-mode displacements for atom 2 (atomic number 6) is expected, and the line reads '3   1     0.01   0.14  -0.38     0.00   0.00  -0.0'. Rows that are missing, repeated or out of order are not put right; 
+  library : not built: line 88: a row of the normal-mode displacements for atom 2 (atomic number 6) is expected, and the line reads '3   1     0.01   0.14  -0.38     0.00   0.00  -0.0'. Rows that are missing, repea
+--- ethane, high precision print, intact (control)
+  reader  : job 2 of 2; first two atoms 1.5121 A apart; charge 0, multiplicity 1; E -79.0; frequency job ended normally: True
+  library : verified, S(300 K) = 60.8078507028 cal/mol/K
+--- ethane, high precision print, rows of atoms 2 (C) and 3 (H) exchanged (x rows)
+  reader  : refused: line 90: a row of the normal-mode displacements for atom 2 (atomic number 6, coordinate 1) is expected, and the line reads '1     3     1        0.01000   0.00000  -0.00000  '. Rows that are missing, repeated or out of order are n
+  library : not built: line 90: a row of the normal-mode displacements for atom 2 (atomic number 6, coordinate 1) is expected, and the line reads '1     3     1        0.01000   0.00000  -0.00000  '. Rows that are 
+==================== A2 and A4 on the retained log of C (B3LYP/CBSB7, Gaussian 16)
+--- intact (control)
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: True
+  library : verified, S(300 K) = 93.1787119526 cal/mol/K
+  (rows exchanged: ['1', '17'] and ['2', '6'], lines 2797 and 2798)
+--- rows of atoms 1 (Cl) and 2 (C) of the first block exchanged
+  reader  : refused: line 2797: a row of the normal-mode displacements for atom 1 (atomic number 17) is expected, and the line reads '2   6    -0.01  -0.19  -0.22     0.08   0.01  -0.1'. Rows that are missing, repeated or out of order are not put righ
+  library : not built: line 2797: a row of the normal-mode displacements for atom 1 (atomic number 17) is expected, and the line reads '2   6    -0.01  -0.19  -0.22     0.08   0.01  -0.1'. Rows that are missing, repeated or out of o
+--- last termination line cut; route, state, geometry, energy and termination appended
+  reader  : refused: line 3739 starts a second route section ('#P UB3LYP/6-311G(2d,d,p) SP') inside the job that starts at line 2008, whose own route section ends at line 2013. Another calculation begins there without a termination line or a job-step 
+  library : not built: line 3739 starts a second route section ('#P UB3LYP/6-311G(2d,d,p) SP') inside the job that starts at line 2008, whose own route section ends at line 2013. Another calculation begins there without a terminatio
+--- last termination line cut, nothing appended (control)
+  reader  : job 2 of 2; first two atoms 1.7289 A apart; charge 0, multiplicity 2; E -1077.09025028; frequency job ended normally: False
+  library : not built: optimisation/frequency job did not finish normally (two normal termination lines of Gaussian are expected, the second after the frequencies)
+==================== B. Long route sections
+--- Freq=Numer on the ninth line of the route
+  reader  : refused: the frequencies were made by numerical differentiation ('#P HF/STO-3G FreqSCF=TightIntegral=UltraFineNoSymmGuess=ReadMaxDisk=1GBIOp(1/7=30)Pop=NoneFreq=Numer'). Such a job prints displaced structures before its frequencies, and th
+  library : not built: the frequencies were made by numerical differentiation ('#P HF/STO-3G FreqSCF=TightIntegral=UltraFineNoSymmGuess=ReadMaxDisk=1GBIOp(1/7=30)Pop=NoneFreq=Numer'). Such a job prints displaced st
+--- Geom=AllCheck on the ninth line; the job states a triplet after a singlet optimisation
+  reader  : refused: job 2 of 2 (lines 25-73) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used
+  library : not built: job 2 of 2 (lines 25-73) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and
+==================== B. A stored species without its source records, in a reaction (Psi4 records, made up)
+--- ethanol without: nothing (control)
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records)
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records)
+--- ethanol without: psi4_freq.json
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records); said: taken on its build record
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records); said: taken on its build record
+--- ethanol without: every record
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records); said: taken on its build record
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records); said: taken on its build record
+--- ethanol without: psi4_scan1.json
+  lookup  : served
+  rxn     : CCO>>C=C.O: completed; calculations started []; dH(300 K) = -49592.159 kcal/mol (made-up records); said: taken on its build record
+  rxn     : C=C.O>>CCO: completed; calculations started []; dH(300 K) = 49592.159 kcal/mol (made-up records); said: taken on its build record
+--- ethanol with scans and build record but neither frequency record nor species (must stay refused)
+  rxn     : CCO>>C=C.O: stopped; calculations started []; no result; said: no calculation is started for any species
+==================== B. What is prepared when a Gaussian output of one species cannot be read
+  rxn     : O.C=C>>CCO: stopped; calculations started []; no result; said: no calculation is started for any species
+  directories in the library afterwards: ['C2H6O_89b394']

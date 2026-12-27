@@ -1,0 +1,415 @@
+tests/test_review_round10.py on an untouched copy of commit b06862f (git archive, plus the seven local Gaussian logs),
+with the new test file added and nothing else.
+python -B -m pytest tests/test_review_round10.py -q -p no:cacheprovider --tb=line -rf
+
+.......FF..F.FFFFFFFFFF....FFFFFFFFFFFFFFFFFFFFFFFFF.............FFFFFFF [ 43%]
+FFFFF..F..FFFFFFF..F..FFFFFFFFFFFFFFFFFFF..F..FFFFFFF..F..F..FFFFFF.FF.F [ 87%]
+.FF......F......F.F.                                                     [100%]
+=================================== FAILURES ===================================
+E   assert (1.22 == 1.15 ± 1.0e-06
+      
+      comparison failed
+      Obtained: 1.22
+      Expected: 1.15 ± 1.0e-06)
+<copy of b06862f>/tests/test_review_round10.py:139: assert (1.22 == 1.15 ± 1.0e-06
+E   assert (1.22 == 1.15 ± 1.0e-06
+      
+      comparison failed
+      Obtained: 1.22
+      Expected: 1.15 ± 1.0e-06)
+<copy of b06862f>/tests/test_review_round10.py:139: assert (1.22 == 1.15 ± 1.0e-06
+E   assert (1.22 == 1.15 ± 1.0e-06
+      
+      comparison failed
+      Obtained: 1.22
+      Expected: 1.15 ± 1.0e-06)
+<copy of b06862f>/tests/test_review_round10.py:139: assert (1.22 == 1.15 ± 1.0e-06
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:168: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:168: Failed: DID NOT RAISE ValueError
+E   ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+<copy of b06862f>/tests/test_review_round10.py:173: ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+E   ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+<copy of b06862f>/tests/test_review_round10.py:194: ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+E   ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+<copy of b06862f>/tests/test_review_round10.py:194: ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+E   ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+<copy of b06862f>/tests/test_review_round10.py:194: ImportError: cannot import name 'TABLE_TOL' from 'hr1d.gaussian' (<copy of b06862f>/src/hr1d/gaussian.py)
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:77: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:250: Failed: DID NOT RAISE ValueError
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'second route section'
+      Actual message: 'TMP/pytest-243/test_a_later_route_cannot_supp0/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 29, 68); the file is not used'
+<copy of b06862f>/tests/test_review_round10.py:271: AssertionError: Regex pattern did not match.
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'second route section'
+      Actual message: 'TMP/pytest-243/test_a_later_route_cannot_supp1/reader.log: job 2 states its charge and multiplicity more than once, with different values (0 and 1, 0 and 3; lines 29, 68); the file is not used'
+<copy of b06862f>/tests/test_review_round10.py:271: AssertionError: Regex pattern did not match.
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'second route section'
+      Actual message: 'TMP/pytest-243/test_a_later_route_cannot_supp2/reader.log: job 2 of 2 (lines 25-78) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 3, where that job states charge 0 and multiplicity 1: the file contradicts itself and is not used'
+<copy of b06862f>/tests/test_review_round10.py:271: AssertionError: Regex pattern did not match.
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:291: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:303: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:320: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:354: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:385: Failed: DID NOT RAISE ValueError
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'one calculation per file'
+      Actual message: 'TMP/pytest-243/test_chains_of_three_jobs_are_0/reader.log: job 3 of 3 (lines 49-89) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and is not used'
+<copy of b06862f>/tests/test_review_round10.py:411: AssertionError: Regex pattern did not match.
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'one calculation per file'
+      Actual message: 'TMP/pytest-243/test_chains_of_three_jobs_are_1/reader.log: job 2 of 3 (lines 25-48) continues the job before it (Geom=AllCheck) but states charge 0 and multiplicity 1, where that job states charge 0 and multiplicity 3: the file contradicts itself and is not used'
+<copy of b06862f>/tests/test_review_round10.py:411: AssertionError: Regex pattern did not match.
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:411: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:411: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:411: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:411: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:542: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:581: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:599: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:599: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:599: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:599: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+<copy of b06862f>/tests/test_review_round10.py:623: Failed: DID NOT RAISE ValueError
+E   AssertionError: (5568, [('read a file outside the rule', (1.12, -110.0, 1, None, 2, False, ...), [{'dist': 1.1, 'tables': (), 'freq': ...s': (), 'freq': False, 'state': True, ...}, {'dist': 1.12, 'tables': ('Input',), 'freq': False, 'state': True, ...}])])
+    assert not [('read a file outside the rule', (1.12, -110.0, 1, None, 2, False, ...), [{'dist': 1.1, 'tables': (), 'freq': False, ...), 'freq': False, 'state': True, ...}, {'dist': 1.12, 'tables': ('Input',), 'freq': False, 'state': False, ...}]), ...]
+<copy of b06862f>/tests/test_review_round10.py:687: AssertionError: (5568, [('read a file outside the rule', (1.12, -110.0, 1, None, 2, False, ...), [{'dist': 1.1, 'tables': (), 'freq': ...s': (), 'freq': False, 'state': True, ...}, {'dist': 1.12, 'tables': ('Input',), 'freq': False, 'state': True, ...}])])
+E   AssertionError: (8512, [('read a file outside the rule', (1.14, -111.0, 1, None, 3, False, ...), [{'dist': 1.1, 'tables': (), 'freq': ...tate': True, ...}, {'dist': 1.1400000000000001, 'tables': ('Input', 'Standard'), 'freq': False, 'state': True, ...}])])
+    assert not [('read a file outside the rule', (1.14, -111.0, 1, None, 3, False, ...), [{'dist': 1.1, 'tables': (), 'freq': False, ...: True, ...}, {'dist': 1.1400000000000001, 'tables': ('Input', 'Standard'), 'freq': False, 'state': False, ...}]), ...]
+<copy of b06862f>/tests/test_review_round10.py:687: AssertionError: (8512, [('read a file outside the rule', (1.14, -111.0, 1, None, 3, False, ...), [{'dist': 1.1, 'tables': (), 'freq': ...tate': True, ...}, {'dist': 1.1400000000000001, 'tables': ('Input', 'Standard'), 'freq': False, 'state': True, ...}])])
+E   AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+    assert ('The reaction is not evaluated and no calculation is started for any species: CCO (TMP/ in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.' in (0, None))
+<copy of b06862f>/tests/test_review_round10.py:737: AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+E   AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+    assert ('The reaction is not evaluated and no calculation is started for any species: CCO (TMP/ in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.' in (0, None))
+<copy of b06862f>/tests/test_review_round10.py:737: AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+E   AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+    assert ('The reaction is not evaluated and no calculation is started for any species: CCO (TMP/ in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.' in (0, None))
+<copy of b06862f>/tests/test_review_round10.py:737: AssertionError: ('CCO>>C=C.O', [], '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S ...ete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+E   AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 300 K; library TMP/pytest-243/test_reaction_still_refuses_or6
+      # plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+      # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; entry TMP/pytest-243/test_reaction_still_refuses_or6/ethanol
+      # plan:   rotor C1-C2: scanned dihedral 4-1-2-3 (atom numbers), about bond 1-2, symmetry number 3
+      # plan:   rotor C2-O3: scanned dihedral 1-2-3-9 (atom numbers), about bond 2-3, symmetry number 1
+      # plan:   next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+      # plan: C=C: C2H4 charge 0, multiplicity 1, 6 atoms; entry TMP/pytest-243/test_reaction_still_refuses_or6/ethene
+      # plan:   rotors: none in this entry
+      # plan:   next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+      # plan: O: H2O charge 0, multiplicity 1, 3 atoms; no entry in TMP/pytest-243/test_reaction_still_refuses_or6 yet
+      # plan:   structure: the lowest of up to 30 force-field conformers (RDKit); it is the starting point of the optimisation, not a conformer search at the level of theory
+      # plan:   rotors: none found (no single bond outside a ring with two or more neighbours at each end)
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/pytest-243/test_reaction_still_refuses_or6/ethanol): TMP/pytest-243/test_reaction_still_refuses_or6/ethanol holds psi4_scan1.json, psi4_scan2.json, species.json, species.provenance.json but no psi4_freq.json: the entry is incomplete in a way a run does not leave behind
+      The reaction is not evaluated and no calculation is started for any species: CCO (TMP/pytest-243/test_reaction_still_refuses_or6/ethanol): TMP/pytest-243/test_reaction_still_refuses_or6/ethanol holds psi4_scan1.json, psi4_scan2.json, species.json, species.provenance.json but no psi4_freq.json: the entry is incomplete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.
+    assert ('unverified' in '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, C...lete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+<copy of b06862f>/tests/test_review_round10.py:793: AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 300 K; library TMP/pytest-243/test_reaction_still_refuses_or6
+E   AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 300 K; library TMP/pytest-243/test_reaction_still_refuses_or13
+      # plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+      # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; entry TMP/pytest-243/test_reaction_still_refuses_or13/ethanol
+      # plan:   rotor C1-C2: scanned dihedral 4-1-2-3 (atom numbers), about bond 1-2, symmetry number 3
+      # plan:   rotor C2-O3: scanned dihedral 1-2-3-9 (atom numbers), about bond 2-3, symmetry number 1
+      # plan:   next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+      # plan: C=C: C2H4 charge 0, multiplicity 1, 6 atoms; entry TMP/pytest-243/test_reaction_still_refuses_or13/ethene
+      # plan:   rotors: none in this entry
+      # plan:   next: a species is stored: it is checked against its records and reused, or rebuilt from them; no calculation is started
+      # plan: O: H2O charge 0, multiplicity 1, 3 atoms; no entry in TMP/pytest-243/test_reaction_still_refuses_or13 yet
+      # plan:   structure: the lowest of up to 30 force-field conformers (RDKit); it is the starting point of the optimisation, not a conformer search at the level of theory
+      # plan:   rotors: none found (no single bond outside a ring with two or more neighbours at each end)
+      # plan:   next: a Psi4 calculation will start now, on this machine: optimisation, frequencies
+      # plan: reaction: no calculation is started for any species, because one of them cannot be used: CCO (TMP/pytest-243/test_reaction_still_refuses_or13/ethanol): TMP/pytest-243/test_reaction_still_refuses_or13/ethanol holds species.json, species.provenance.json but no psi4_freq.json: the entry is incomplete in a way a run does not leave behind
+      The reaction is not evaluated and no calculation is started for any species: CCO (TMP/pytest-243/test_reaction_still_refuses_or13/ethanol): TMP/pytest-243/test_reaction_still_refuses_or13/ethanol holds species.json, species.provenance.json but no psi4_freq.json: the entry is incomplete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.
+    assert ('unverified' in '# plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, C...lete in a way a run does not leave behind. Repair or move that entry (or use another --lib), then repeat this command.')
+<copy of b06862f>/tests/test_review_round10.py:793: AssertionError: # plan: backend psi4; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 300 K; library TMP/pytest-243/test_reaction_still_refuses_or13
+E   AssertionError: Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-243/test_reaction_prepares_nothing0), then repeat this command.
+      # plan: backend g16; level B3LYP/CBSB7; scan step 30 deg; Scott-Radom factors for B3LYP/CBSB7: S 1.0015, E 0.9989, Cv 0.9989, zpe 0.9806; reduced moment I(2,3); standard pressure 1 bar; T = 298.15, 500, 1000 K; library TMP/pytest-243/test_reaction_prepares_nothing0
+      # plan: these settings apply to species that are not in the library yet; a species already there keeps the settings it was made with, and a different request is refused
+      # plan: O: H2O charge 0, multiplicity 1, 3 atoms; no entry in TMP/pytest-243/test_reaction_prepares_nothing0 yet
+      # plan:   structure: the lowest of up to 30 force-field conformers (RDKit); it is the starting point of the optimisation, not a conformer search at the level of theory
+      # plan:   rotors: none found (no single bond outside a ring with two or more neighbours at each end)
+      # plan:   next: Gaussian input files and a batch script will be written; no calculation is started. Run them yourself, then repeat the command
+      # plan: C=C: C2H4 charge 0, multiplicity 1, 6 atoms; no entry in TMP/pytest-243/test_reaction_prepares_nothing0 yet
+      # plan:   structure: the lowest of up to 30 force-field conformers (RDKit); it is the starting point of the optimisation, not a conformer search at the level of theory
+      # plan:   rotors: none found (no single bond outside a ring with two or more neighbours at each end)
+      # plan:   next: Gaussian input files and a batch script will be written; no calculation is started. Run them yourself, then repeat the command
+      # plan: CCO: C2H6O charge 0, multiplicity 1, 9 atoms; entry TMP/pytest-243/test_reaction_prepares_nothing0/C2H6O_89b394
+      # plan:   rotor C1-C2: scanned dihedral 4-1-2-3 (atom numbers), about bond 1-2, symmetry number 3
+      # plan:   rotor C2-O3: scanned dihedral 1-2-3-9 (atom numbers), about bond 2-3, symmetry number 1
+      # plan:   next: the Gaussian output files present are read; no calculation is started
+      # note: TMP/pytest-243/test_reaction_prepares_nothing0/H2O_08a914/H2O_08a914_optfreq.log not found: run the Gaussian jobs in TMP/pytest-243/test_reaction_prepares_nothing0/H2O_08a914 first (run_g16.sh)
+      # note: O: inputs are in TMP/pytest-243/test_reaction_prepares_nothing0/H2O_08a914
+      # note: TMP/pytest-243/test_reaction_prepares_nothing0/C2H4_67f56f/C2H4_67f56f_optfreq.log not found: run the Gaussian jobs in TMP/pytest-243/test_reaction_prepares_nothing0/C2H4_67f56f first (run_g16.sh)
+      # note: C=C: inputs are in TMP/pytest-243/test_reaction_prepares_nothing0/C2H4_67f56f
+      # note: TMP/pytest-243/test_reaction_prepares_nothing0/C2H6O_89b394/C2H6O_89b394_optfreq.log: no geometry found; is this a Gaussian log file?: the entry is not used
+      # note: CCO: inputs are in TMP/pytest-243/test_reaction_prepares_nothing0/C2H6O_89b394
+      
+    assert 'no calculation is started for any species' in 'Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-243/test_reaction_prepares_nothing0/C2H6O_89b394\n'
+<copy of b06862f>/tests/test_review_round10.py:830: AssertionError: Not all species are available yet. Run the jobs listed above (one directory per species under TMP/pytest-243/test_reaction_prepares_nothing0), then repeat this command.
+=============================== warnings summary ===============================
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[nothing]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[frequency record]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[one scan]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record of every species]
+tests/test_review_round10.py::test_gaussian_library_is_reused_without_its_logs
+  <copy of b06862f>/src/hr1d/reaction.py:127: RuntimeWarning: overflow encountered in exp
+    "lnKp": lnKp, "Kp": float(np.exp(lnKp)), "lnKc": float(lnKc),
+
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[nothing]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[frequency record]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[one scan]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record]
+tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record of every species]
+tests/test_review_round10.py::test_gaussian_library_is_reused_without_its_logs
+  <copy of b06862f>/src/hr1d/reaction.py:128: RuntimeWarning: overflow encountered in exp
+    "Kc": float(np.exp(lnKc)), "dn": dn,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_review_round10.py::test_coordinates_are_those_of_the_final_evaluation[seq7-1.15]
+FAILED tests/test_review_round10.py::test_coordinates_are_those_of_the_final_evaluation[seq8-1.15]
+FAILED tests/test_review_round10.py::test_coordinates_are_those_of_the_final_evaluation[seq11-1.15]
+FAILED tests/test_review_round10.py::test_tables_of_one_evaluation_that_differ_are_refused[seq0]
+FAILED tests/test_review_round10.py::test_tables_of_one_evaluation_that_differ_are_refused[seq1]
+FAILED tests/test_review_round10.py::test_tables_of_one_evaluation_that_differ_are_refused[seq2]
+FAILED tests/test_review_round10.py::test_tables_of_one_evaluation_that_differ_are_refused[seq3]
+FAILED tests/test_review_round10.py::test_table_without_its_title_is_refused[Standard]
+FAILED tests/test_review_round10.py::test_table_without_its_title_is_refused[Input]
+FAILED tests/test_review_round10.py::test_same_structure_allows_a_rotation_and_a_shift_and_nothing_else
+FAILED tests/test_review_round10.py::test_tables_of_the_retained_logs_agree_far_inside_the_limit[C]
+FAILED tests/test_review_round10.py::test_tables_of_the_retained_logs_agree_far_inside_the_limit[chloroethyl]
+FAILED tests/test_review_round10.py::test_tables_of_the_retained_logs_agree_far_inside_the_limit[vinyl_chloride]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text0]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text1]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text2]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text3]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text4]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text5]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text6]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text7]
+FAILED tests/test_review_round10.py::test_other_files_with_several_jobs_are_refused[text8]
+FAILED tests/test_review_round10.py::test_second_route_section_inside_a_job_is_refused[frequency job]
+FAILED tests/test_review_round10.py::test_second_route_section_inside_a_job_is_refused[single job]
+FAILED tests/test_review_round10.py::test_a_later_route_cannot_supply_state_or_termination[after the state]
+FAILED tests/test_review_round10.py::test_a_later_route_cannot_supply_state_or_termination[before the state]
+FAILED tests/test_review_round10.py::test_a_later_route_cannot_supply_state_or_termination[missing state]
+FAILED tests/test_review_round10.py::test_a_line_of_the_archive_entry_that_starts_with_the_route_is_not_a_route
+FAILED tests/test_review_round10.py::test_a_title_that_starts_with_the_route_sign_is_refused_with_its_reason
+FAILED tests/test_review_round10.py::test_route_is_read_to_the_line_that_closes_it
+FAILED tests/test_review_round10.py::test_scan_file_with_a_second_route_section_is_refused
+FAILED tests/test_review_round10.py::test_real_log_with_an_appended_calculation_is_refused
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states0]
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states1]
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states2]
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states3]
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states4]
+FAILED tests/test_review_round10.py::test_chains_of_three_jobs_are_refused_whatever_they_state[states5]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[atomic number changed-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[carbon and hydrogen rows exchanged-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[last row missing-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[last row missing-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row added-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row missing-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row missing-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[row repeated-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[two hydrogen rows exchanged-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value added-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value missing-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value missing-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-first-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-first-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-last-ordinary]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-last-high precision]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value not a number-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value overflowed-first-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_displacement_rows_must_name_their_atoms[value overflowed-last-ordinary rows of a high-precision file]
+FAILED tests/test_review_round10.py::test_two_formats_of_one_file_must_agree
+FAILED tests/test_review_round10.py::test_block_without_its_frequency_line_is_refused[delete-ordinary]
+FAILED tests/test_review_round10.py::test_block_without_its_frequency_line_is_refused[delete-high precision]
+FAILED tests/test_review_round10.py::test_block_without_its_frequency_line_is_refused[repeat-ordinary]
+FAILED tests/test_review_round10.py::test_block_without_its_frequency_line_is_refused[repeat-high precision]
+FAILED tests/test_review_round10.py::test_real_log_with_two_displacement_rows_exchanged_is_refused
+FAILED tests/test_review_round10.py::test_enumeration_of_files_under_the_one_calculation_rule[2]
+FAILED tests/test_review_round10.py::test_enumeration_of_files_under_the_one_calculation_rule[3]
+FAILED tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[frequency record]
+FAILED tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record]
+FAILED tests/test_review_round10.py::test_reaction_reuses_stored_species_without_source_records[every record of every species]
+FAILED tests/test_review_round10.py::test_reaction_still_refuses_orphaned_and_contradictory_entries[frequency record-needs consent]
+FAILED tests/test_review_round10.py::test_reaction_still_refuses_orphaned_and_contradictory_entries[every record-needs consent]
+FAILED tests/test_review_round10.py::test_reaction_prepares_nothing_when_an_entry_is_refused[g16]
+102 failed, 62 passed, 12 warnings in 24.30s

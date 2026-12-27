@@ -1,0 +1,92 @@
+audit/checks/chk10_lines.py on an untouched copy of commit b06862f: every line of a log deleted, repeated, and exchanged with the next.
+Three made-up logs (SYNTHETIC) and the three retained Opt+Freq logs of data/g16 (local).  The list of single cases
+is given for the made-up logs only; lines of the retained logs are not reproduced here.
+
+synthetic ethane, ordinary print: 176 lines; damaged files refused 226; same record 215; same record, marked not ended normally 1; a value missing, none changed 6; ANOTHER RECORD 79
+    line 82, delete: ['frequencies', 'modes'] differ  | Frequencies --    300.0000               397.0000           
+    line 86, delete: ['frequencies', 'modes'] differ  | Atom  AN      X      Y      Z        X      Y      Z        
+    line 87, repeat: ['modes'] differ  | 1   6    -0.00  -0.00   0.00     0.29   0.00   0.00     0.00
+    line 87, exchange: ['modes'] differ  | 1   6    -0.00  -0.00   0.00     0.29   0.00   0.00     0.00
+    line 88, repeat: ['modes'] differ  | 2   6    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 88, exchange: ['modes'] differ  | 2   6    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 89, repeat: ['modes'] differ  | 3   1     0.01   0.14  -0.38     0.00   0.00  -0.00    -0.00
+    line 89, exchange: ['modes'] differ  | 3   1     0.01   0.14  -0.38     0.00   0.00  -0.00    -0.00
+    line 90, repeat: ['modes'] differ  | 4   1     0.02   0.26   0.31     0.00   0.00   0.00    -0.00
+    line 90, exchange: ['modes'] differ  | 4   1     0.02   0.26   0.31     0.00   0.00   0.00    -0.00
+    line 91, repeat: ['modes'] differ  | 5   1    -0.03  -0.40   0.07    -0.00  -0.00   0.00     0.00
+    line 91, exchange: ['modes'] differ  | 5   1    -0.03  -0.40   0.07    -0.00  -0.00   0.00     0.00
+    line 92, repeat: ['modes'] differ  | 6   1     0.01   0.14  -0.38     0.00   0.00  -0.00    -0.00
+    line 92, exchange: ['modes'] differ  | 6   1     0.01   0.14  -0.38     0.00   0.00  -0.00    -0.00
+    line 93, repeat: ['modes'] differ  | 7   1     0.02   0.26   0.31     0.00   0.00   0.00    -0.00
+    line 93, exchange: ['modes'] differ  | 7   1     0.02   0.26   0.31     0.00   0.00   0.00    -0.00
+    line 97, delete: ['frequencies', 'modes'] differ  | Frequencies --    591.0000               688.0000           
+    line 101, delete: ['frequencies', 'modes'] differ  | Atom  AN      X      Y      Z        X      Y      Z        
+    line 102, repeat: ['modes'] differ  | 1   6     0.00   0.00  -0.29     0.00  -0.00  -0.00     0.00
+    line 102, exchange: ['modes'] differ  | 1   6     0.00   0.00  -0.29     0.00  -0.00  -0.00     0.00
+    line 103, repeat: ['modes'] differ  | 2   6    -0.00  -0.00  -0.00     0.29   0.00  -0.00     0.00
+    line 103, exchange: ['modes'] differ  | 2   6    -0.00  -0.00  -0.00     0.29   0.00  -0.00     0.00
+    line 112, delete: ['frequencies', 'modes'] differ  | Frequencies --    882.0000               979.0000           
+    line 116, delete: ['frequencies', 'modes'] differ  | Atom  AN      X      Y      Z        X      Y      Z        
+    line 117, repeat: ['modes'] differ  | 1   6     0.00  -0.00   0.00    -0.00   0.00   0.00    -0.00
+    line 117, exchange: ['modes'] differ  | 1   6     0.00  -0.00   0.00    -0.00   0.00   0.00    -0.00
+    line 118, repeat: ['modes'] differ  | 2   6     0.00  -0.00  -0.29     0.00   0.00  -0.00    -0.00
+    line 118, exchange: ['modes'] differ  | 2   6     0.00  -0.00  -0.29     0.00   0.00  -0.00    -0.00
+    line 119, repeat: ['modes'] differ  | 3   1    -0.00  -0.00   0.00     1.00  -0.00   0.00    -0.00
+    line 119, exchange: ['modes'] differ  | 3   1    -0.00  -0.00   0.00     1.00  -0.00   0.00    -0.00
+    line 120, repeat: ['modes'] differ  | 4   1    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 120, exchange: ['modes'] differ  | 4   1    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 121, repeat: ['modes'] differ  | 5   1     0.00   0.00  -0.00     0.00   0.00  -0.00    -0.00
+    line 121, exchange: ['modes'] differ  | 5   1     0.00   0.00  -0.00     0.00   0.00  -0.00    -0.00
+    line 122, repeat: ['modes'] differ  | 6   1    -0.00  -0.00   0.00    -0.00  -0.00   0.00     0.00
+    line 122, exchange: ['modes'] differ  | 6   1    -0.00  -0.00   0.00    -0.00  -0.00   0.00     0.00
+    line 123, repeat: ['modes'] differ  | 7   1    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 123, exchange: ['modes'] differ  | 7   1    -0.00  -0.00  -0.00    -0.00  -0.00  -0.00     0.00
+    line 127, delete: ['frequencies', 'modes'] differ  | Frequencies --   1173.0000              1270.0000           
+    line 131, delete: ['frequencies', 'modes'] differ  | Atom  AN      X      Y      Z        X      Y      Z        
+synthetic ethane, high precision print: 300 lines; damaged files refused 262; same record 460; same record, marked not ended normally 1; a value missing, none changed 6; ANOTHER RECORD 170
+    line 82, delete: ['frequencies', 'modes'] differ  | Frequencies ---  300.0000  397.0000  494.0000  591.0000  688
+    line 85, exchange: ['modes'] differ  | IR Intensities ---    1.0000    1.0000    1.0000    1.0000  
+    line 86, delete: ['frequencies', 'modes'] differ  | Coord Atom Element:
+    line 87, repeat: ['modes'] differ  | 1     1     6       -0.00000   0.29000   0.00000   0.00000  
+    line 87, exchange: ['modes'] differ  | 1     1     6       -0.00000   0.29000   0.00000   0.00000  
+    line 88, repeat: ['modes'] differ  | 2     1     6       -0.00000   0.00000  -0.29000   0.00000  
+    line 88, exchange: ['modes'] differ  | 2     1     6       -0.00000   0.00000  -0.29000   0.00000  
+    line 89, repeat: ['modes'] differ  | 3     1     6        0.00000   0.00000  -0.00000  -0.29000  
+    line 89, exchange: ['modes'] differ  | 3     1     6        0.00000   0.00000  -0.00000  -0.29000  
+    line 90, repeat: ['modes'] differ  | 1     2     6       -0.00000  -0.00000   0.00000  -0.00000  
+    line 90, exchange: ['modes'] differ  | 1     2     6       -0.00000  -0.00000   0.00000  -0.00000  
+    line 91, repeat: ['modes'] differ  | 2     2     6       -0.00000  -0.00000   0.00000  -0.00000  
+    line 92, repeat: ['modes'] differ  | 3     2     6       -0.00000  -0.00000   0.00000  -0.00000  
+    line 92, exchange: ['modes'] differ  | 3     2     6       -0.00000  -0.00000   0.00000  -0.00000  
+    line 93, repeat: ['modes'] differ  | 1     3     1        0.01000   0.00000  -0.00000   0.00000  
+    line 93, exchange: ['modes'] differ  | 1     3     1        0.01000   0.00000  -0.00000   0.00000  
+    line 94, repeat: ['modes'] differ  | 2     3     1        0.14000   0.00000  -0.00000   0.00000  
+    line 94, exchange: ['modes'] differ  | 2     3     1        0.14000   0.00000  -0.00000   0.00000  
+    line 95, repeat: ['modes'] differ  | 3     3     1       -0.38000  -0.00000   0.00000  -0.00000  
+    line 95, exchange: ['modes'] differ  | 3     3     1       -0.38000  -0.00000   0.00000  -0.00000  
+    line 96, repeat: ['modes'] differ  | 1     4     1        0.02000   0.00000  -0.00000   0.00000  
+    line 96, exchange: ['modes'] differ  | 1     4     1        0.02000   0.00000  -0.00000   0.00000  
+    line 97, repeat: ['modes'] differ  | 2     4     1        0.26000   0.00000  -0.00000   0.00000  
+    line 97, exchange: ['modes'] differ  | 2     4     1        0.26000   0.00000  -0.00000   0.00000  
+    line 98, repeat: ['modes'] differ  | 3     4     1        0.31000   0.00000  -0.00000   0.00000  
+    line 98, exchange: ['modes'] differ  | 3     4     1        0.31000   0.00000  -0.00000   0.00000  
+    line 99, repeat: ['modes'] differ  | 1     5     1       -0.03000  -0.00000   0.00000  -0.00000  
+    line 99, exchange: ['modes'] differ  | 1     5     1       -0.03000  -0.00000   0.00000  -0.00000  
+    line 100, repeat: ['modes'] differ  | 2     5     1       -0.40000  -0.00000   0.00000  -0.00000  
+    line 100, exchange: ['modes'] differ  | 2     5     1       -0.40000  -0.00000   0.00000  -0.00000  
+    line 101, repeat: ['modes'] differ  | 3     5     1        0.07000   0.00000  -0.00000   0.00000  
+    line 101, exchange: ['modes'] differ  | 3     5     1        0.07000   0.00000  -0.00000   0.00000  
+    line 102, repeat: ['modes'] differ  | 1     6     1        0.01000   0.00000  -0.00000   0.00000  
+    line 102, exchange: ['modes'] differ  | 1     6     1        0.01000   0.00000  -0.00000   0.00000  
+    line 103, repeat: ['modes'] differ  | 2     6     1        0.14000   0.00000  -0.00000   0.00000  
+    line 103, exchange: ['modes'] differ  | 2     6     1        0.14000   0.00000  -0.00000   0.00000  
+    line 104, repeat: ['modes'] differ  | 3     6     1       -0.38000  -0.00000   0.00000  -0.00000  
+    line 104, exchange: ['modes'] differ  | 3     6     1       -0.38000  -0.00000   0.00000  -0.00000  
+    line 105, repeat: ['modes'] differ  | 1     7     1        0.02000   0.00000  -0.00000   0.00000  
+    line 105, exchange: ['modes'] differ  | 1     7     1        0.02000   0.00000  -0.00000   0.00000  
+synthetic ethane scan: 426 lines; damaged files refused 1057; same record 219; same record, marked not ended normally 0; a value missing, none changed 1; ANOTHER RECORD 0
+vinyl_chloride_optfreq.log: 3050 lines; damaged files refused 497; same record 8584; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 49
+chloroethyl_optfreq.log: 5383 lines; damaged files refused 904; same record 15127; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 71
+C_optfreq.log: 3738 lines; damaged files refused 620; same record 10230; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 285
+
+total: 39088 damaged files; another record than the intact file: 654

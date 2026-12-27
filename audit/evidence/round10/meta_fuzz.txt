@@ -1,0 +1,13 @@
+audit/checks/chk9_fuzz.py: wrong values in meta.json through six actions and both programs; a trap in place of Psi4.
+CRASH = a Python error other than a refusal.  SETUP = the trap was reached (a calculation would have been set up).
+
+## untouched copy of commit b06862f
+0
+3636 calls; 0 crashes; 141 reached setup
+
+## after the round-9 corrections
+0
+3636 calls; 0 crashes; 141 reached setup
+
+SETUP lines that differ between the two (field and value; none expected):
+(end)

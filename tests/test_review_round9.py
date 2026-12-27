@@ -11,6 +11,14 @@ energy), and every part of the record is read inside that job.
 All electronic-structure records used here are SYNTHETIC (made-up numbers in the
 layout of Gaussian output), except in the tests that need the local Gaussian logs
 and are skipped without them.  No test starts a calculation.
+
+Changed in the ninth round (audit/response_round9.md, Sect. 5): the reader no longer
+selects a job in a file with several calculations; it reads one job, or the pair
+Gaussian writes for "Opt Freq", and refuses the rest.  The tests below that fed two
+runs appended to one file now feed that pair (fq(): the frequency job as the
+continuation of the optimisation), with their assertions unchanged; the tests whose
+subject was the selection among independent jobs now assert the refusal.  Each such
+test says so in its docstring ("round 9").
 """
 import copy
 import json
@@ -93,6 +101,22 @@ def job(dist=1.10, tables=("Input", "Standard"), freq=False, charge=0, mult=1, s
     return "\n".join(out) + "\n"
 
 
+def fq(*a, level="HF/STO-3G", **kw):
+    """The frequency job of the pair Gaussian writes for "Opt Freq": a job step that
+    continues the optimisation (Geom=AllCheck).  SYNTHETIC."""
+    kw = {"freq": True, "first": False, "route": CHAIN.format(level), **kw}
+    return job(*a, level=level, **kw)
+
+
+def _one_calc(text, tmp):
+    """The file is refused as more than one calculation."""
+    from hr1d.gaussian import parse_log
+    p = Path(tmp) / "several.log"
+    p.write_text(text)
+    with pytest.raises(ValueError, match="one calculation per file"):
+        parse_log(p)
+
+
 def n2(tmp, text, **kw):
     """A Gaussian library entry for N2 (HF/STO-3G) holding this frequency log."""
     from hr1d import smiles as S
@@ -143,10 +167,12 @@ OPT = dict(dist=1.10, e=-109.0)
 def test_coordinates_are_those_of_the_frequency_job(tmp_path, monkeypatch, capsys, first, second):
     """Two normally terminated jobs at one level: 1.10 A, then the frequency job at
     1.15 A.  Whatever orientation tables the two jobs print, the structure is the one
-    of the frequency job: reader, fresh collection, cached lookup and `hr1d g16`."""
+    of the frequency job: reader, fresh collection, cached lookup and `hr1d g16`.
+    (Round 9: the two jobs are the Opt+Freq pair; two runs appended are refused.)"""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
-    text = job(tables=first, **OPT) + job(1.15, tables=second, freq=True)
+    _one_calc(job(tables=first, **OPT) + job(1.15, tables=second, freq=True), tmp_path)
+    text = job(tables=first, **OPT) + fq(1.15, tables=second)
     S, d, log = n2(tmp_path, text)
     rec = parse_log(log)
     assert abs(_dist(rec) - 1.15) < 1e-9
@@ -177,7 +203,7 @@ def test_frequency_job_without_a_geometry_is_refused(tmp_path, monkeypatch, firs
     job before it was taken.  Now nothing is substituted: the file is refused."""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
-    S, d, log = n2(tmp_path, job(tables=first, **OPT) + job(1.15, tables=(), freq=True))
+    S, d, log = n2(tmp_path, job(tables=first, **OPT) + fq(1.15, tables=()))
     with pytest.raises(ValueError, match="geometry"):
         parse_log(log)
     _never(S, d, tmp_path, "geometry")
@@ -190,7 +216,7 @@ def test_geometry_printed_only_after_the_frequencies_is_not_taken(tmp_path, monk
     the same job) is not the structure the frequencies belong to."""
     from hr1d.gaussian import parse_log
     late = fake_g16._orientation(["N", "N"], _along(1.30), "Standard")
-    S, d, log = n2(tmp_path, job(**OPT) + job(1.15, tables=(), freq=True, extra=[late]))
+    S, d, log = n2(tmp_path, job(**OPT) + fq(1.15, tables=(), extra=[late]))
     with pytest.raises(ValueError, match="geometry"):
         parse_log(log)
 
@@ -199,49 +225,53 @@ def test_stored_species_is_not_served_after_the_log_lost_its_geometry(tmp_path, 
     """Fresh and cached agree: an entry built from an intact log is refused at the
     next lookup when the frequency job of the log no longer holds its geometry."""
     _no_backend(monkeypatch)
-    S, d, log = n2(tmp_path, job(**OPT) + job(1.15, freq=True))
+    S, d, log = n2(tmp_path, job(**OPT) + fq(1.15))
     _index(tmp_path, **{"N#N": "nitrogen"})
     assert S.ensure("N#N", tmp_path, backend="g16", **N2_KW)[0] is not None
-    log.write_text(job(**OPT) + job(1.15, tables=(), freq=True))
+    log.write_text(job(**OPT) + fq(1.15, tables=()))
     assert _ask(S, tmp_path, "N#N", "g16", **N2_KW, **EVERY)[0] is None
-    log.write_text(job(**OPT) + job(1.15, tables=("Input",), freq=True))       # sound again
+    log.write_text(job(**OPT) + fq(1.15, tables=("Input",)))                   # sound again
     assert _ask(S, tmp_path, "N#N", "g16", **N2_KW)[0] is not None
 
 
 def test_a_later_job_does_not_replace_the_frequency_structure(tmp_path, monkeypatch):
     """A job after the frequency job (same level, another bond length, another
-    energy): nothing of it reaches the record."""
+    energy): nothing of it reaches the record.  (Round 9: because the file is
+    refused.  Before, the frequency job was read and a note named the job passed
+    over.)"""
     _no_backend(monkeypatch)
-    from hr1d.gaussian import parse_log
-    text = job(**OPT) + job(1.15, freq=True) + job(1.30, e=-108.0)
-    S, d, log = n2(tmp_path, text)
-    rec = parse_log(log)
-    assert abs(_dist(rec) - 1.15) < 1e-9 and rec["energy_hartree"] == -109.1
-    assert rec["frequencies_ended_normally"]
+    for text in (job(**OPT) + job(1.15, freq=True) + job(1.30, e=-108.0),
+                 job(**OPT) + fq(1.15) + job(1.30, e=-108.0)):
+        S, d, log = n2(tmp_path, text)
+        _one_calc(text, tmp_path)
+        _never(S, d, tmp_path, "one calculation per file")
+    log.write_text(job(**OPT) + fq(1.15))
     sp, msgs = S.collect(d)
     assert sp is not None and abs(_s300(sp) - S_115) < 1e-8, msgs
-    assert any("job" in m for m in msgs), msgs            # the file holds more than one chain: said
 
 
 # ================================================================ A: frame of the coordinates
 def test_coordinates_are_in_the_frame_of_the_normal_modes(tmp_path):
     """Gaussian prints the normal modes in the standard orientation when it prints
     one.  The geometry returned is the standard orientation of the evaluation the
-    frequencies belong to, whichever table comes last; with only an input
-    orientation (NoSymm) it is that one."""
+    frequencies belong to; with only an input orientation (NoSymm) it is that one.
+    (Round 9: the tables of one evaluation are read in the order Gaussian prints
+    them, input then standard.  An input orientation after a standard orientation
+    opens a new evaluation, so that the order "Standard, Input", which was read as
+    one evaluation before, now returns the input orientation, the later structure.)"""
     from hr1d.gaussian import parse_log
     frames = {"Input": _along(1.15, axis=0), "Standard": _along(1.15, axis=2)}
-    for tables in (("Input", "Standard"), ("Standard", "Input")):
-        p = tmp_path / "f.log"
-        p.write_text(job(**OPT) + job(1.15, tables=tables, freq=True, coords=frames))
-        rec = parse_log(p)
-        assert np.allclose(rec["coords"], frames["Standard"], atol=1e-9), tables
-        # the mode moves the atoms along the bond, as a stretch must
-        bond = rec["coords"][1] - rec["coords"][0]
-        mode = np.asarray(rec["modes"][0]).reshape(2, 3)
-        assert abs(abs(mode[0] @ bond) / (np.linalg.norm(mode[0]) * np.linalg.norm(bond)) - 1) < 1e-9
-    p.write_text(job(**OPT) + job(1.15, tables=("Input",), freq=True, coords=frames))
-    assert np.allclose(parse_log(p)["coords"], frames["Input"], atol=1e-9)
+    p = tmp_path / "f.log"
+    p.write_text(job(**OPT) + fq(1.15, tables=("Input", "Standard"), coords=frames))
+    rec = parse_log(p)
+    assert np.allclose(rec["coords"], frames["Standard"], atol=1e-9)
+    # the mode moves the atoms along the bond, as a stretch must
+    bond = rec["coords"][1] - rec["coords"][0]
+    mode = np.asarray(rec["modes"][0]).reshape(2, 3)
+    assert abs(abs(mode[0] @ bond) / (np.linalg.norm(mode[0]) * np.linalg.norm(bond)) - 1) < 1e-9
+    for tables in (("Input",), ("Standard", "Input")):
+        p.write_text(job(**OPT) + fq(1.15, tables=tables, coords=frames))
+        assert np.allclose(parse_log(p)["coords"], frames["Input"], atol=1e-9)
 
 
 def test_standard_orientation_of_an_earlier_step_is_not_preferred(tmp_path):
@@ -300,15 +330,26 @@ def test_real_logs_modes_and_coordinates_share_a_frame(name):
 def test_state_is_that_of_the_frequency_job(tmp_path, monkeypatch, charge, mult, e):
     """The reviewer's case: a neutral singlet job, then a frequency job that states
     another charge or multiplicity.  The record carried the state of the first job
-    and the entry was verified as the neutral singlet."""
+    and the entry was verified as the neutral singlet.  (Round 9: the file is
+    refused, as two calculations or, written as the Opt+Freq pair, as a
+    contradiction.  Before, the second job was read with its own state, which the
+    entry then contradicted, and `hr1d g16` returned it.)"""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
     text = job(**OPT) + job(1.10, freq=True, charge=charge, mult=mult, e=e, label="UHF")
     S, d, log = n2(tmp_path, text)
+    _one_calc(text, tmp_path)
+    _never(S, d, tmp_path, "one calculation per file")
+    assert _ask(S, tmp_path, "N#N", "g16", **N2_KW, **EVERY)[0] is None
+    assert _standalone(log, tmp_path)[0] is None
+    log.write_text(job(**OPT) + fq(1.10, charge=charge, mult=mult, e=e, label="UHF"))
+    with pytest.raises(ValueError, match="contradicts itself"):
+        parse_log(log)
+    _never(S, d, tmp_path, "contradicts itself")
+    # a single job in that state is read as it stands
+    log.write_text(job(1.10, freq=True, charge=charge, mult=mult, e=e, label="UHF"))
     rec = parse_log(log)
     assert (rec["charge"], rec["mult"], rec["energy_hartree"]) == (charge, mult, e)
-    _never(S, d, tmp_path, "charge" if charge else "mult")
-    assert _ask(S, tmp_path, "N#N", "g16", **N2_KW, **EVERY)[0] is None
     alone, why = _standalone(log, tmp_path)               # no entry to contradict: the job's own state
     assert alone is not None and alone["multiplicity"] == mult, why
 
@@ -319,7 +360,7 @@ def test_state_missing_in_the_frequency_job_is_not_inherited(tmp_path, monkeypat
     consent (as for any record that does not state them) and `hr1d g16` refuses."""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
-    S, d, log = n2(tmp_path, job(**OPT) + job(1.15, freq=True, state=False))
+    S, d, log = n2(tmp_path, job(**OPT) + fq(1.15, state=False))
     rec = parse_log(log)
     assert rec["charge"] is None and rec["mult"] is None
     assert S.collect(d)[0] is None
@@ -333,10 +374,10 @@ def test_state_missing_in_the_frequency_job_is_not_inherited(tmp_path, monkeypat
 def test_two_different_states_inside_one_job_are_refused(tmp_path):
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
-    p.write_text(job(**OPT) + job(1.15, freq=True, extra=[" Charge =  0 Multiplicity = 3"]))
+    p.write_text(job(**OPT) + fq(1.15, extra=[" Charge =  0 Multiplicity = 3"]))
     with pytest.raises(ValueError, match="[Cc]harge|multiplicit"):
         parse_log(p)
-    p.write_text(job(**OPT) + job(1.15, freq=True, extra=[" Charge =  0 Multiplicity = 1"]))
+    p.write_text(job(**OPT) + fq(1.15, extra=[" Charge =  0 Multiplicity = 1"]))
     assert parse_log(p)["mult"] == 1                       # the same statement twice is no conflict
 
 
@@ -357,11 +398,14 @@ def test_continuation_job_that_contradicts_the_state_it_continues_is_refused(tmp
 # ================================================================ A: rotational symmetry number
 def test_symmetry_number_is_that_of_the_frequency_job(tmp_path, monkeypatch):
     """The reviewer's case: a third job prints another rotational symmetry number;
-    the last one in the file was taken."""
+    the last one in the file was taken.  (Round 9: a file with a third job is
+    refused; the other number is now printed by the optimisation of the pair.)"""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
     third = job(1.12, e=-109.05, extra=[" Rotational symmetry number  1."])
-    S, d, log = n2(tmp_path, job(**OPT) + job(1.15, freq=True, sigma=2) + third)
+    _one_calc(job(**OPT) + job(1.15, freq=True, sigma=2) + third, tmp_path)
+    _one_calc(job(**OPT) + fq(1.15, sigma=2) + third, tmp_path)
+    S, d, log = n2(tmp_path, job(extra=[" Rotational symmetry number  1."], **OPT) + fq(1.15, sigma=2))
     assert parse_log(log)["sigma_ext"] == 2
     sp, msgs = S.collect(d)
     assert sp is not None and sp["sigma_ext"] == 2 and abs(_s300(sp) - S_115) < 1e-8, msgs
@@ -373,12 +417,12 @@ def test_symmetry_number_of_another_job_is_not_inherited(tmp_path):
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
     first = job(extra=[" Rotational symmetry number  1."], **OPT)
-    p.write_text(first + job(1.15, freq=True, sigma=None))
+    p.write_text(first + fq(1.15, sigma=None))
     assert parse_log(p)["sigma_ext"] is None
-    p.write_text(first + job(1.15, freq=True, sigma=2, extra=[" Rotational symmetry number  1."]))
+    p.write_text(first + fq(1.15, sigma=2, extra=[" Rotational symmetry number  1."]))
     with pytest.raises(ValueError, match="symmetry number"):
         parse_log(p)                                         # two different values in the selected job
-    p.write_text(first + job(1.15, freq=True, sigma=2, extra=[" Rotational symmetry number  2."]))
+    p.write_text(first + fq(1.15, sigma=2, extra=[" Rotational symmetry number  2."]))
     assert parse_log(p)["sigma_ext"] == 2
 
 
@@ -408,7 +452,8 @@ def test_other_method_in_the_route_is_another_level_whatever_is_printed(tmp_path
     make the two one (they bridge two names of one basis set, nothing else)."""
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
-    p.write_text(job(**OPT) + job(1.10, freq=True, level="B3LYP/STO-3G", label="RHF"))
+    _one_calc(job(**OPT) + job(1.10, freq=True, level="B3LYP/STO-3G", label="RHF"), tmp_path)   # (round 9)
+    p.write_text(job(**OPT) + fq(1.10, level="B3LYP/STO-3G", label="RHF"))
     with pytest.raises(ValueError, match="level"):
         parse_log(p)
     p.write_text(job(route="#P HF/STO-3G Opt Freq", **OPT)
@@ -442,20 +487,24 @@ def test_method_names_gaussian_writes_for_a_continuation(tmp_path, head, cont, s
 def test_separate_jobs_named_differently_that_print_one_level_are_read(tmp_path):
     """Not a contradiction: CBSB7 is a name for 6-311G(2d,d,p).  Two jobs whose routes
     name the basis differently but which print the same method and basis are at one
-    level; the level of the record is the name in the route of the job that is read."""
+    level.  (Round 9: two separate jobs are refused as two calculations.  As the
+    Opt+Freq pair they are read, and the level of the record is the name in the
+    route of the optimisation, as Gaussian's own continuation is read.)"""
     from hr1d.gaussian import parse_log
     kw = dict(label="RB3LYP", basis_line="6-311G(2d,d,p) (5D, 7F)")
     p = tmp_path / "f.log"
-    p.write_text(job(level="B3LYP/CBSB7", **kw, **OPT) + job(1.15, freq=True, level="B3LYP/6-311G(2d,d,p)", **kw))
+    _one_calc(job(level="B3LYP/CBSB7", **kw, **OPT) + job(1.15, freq=True, level="B3LYP/6-311G(2d,d,p)", **kw),
+              tmp_path)
+    p.write_text(job(level="B3LYP/CBSB7", **kw, **OPT) + fq(1.15, level="B3LYP/6-311G(2d,d,p)", **kw))
     rec = parse_log(p)
-    assert rec["level"] == ("b3lyp", "6-311g(2d,d,p)") and abs(_dist(rec) - 1.15) < 1e-9
+    assert rec["level"] == ("b3lyp", "cbsb7") and abs(_dist(rec) - 1.15) < 1e-9
 
 
 def test_level_is_read_from_the_job_not_from_the_first_route(tmp_path, monkeypatch):
     """An entry at B3LYP whose file is HF throughout is refused by its level, and a
     frequency job that names its own level is compared by that name."""
     _no_backend(monkeypatch)
-    S, d, log = n2(tmp_path, job(**OPT) + job(1.15, freq=True), method="B3LYP")
+    S, d, log = n2(tmp_path, job(**OPT) + fq(1.15), method="B3LYP")
     _never(S, d, tmp_path, "computed at hf/sto-3g")
 
 
@@ -529,19 +578,19 @@ def test_route_that_cannot_be_placed_anywhere_in_the_file_is_refused(tmp_path):
 
 # ================================================================ A: which job, and how it ended
 def test_last_frequency_job_is_the_one_read_and_must_have_ended(tmp_path, monkeypatch):
-    """Several frequency jobs at one level: the last one is the record, whole.  If it
-    did not end, the complete one before it is not taken in its place."""
+    """Several frequency jobs at one level.  (Round 9: refused.  Before, the last one
+    was the record.)  A frequency job that did not end is read as unfinished, and
+    nothing is taken in its place."""
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
     two = job(**OPT) + job(1.12, freq=True, e=-109.05) + job(1.15, freq=True)
     S, d, log = n2(tmp_path, two)
-    rec = parse_log(log)
-    assert abs(_dist(rec) - 1.15) < 1e-9 and rec["energy_hartree"] == -109.1
-    sp, msgs = S.collect(d)
-    assert sp is not None and abs(_s300(sp) - S_115) < 1e-8
-    assert any("job" in m for m in msgs), msgs
+    _one_calc(two, tmp_path)
+    _one_calc(job(1.12, freq=True, e=-109.05) + fq(1.15), tmp_path)
+    _never(S, d, tmp_path, "one calculation per file")
     for end in (None, ERR):
-        log.write_text(job(**OPT) + job(1.12, freq=True, e=-109.05) + job(1.15, freq=True, end=end))
+        _one_calc(job(**OPT) + job(1.12, freq=True, e=-109.05) + job(1.15, freq=True, end=end), tmp_path)
+        log.write_text(job(**OPT) + fq(1.15, end=end))
         rec = parse_log(log)
         assert not rec["frequencies_ended_normally"] and abs(_dist(rec) - 1.15) < 1e-9
         _never(S, d, tmp_path)
@@ -550,15 +599,11 @@ def test_last_frequency_job_is_the_one_read_and_must_have_ended(tmp_path, monkey
 
 def test_a_new_run_in_the_same_file_starts_a_new_job(tmp_path):
     """Two runs appended to one file, the first cut off without a termination line:
-    the second run is a job of its own and does not inherit from the first."""
-    from hr1d.gaussian import parse_log
-    p = tmp_path / "f.log"
-    p.write_text(job(end=None, **OPT) + job(1.15, tables=("Input",), freq=True, state=False))
-    rec = parse_log(p)
-    assert abs(_dist(rec) - 1.15) < 1e-9 and rec["charge"] is None
-    p.write_text(job(end=None, **OPT) + job(1.15, tables=(), freq=True))
-    with pytest.raises(ValueError, match="geometry"):
-        parse_log(p)
+    the second run is a job of its own and does not inherit from the first.  (Round
+    9: and the file, holding two calculations, is refused.  Before, the second run
+    was read.)"""
+    _one_calc(job(end=None, **OPT) + job(1.15, tables=("Input",), freq=True, state=False), tmp_path)
+    _one_calc(job(end=None, **OPT) + job(1.15, tables=(), freq=True), tmp_path)
 
 
 def test_frequency_section_is_read_inside_its_job(tmp_path):
@@ -569,7 +614,7 @@ def test_frequency_section_is_read_inside_its_job(tmp_path):
     stray = "\n".join([" Entering Gaussian System, Link 0=g16", " Frequencies --   9999.0000",
                        "  Atom  AN      X      Y      Z  ", "     1   7     0.00   0.00   0.71",
                        "     2   7     0.00   0.00  -0.71"]) + "\n"
-    text = job(**OPT) + job(1.15, freq=True)
+    text = job(**OPT) + fq(1.15)
     p.write_text(text.replace(" - Thermochemistry -\n", "") + stray)
     rec = parse_log(p)
     assert list(rec["frequencies"]) == [2350.0]
@@ -594,7 +639,9 @@ def test_numerical_frequencies_are_refused(tmp_path, route):
 @pytest.mark.parametrize("spelling", ["Geom=AllCheck", "geom=(allcheck)", "Geom(AllCheck)", "Geom=(AllCheck,NewDefinition)"])
 def test_continuation_is_recognised_in_the_spellings_of_the_option(tmp_path, spelling):
     """A continuation that contradicts the job before it is refused however the
-    option is written; "Geom=Check" reads only the geometry and is a job of its own."""
+    option is written; "Geom=Check" reads only the geometry and is a job of its own
+    (round 9: and the file is then two calculations, and refused; before, the second
+    job was read)."""
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
     two = lambda opt: job(**OPT) + job(1.15, freq=True, first=False, mult=3, label="UHF",
@@ -602,15 +649,16 @@ def test_continuation_is_recognised_in_the_spellings_of_the_option(tmp_path, spe
     p.write_text(two(spelling))
     with pytest.raises(ValueError, match="contradicts itself"):
         parse_log(p)
-    p.write_text(two("Geom=Check"))
-    assert parse_log(p)["mult"] == 3
+    _one_calc(two("Geom=Check"), tmp_path)
 
 
 def test_job_step_line_starts_a_job_even_without_a_termination_line(tmp_path):
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
+    # (round 9: the two jobs are found as before; the file is refused as two
+    # calculations, where the second job was refused for its missing geometry)
     p.write_text(job(end=None, **OPT) + job(1.15, tables=(), freq=True, first=False))
-    with pytest.raises(ValueError, match="geometry"):
+    with pytest.raises(ValueError, match="one calculation per file"):
         parse_log(p)
 
 
@@ -620,20 +668,22 @@ def test_job_step_line_starts_a_job_even_without_a_termination_line(tmp_path):
     ([" SCF Done:  E(RHF) =  -109.200000000     A.U. after    1 cycles"], False),     # two values
 ])
 def test_energy_lines_of_the_frequency_job_are_counted_inside_it(tmp_path, extra, ok):
-    """Repeated and missing energies, with energies of other jobs around: only the
-    lines of the selected job, after its last geometry, count."""
+    """Repeated and missing energies, with the energy of the optimisation in front:
+    only the lines of the frequency job, after its last geometry, count.  (Round 9:
+    the third job that stood behind the pair is gone; such a file is refused.)"""
     from hr1d.gaussian import parse_log
     p = tmp_path / "f.log"
-    text = job(**OPT) + job(1.15, freq=True)
+    text = job(**OPT) + fq(1.15)
     if extra:
         text = text.replace(" Harmonic frequencies", extra[0] + "\n Harmonic frequencies")
-    p.write_text(text + job(1.2, e=-108.5))
+    _one_calc(text + job(1.2, e=-108.5), tmp_path)
+    p.write_text(text)
     if ok:
         assert parse_log(p)["energy_hartree"] == -109.1
     else:
         with pytest.raises(ValueError, match="energ"):
             parse_log(p)
-    p.write_text(job(**OPT) + job(1.15, freq=True, e=None) + job(1.2, e=-108.5))
+    p.write_text(job(**OPT) + fq(1.15, e=None))
     assert parse_log(p)["energy_hartree"] is None           # missing: not taken from a neighbour
 
 
@@ -645,7 +695,8 @@ def _mp2job(dist, val, **kw):
 def test_supported_mp2_record_is_bound_to_its_job(tmp_path, monkeypatch):
     _no_backend(monkeypatch)
     from hr1d.gaussian import parse_log
-    text = _mp2job(1.10, "-0.10910000000D+03") + _mp2job(1.15, "-0.10915000000D+03", freq=True)
+    text = _mp2job(1.10, "-0.10910000000D+03") + _mp2job(1.15, "-0.10915000000D+03", freq=True, first=False,
+                                                       route=CHAIN.format("MP2/STO-3G"))
     S, d, log = n2(tmp_path, text, method="MP2")
     rec = parse_log(log)
     assert rec["energy_kind"] == "mp2" and rec["energy_hartree"] == -109.15
@@ -659,16 +710,25 @@ def _radical(d, mult, e=-109.3, **kw):
     return job(d, charge=1, mult=mult, e=e, label="UHF", **kw)
 
 
+def _rpair(**kw):
+    """A cation doublet as the Opt+Freq pair."""
+    return _radical(1.10, 2, -109.0) + _radical(1.15, 2, freq=True, first=False, route=CHAIN.format("HF/STO-3G"), **kw)
+
+
 @pytest.mark.parametrize("states,ok", [((2, 2), True), ((2, 4), False), ((4, 2), True)])
 def test_override_is_compared_by_the_state_of_the_job_that_gives_the_energy(tmp_path, states, ok):
-    """The reviewer's case in both directions, with two separate jobs in the override
-    file: the energy comes from the second job, and its state is the one compared
-    with the frequency log (a doublet)."""
+    """The reviewer's case in both directions: the state compared with the frequency
+    log (a doublet) is that of the job the energy is read from.  (Round 9: an
+    override file with two separate jobs is refused whatever they state; the energy
+    job is now a file of its own, and its state decides.)"""
     main_log = tmp_path / "main.log"
-    main_log.write_text(_radical(1.10, 2, -109.0) + _radical(1.15, 2, freq=True))
+    main_log.write_text(_rpair())
     over = tmp_path / "over.log"
     over.write_text(_radical(1.10, states[0], -109.4, route="#P HF/STO-3G SP")
                     + _radical(1.15, states[1], -109.5, route="#P HF/STO-3G SP"))
+    sp, why = _standalone(main_log, tmp_path, "--energy-log", str(over))
+    assert sp is None and "one calculation per file" in why
+    over.write_text(_radical(1.15, states[1], -109.5, route="#P HF/STO-3G SP"))
     sp, why = _standalone(main_log, tmp_path, "--energy-log", str(over))
     if ok:
         assert sp is not None and sp["energy_hartree"] == -109.5 and sp["multiplicity"] == 2, why
@@ -678,24 +738,23 @@ def test_override_is_compared_by_the_state_of_the_job_that_gives_the_energy(tmp_
 
 def test_override_file_whose_energy_job_states_nothing_is_refused(tmp_path):
     main_log = tmp_path / "main.log"
-    main_log.write_text(_radical(1.10, 2, -109.0) + _radical(1.15, 2, freq=True))
-    over = tmp_path / "over.log"
-    over.write_text(_radical(1.10, 2, -109.4, route="#P HF/STO-3G SP")
-                    + _radical(1.15, 2, -109.5, route="#P HF/STO-3G SP", state=False))
+    main_log.write_text(_rpair())
+    over = tmp_path / "over.log"                            # (round 9: one job; two are refused)
+    over.write_text(_radical(1.15, 2, -109.5, route="#P HF/STO-3G SP", state=False))
     sp, why = _standalone(main_log, tmp_path, "--energy-log", str(over))
     assert sp is None and "charge and multiplicity" in why
 
 
 def test_override_geometry_note_uses_the_geometry_of_the_energy_job(tmp_path, capsys):
     """The note on another geometry is about the structure the energy was computed
-    for: the second job of the override file, not the first."""
+    for.  (Round 9: the override file is one job; before, it held two and the second
+    was the one compared.)"""
     from hr1d.cli import main
     main_log = tmp_path / "main.log"
-    main_log.write_text(_radical(1.10, 2, -109.0) + _radical(1.15, 2, freq=True))
+    main_log.write_text(_rpair())
     over, out = tmp_path / "over.log", tmp_path / "o.json"
-    for d1, d2, said in ((1.15, 1.30, True), (1.30, 1.15, False)):
-        over.write_text(_radical(d1, 2, -109.4, route="#P HF/STO-3G SP", tables=("Standard",))
-                        + _radical(d2, 2, -109.5, route="#P HF/STO-3G SP", tables=("Input",)))
+    for d2, said in ((1.30, True), (1.15, False)):
+        over.write_text(_radical(d2, 2, -109.5, route="#P HF/STO-3G SP", tables=("Input",)))
         capsys.readouterr()
         main(["g16", str(main_log), "--energy-log", str(over), "-o", str(out)])
         assert ("another geometry" in capsys.readouterr().err) is said
@@ -991,8 +1050,7 @@ def test_route_level_does_not_take_an_option_for_a_method(route):
 def test_library_entry_at_mp2_full_is_verified_without_consent(tmp_path, monkeypatch):
     _no_backend(monkeypatch)
     text = (job(level="MP2=Full/STO-3G", e=-108.9, mp2=" E2 = -0.2D+00 EUMP2 = -0.1091D+03", dist=1.10)
-            + job(1.15, level="MP2=Full/STO-3G", e=-108.95, mp2=" E2 = -0.2D+00 EUMP2 = -0.10915D+03",
-                  freq=True))
+            + fq(1.15, level="MP2=Full/STO-3G", e=-108.95, mp2=" E2 = -0.2D+00 EUMP2 = -0.10915D+03"))
     S, d, log = n2(tmp_path, text, method="MP2=Full")
     sp, msgs = S.collect(d)
     assert sp is not None and _prov(d)["status"] == "verified", msgs
@@ -1147,44 +1205,8 @@ def _enumerated(n_jobs):
         yield text, jobs
 
 
-@pytest.mark.parametrize("n_jobs", [2, 3])
-def test_every_field_of_the_record_comes_from_the_selected_job(tmp_path, n_jobs):
-    """Enumeration (16,384 two-job and 4,096 three-job files; those without any
-    geometry are passed over).  The expected record is
-    worked out here from the description of the jobs, not by the reader: the last
-    job with frequencies (or, without any, the last with a geometry or an energy);
-    its geometry, energy, state and symmetry number, or None where it prints none;
-    refused if it prints no geometry.  A continuation that follows an unfinished job
-    is a job of its own."""
-    from hr1d.gaussian import parse_log
-    p = tmp_path / "f.log"
-    seen = dict(files=0, read=0, refused=0)
-    wrong = []
-    for text, jobs in _enumerated(n_jobs):
-        seen["files"] += 1
-        with_freq = [j for j, s in enumerate(jobs) if s["freq"]]
-        marked = [j for j, s in enumerate(jobs) if s["tables"] or s["e"] is not None]
-        if not any(s["tables"] for s in jobs):
-            continue                                        # no geometry in the file at all
-        k = with_freq[-1] if with_freq else marked[-1]
-        want = jobs[k]
-        p.write_text(text)
-        try:
-            rec = parse_log(p)
-        except ValueError as e:
-            seen["refused"] += 1
-            if want["tables"]:
-                wrong.append(("refused a readable file", str(e)[-90:], jobs))
-            continue
-        seen["read"] += 1
-        got = (round(_dist(rec), 6), rec["energy_hartree"], rec["mult"], rec["sigma_ext"], rec["job"],
-               rec["frequencies_ended_normally"], rec["energy_ended_normally"])
-        exp = (round(want["dist"], 6), want["e"], want["mult"] if want["state"] else None,
-               want["sigma"] if want["freq"] else None, k + 1,
-               bool(want["freq"] and want["end"]), bool(want["e"] is not None and want["end"]))
-        if not want["tables"]:
-            wrong.append(("read a job without a geometry", got, jobs))
-        elif got != exp:
-            wrong.append((got, exp, jobs))
-    assert not wrong, (len(wrong), wrong[:3])
-    assert seen["read"] > 1000 and seen["refused"] > 500, seen
+# (Round 9: the test that stood here, test_every_field_of_the_record_comes_from_the_selected_job,
+# enumerated these files against the rule "the last job with frequencies is selected".  That
+# rule is gone; the enumeration against the rule that replaced it is
+# test_enumeration_of_files_under_the_one_calculation_rule in tests/test_review_round10.py.
+# _enumerated() is kept for audit/checks/chk9_enum.py, the record of the eighth round.)

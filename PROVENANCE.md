@@ -197,10 +197,20 @@ commit `15ce4ff`, 129 fail and 89 pass:
 `audit/response_round8.md`, Sect. 2), and one fixture of the earlier sets
 was changed (`tests/fake_g16.py`: its made-up "Opt Freq" log now gives
 the frequency job the route, the statement of charge and multiplicity and
-the basis line that Gaussian writes; no assertion changed). The whole
-suite is 755 tests; in a clone, where the Gaussian logs are absent,
-737 run and 18 are skipped. The tests cover the cases
-they name; six times during the review a passing suite was followed by
+the basis line that Gaussian writes; no assertion changed). In answer
+to the ninth round 164 were added (`tests/test_review_round10.py`; on
+an untouched copy of commit `b06862f`, 102 fail and 62 pass:
+`audit/evidence/round10/tests_round10_on_candidate.txt`, classified in
+`audit/response_round9.md`, Sect. 2). Because the Gaussian reader was
+narrowed in that round to one calculation per file, 25 test functions
+of `tests/test_review_round9.py` and one of `tests/test_review_round8.py`
+that fed it files with several independent jobs were changed, and one
+(two cases, an enumeration against the withdrawn rule) was removed;
+they are listed with what changed in `audit/response_round9.md`,
+Sect. 5. The whole
+suite is 917 tests; in a clone, where the Gaussian logs are absent,
+894 run and 23 are skipped. The tests cover the cases
+they name; seven times during the review a passing suite was followed by
 new counterexamples.
 The first fourteen are described next. Most are negative controls: they check that
 invalid input is refused or flagged (missing electronic energy, invalid

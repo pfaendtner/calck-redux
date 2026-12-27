@@ -1,0 +1,6 @@
+audit/checks/chk10_enum.py on an untouched copy of commit b06862f.  SYNTHETIC files.
+'read although outside the rule' is here the behaviour that commit documented (any file with several jobs was read
+from its last frequency job), not a defect of it; the rule is the one adopted in round 9.
+1 job(s): 64 files; read 48, refused 16; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+2 job(s): 8192 files; read 6336, refused 1856; read although outside the rule: 5568; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+3 job(s): 16384 files; read 8512, refused 7872; read although outside the rule: 8512; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0

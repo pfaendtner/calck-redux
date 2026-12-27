@@ -223,7 +223,6 @@ def cmd_g16(args):
                     f"{freq['n_jobs']} in the file)")
                  + " does not state its charge and multiplicity (they are not assumed, and not "
                  "taken from another job)")
-    msgs += freq["notes"]
     if freq["energy_hartree"] is None and not args.energy_log:
         msgs.append(f"{args.log}: no energy is printed for the final geometry; the species has "
                     "no electronic energy (reactions will refuse it)")
@@ -268,7 +267,6 @@ def cmd_g16(args):
                      + (f" (job {elog['job']} of {elog['n_jobs']})" if elog["n_jobs"] > 1 else "")
                      + " does not state its charge and multiplicity, so that they cannot be "
                      f"compared with those of {args.log}")
-        msgs += elog["notes"]
         if (elog["charge"], elog["mult"]) != (freq["charge"], freq["mult"]):
             sys.exit(f"{args.energy_log} is not used: its charge and multiplicity "
                      f"({elog['charge']}, {elog['mult']}) are not those of {args.log} "
@@ -425,9 +423,14 @@ def cmd_rxn(args):
                  "then repeat this command.")
     paths, missing = {}, []
     for smi in dict.fromkeys(reac + prod):
-        p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,
-                           threads=args.threads, allow_partial=args.allow_missing,
-                           accept_unverified=args.accept_unverified, **_prep_kw(args))
+        try:
+            p, msgs = S.ensure(smi, args.lib, backend=args.backend, scale=args.scale,
+                               threads=args.threads, allow_partial=args.allow_missing,
+                               accept_unverified=args.accept_unverified, **_prep_kw(args))
+        except ValueError as e:
+            # a species that needs consent, or cannot be used, is known only here: what
+            # was prepared or started for the species before it stays as it is
+            sys.exit(f"{e} (the reaction is not evaluated)")
         _report(msgs)
         paths[smi] = p
         if p is None:

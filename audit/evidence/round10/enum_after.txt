@@ -1,0 +1,9 @@
+audit/checks/chk10_enum.py on the tree after the round-9 corrections.  SYNTHETIC files.
+1 job(s): 64 files; read 48, refused 16; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+2 job(s): 8192 files; read 768, refused 7424; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+3 job(s): 16384 files; read 0, refused 16384; read although outside the rule: 0; refused although inside the rule: 0; inside the rule with a record that is not the last job's: 0
+
+audit/checks/chk9_enum.py (the enumeration against the rule of round 8, which was withdrawn) on the same tree:
+its two-job files have no Geom=AllCheck pair that the new rule reads except 1536, and all its three-job files are refused.
+2 jobs: 16384 files, 1024 without any geometry (not counted); read 1536, refused 13824; records that are not the selected job's: 0; readable files refused: 11136
+3 jobs: 4096 files, 512 without any geometry (not counted); read 0, refused 3584; records that are not the selected job's: 0; readable files refused: 2048

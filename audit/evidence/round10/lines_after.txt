@@ -1,0 +1,12 @@
+audit/checks/chk10_lines.py on the tree after the round-9 corrections: every line of a log deleted, repeated, and exchanged with the next.
+Three made-up logs (SYNTHETIC) and the three retained Opt+Freq logs of data/g16 (local).  The list of single cases
+is given for the made-up logs only; lines of the retained logs are not reproduced here.
+
+synthetic ethane, ordinary print: 176 lines; damaged files refused 353; same record 167; same record, marked not ended normally 1; a value missing, none changed 6; ANOTHER RECORD 0
+synthetic ethane, high precision print: 300 lines; damaged files refused 665; same record 227; same record, marked not ended normally 1; a value missing, none changed 6; ANOTHER RECORD 0
+synthetic ethane scan: 426 lines; damaged files refused 1125; same record 151; same record, marked not ended normally 0; a value missing, none changed 1; ANOTHER RECORD 0
+vinyl_chloride_optfreq.log: 3050 lines; damaged files refused 595; same record 8535; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 0
+chloroethyl_optfreq.log: 5383 lines; damaged files refused 1056; same record 15046; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 0
+C_optfreq.log: 3738 lines; damaged files refused 952; same record 10183; same record, marked not ended normally 1; a value missing, none changed 5; ANOTHER RECORD 0
+
+total: 39088 damaged files; another record than the intact file: 0
