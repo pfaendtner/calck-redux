@@ -19,26 +19,20 @@ electronic-structure data of the reproduction were regenerated with
 open-source software (Psi4) on one laptop; a separate cross-check of one
 molecule and one reaction used Gaussian 16.
 
-> **Review in progress.** An independent review of this repository (OpenAI
-> Codex, December 2026) found errors in the text and defects in the
-> software. Corrections are being made and have not all been retested by
-> the reviewer. Its assessment after ten rounds has two parts. The
-> reproduction: a substantial partial reproduction of the paper. The
-> software: the archived workflow passes its checks and the named
-> acceptance controls passed; none of the five 0.4.0 candidates was
-> accepted for release. In answer to the ninth round the Gaussian reader
-> was narrowed: it reads one calculation per file and refuses the rest
-> (see
-> [Gaussian log files and SMILES input](#gaussian-log-files-and-smiles-input)).
-> The reviewer accepted that decision in its tenth round and held the
-> fifth candidate (commit `1135093`) for three cases in edited copies of
-> a real log: charge, multiplicity or symmetry number read from the title
-> of a job; a fragment of another calculation after the frequencies; and
-> the two orientation tables in reversed order, which gave another
-> entropy under "record checks passed". The corrections of those three
-> are in this tree, still as version 0.4.0, and have not been retested
-> by the reviewer. What was put off to a later version is listed in
-> `audit/BACKLOG_0.4.1.md`.
+> **Independent review: version 0.4.0 accepted for release.** An
+> independent review of this repository (OpenAI Codex, eleven rounds,
+> 26 to 28 December 2026) found errors in the text and defects in the
+> software, which were corrected round by round. Its final assessment has
+> two parts. The reproduction: a substantial partial reproduction of the
+> 2007 paper, not a full one. The software: version 0.4.0 at commit
+> `090e890` was accepted for release against a fixed list of acceptance
+> controls ([audit/acceptance_round11.md](audit/acceptance_round11.md)).
+> That is not a statement that the software is correct for every input:
+> the controls are named cases, and the known limits are listed in
+> [CHANGELOG.md](CHANGELOG.md) and
+> [audit/BACKLOG_0.4.1.md](audit/BACKLOG_0.4.1.md). The reviewer examined
+> the accepted commit; the release notes, the changelog and the other
+> documentation changes made after it were not reviewed.
 > See [AUDIT.md](AUDIT.md). One defect matters to anyone who runs the
 > commands below on the committed versions up to and including `41b1f09`.
 > It is corrected from version 0.3.0 on (the commit after `41b1f09`; check
@@ -72,6 +66,7 @@ molecule and one reaction used Gaussian 16.
 | [PROGRESS.md](PROGRESS.md) | Chronological lab notebook, including dead ends |
 | [RESOURCES.md](RESOURCES.md) | What the reproduction cost: CPU core-hours, wall time, model tokens |
 | [AUDIT.md](AUDIT.md) | The independent review: findings, what was checked by whom, corrections, what is still open |
+| [CHANGELOG.md](CHANGELOG.md) | Release notes: what changed in each version, what is newly refused, known limits |
 | [CLAUDE.md](CLAUDE.md) | Guide for AI assistants: open a clone in Claude Code (or another coding assistant) and ask it how to install and use the code, or where any number came from |
 
 ## Install
@@ -389,7 +384,7 @@ not a defence against records that were deliberately made to agree.
 | `energies are printed for the final geometry` | A Gaussian frequency log holds more than one final energy of the kind the route asks for | Rerun the job, or split the file so that it holds one calculation |
 | `hr1d reads one calculation per file` | The log holds several jobs that are not the optimisation and frequency job of one "Opt Freq" input: runs appended to one file, jobs chained with `--Link1--`, three or more jobs | Give each calculation its own log file. Up to the fourth 0.4.0 candidate such files were read, with a note |
 | `starts a second route section` | A job of the log holds two route sections: a second calculation begins without the line that ends the first, or the title of the job starts with `#` | Split the file; if it is the title, remove the `#` from it |
-| `after its frequency section` | A frequency job prints a geometry, an energy or another statement of charge and multiplicity after its frequencies: a piece of another calculation was appended to the file | Give each calculation its own log file. A job type that prints such output after its frequencies is not read |
+| `after its frequency section` | A frequency job prints a geometry, an energy or another statement of charge and multiplicity after its frequencies. Often a piece of another calculation was appended to the file; the reader cannot tell where the lines come from | If another calculation was appended, give each its own log file. A job type that itself prints such output after its frequencies is not read |
 | `the route section ... is not closed` | The route is not followed by the dashed line that ends it | The file is damaged; rerun the job |
 | `do not describe the same structure` | The input and the standard orientation printed for the final geometry are not two views of one structure | The file is damaged or was edited; rerun the job |
 | `a row of the normal-mode displacements for atom ... is expected` or `must hold N finite numbers` | A row of the normal modes is missing, repeated, out of order, or does not name the atom of the structure at its place | The file is damaged; rerun the frequency job. Rows are not put back in order |
@@ -497,11 +492,15 @@ What a log file may hold: one calculation. Three kinds of file are read:
   Gaussian starts from it, whose route says `Geom=AllCheck`;
 - for a scan, a file with the **scan job alone**.
 
-Every other file with several jobs is refused with `hr1d reads one
+Other files with several jobs are refused with `hr1d reads one
 calculation per file`: runs appended to one file, jobs chained with
 `--Link1--` that are not that pair (`Geom=Check`, a new structure, a
 single point after the frequencies), three or more jobs, two frequency
-jobs. Split such a file into one log per calculation. This is narrower
+jobs. One exception is known: the reader does not check that the first
+job of a pair is an optimisation of the same run, so a file with another
+job that ended normally without frequencies, followed by a
+`Geom=AllCheck` frequency job, is read as a pair
+(`audit/BACKLOG_0.4.1.md`, item 3). Split such a file into one log per calculation. This is narrower
 than the fourth 0.4.0 candidate, which selected the last frequency job
 of any file and passed over the others with a note; the rules that
 needed (where a job ends when a line is missing, what a chain of jobs
@@ -524,7 +523,10 @@ The charge and multiplicity are read from the line Gaussian prints for
 them in the input section of the job (after the route and the title,
 before the first geometry), and the symmetry number from its line after
 the frequencies. The same words in the title of the job, inside a longer
-line or in the archive entry are not read. A frequency job that prints a
+line or in the archive entry are not read. (An archive entry that
+holds what only a calculation prints, such as a geometry table, an
+energy or a statement of charge and multiplicity on a line of its own,
+is not ignored: the file is refused.) A frequency job that prints a
 geometry, an energy or a different statement of charge and multiplicity
 after its frequencies is refused: those lines belong to another
 calculation.
@@ -659,6 +661,6 @@ See the summary table at the top of [MANUSCRIPT.md](MANUSCRIPT.md).
 ## License and citation
 
 Code: MIT (see LICENSE). If you use it, cite the 2007 paper above and this
-repository (CITATION.cff). The paper and its Supplementary Information are
+repository (CITATION.cff). The repository has no DOI of its own. The paper and its Supplementary Information are
 © Springer-Verlag 2007 and are not included here; get them from the publisher
 at https://doi.org/10.1007/s00214-007-0376-5.

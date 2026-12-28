@@ -870,3 +870,29 @@ the paper. "Finding" marks something learned about the paper itself.
   response as a request to the reviewer, and had not applied it myself.
 - Committed locally for the reviewer; not pushed. Not retested by the
   reviewer. Record: `AUDIT.md`, `audit/response_round10.md`.
+
+## 2026-12-28: the review ends; version 0.4.0 accepted and prepared for release
+
+- The reviewer's eleventh and final round, on commit `090e890`: accept
+  0.4.0, release without another correction cycle. The three cases of
+  round 10 corrected or refused on its own files and holdouts; tests,
+  regeneration, the 593 values, the real entries and the 76 scans
+  confirmed (the reviewer's results; summary in
+  `audit/acceptance_round11.md`). The assessment of the reproduction is
+  unchanged: a substantial partial reproduction.
+- Non-blocking qualifications from that round, done today as
+  documentation: three Class D points given entries of their own in
+  `audit/BACKLOG_0.4.1.md` (items 16 to 18), two tests added to items 2
+  and 3, three statements qualified (other multi-job files, archive
+  entries, the origin of output after the frequencies).
+- Release documentation: `CHANGELOG.md` (release notes), the closing
+  record, the acceptance recorded in README, MANUSCRIPT, AUDIT, CLAUDE
+  and PROVENANCE. `CITATION.cff`: release date set to 28 December 2026.
+- Nothing under `src/`, `tests/`, `data/`, `examples/`, `results/`,
+  `reproduce/`, `qm/`, `experiments/` or `resources/` changed, nor the
+  environment files or `pyproject.toml`
+  (`audit/evidence/release_0.4.0/changed_since_acceptance.txt`). The
+  accepted manifest is untouched; the release has its own.
+- The documentation written today was not reviewed. No calculation was
+  run. Committed locally and tagged `v0.4.0`; not pushed.
+- The development cycle of 0.4.0 is closed. 0.4.1 is not started.

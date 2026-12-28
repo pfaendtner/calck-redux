@@ -20,7 +20,7 @@ and 5.6, which depend on it by construction. Some printed values of the
 paper are inputs to this work rather than targets: the reduced moments 31.1
 and 14.1 used for Table 2, and the frequencies and scale factors it quotes.
 
-An independent review of this work (OpenAI Codex, ten rounds on 26 and
+An independent review of this work (OpenAI Codex, eleven rounds from 26 to 28 December 2026; the first ten on 26 and
 27 December 2026) found errors in earlier versions of this text and defects
 in the software. Its assessment has two parts, which are kept apart here.
 On the reproduction: a substantial partial reproduction of the 2007 paper,
@@ -58,11 +58,19 @@ passing, and held the candidate for three further cases in edited copies
 of a real log: the state or the symmetry number read from the title of a
 job, a fragment of another calculation after the frequencies, and the two
 orientation tables in reversed order. This revision corrects those three
-(Sect. 5.7, ninth step), keeps the version
-number 0.4.0, and has not been retested. By agreement of the first author
-and the reviewer the remaining, non-blocking points are deferred to a
-later version (`audit/BACKLOG_0.4.1.md`). The review is not
-finished, and no human scientist has yet checked the figure comparisons.
+(Sect. 5.7, ninth step) and keeps the version
+number 0.4.0. In its eleventh and final round (28 December 2026) the
+reviewer retested that state, commit `090e890`, and accepted version
+0.4.0 for release under the agreed stopping rule: the three cases
+resolved, the frozen list of controls and the numerical checks passing,
+and no further blocking case found in a supported workflow
+(`audit/acceptance_round11.md`). The acceptance is of that commit against
+that list; it is not a statement of general reliability, and the
+assessment of the reproduction is unchanged. By agreement of the first
+author and the reviewer the remaining, non-blocking points are deferred to
+a later version (`audit/BACKLOG_0.4.1.md`). The text changes made after
+the acceptance (this paragraph among them) were not reviewed. No human
+scientist has yet checked the figure comparisons.
 Open scientific questions are listed in Sect. 7 and are not closed by
 these corrections. Sect. 9 describes the review; the record is in
 `AUDIT.md`.
@@ -897,8 +905,8 @@ in its seventh; the sixth is the third candidate (commit `15ce4ff`), which
 it retested in its eighth; the seventh is the fourth candidate (commit
 `b06862f`), which it retested in its ninth; the eighth is the fifth
 candidate (commit `1135093`), which it retested in its tenth; the ninth,
-described at the end of this section, keeps the version number 0.4.0 and
-has not been retested. The
+described at the end of this section, is commit `090e890`, which it
+retested in its eleventh round and accepted. The
 controls are in `tests/test_core.py` (section "input checks"),
 `tests/test_review_round4.py` to `tests/test_review_round9.py` and
 `tests/test_psi4_scan_geometry.py`; each
@@ -1922,9 +1930,11 @@ the reader should accept less (27 December 2026). The reader now reads a
 file with one job, or with the two jobs Gaussian writes for one "Opt
 Freq" input (an optimisation that ended normally and printed no
 frequencies, then a job whose route says `Geom=AllCheck`), and takes the
-record from the last job. Every other file with several jobs is refused:
+record from the last job. Other files with several jobs are refused:
 appended runs, jobs chained by hand, three or more jobs, two frequency
-jobs. A scan file holds the scan job alone, as before. A job has one
+jobs. (The reader does not check that the first job of a pair is an
+optimisation of the same run; a file that only looks like the pair is
+read as one. `audit/BACKLOG_0.4.1.md`, item 3.) A scan file holds the scan job alone, as before. A job has one
 route section, read to the dashed line that closes it however many lines
 it has (the six-line limit the reviewer found is gone; keywords that
 restrict what is read, `Geom=AllCheck` and `Freq=Numer`, are also found
@@ -2005,7 +2015,8 @@ gave no record outside it and no refusal inside it; it covers the
 properties listed in the test, not Gaussian output in general.
 
 **Ninth step (after the reviewer's tenth round; version number still
-0.4.0; not retested).** The reviewer accepted the rule of one calculation
+0.4.0; commit `090e890`; retested in the reviewer's eleventh round and
+accepted).** The reviewer accepted the rule of one calculation
 per file and found the cases of the eighth step corrected or refused.
 It held the candidate for three cases, each made by editing a copy of the
 stored log of species C and each repeated here on an untouched copy of
@@ -2028,7 +2039,8 @@ from a line of their own in the input section of the job, after the
 route and the title section and before the first geometry, energy or
 frequency section; the symmetry number only from a line of its own after
 the line that opens the frequency section; lines of the title and of the
-archive entry are never read. A title that holds other numbers than the
+archive entry are never read for these statements (an archive entry that
+holds calculation output is still a refusal, as before). A title that holds other numbers than the
 job states no longer stops the file, which it had done.
 
 *A fragment after the frequencies.* The eighth step had stated as a limit
@@ -2212,13 +2224,16 @@ paper-pair experiment), and about 0.31 million model output tokens.
 ## 9. The independent review
 
 This section describes how this work was reviewed and what the review
-changed. The review is not finished: the corrections made in answer to its
-tenth round have not been retested, and nothing in this revision should
+changed. The review ended on 28 December 2026 with its eleventh round, in
+which the reviewer accepted version 0.4.0 at commit `090e890` for release
+(Sect. 9.2 and `audit/acceptance_round11.md`). The text changes made
+after that commit were not reviewed, and nothing should
 be read as verified by the reviewer unless it says so. Statements such as
 "this revision" and "uncommitted" in the table of Sect. 9.2 describe each
 state at the time its response was written; the states the reviewer
-examined in its seventh to tenth rounds are commits (`16a6443`,
-`15ce4ff`, `b06862f` and `1135093`, not pushed). This work's side of the
+examined in its seventh to eleventh rounds are commits (`16a6443`,
+`15ce4ff`, `b06862f`, `1135093` and `090e890`; not pushed when they were
+examined). This work's side of the
 record (responses, check scripts, evidence files) is in `AUDIT.md` and
 `audit/`. The reviewer's own record (its calculations, logs, digitised
 figures and source images) is in its audit directory, which is not part of
@@ -2300,8 +2315,9 @@ done in 2007.
 | 9, review | commit `b06862f` (the fourth 0.4.0 candidate), whose tree the reviewer found identical to that manifest (667 hashes and the manifest itself) | An acceptance review against the finite list of `audit/response_round8.md`, Sect. 10. The case of round 8 was found corrected in every form the reviewer had reported, and every named row passed (workflow rows, the twenty-one named controls, both numerical rows; of the three document rows two were judged adequate and one in need of corrections). Decision: hold. Four new cases outside the named controls, all in the Gaussian reader (Sect. 5.7, eighth step), one of which predates the review's corrections; a regression in the reaction command (a stored species without its source records); a six-line limit on route sections; limits of the reaction-wide check; and one wrong statement in the response about an earlier test fixture. The reviewer also asked whether a narrower, clearly documented Gaussian input contract would give a more reliable boundary. |
 | 9, response and corrections | changes on `b06862f`, version number kept at 0.4.0, identified by `audit/evidence/round10/end_state.txt` and frozen as the local commit `1135093` (not pushed) | The first author decided to narrow the Gaussian reader to one calculation per file. Round-9 claims repeated on an untouched copy of `b06862f` (`audit/checks/chk10.py`); 164 tests written first and run against that copy, then the software changes; 26 earlier test functions changed to the new rule and one (two cases) removed, listed in `audit/response_round9.md`, Sect. 5. No electronic-structure calculation. |
 | 10, review | commit `1135093` (the fifth 0.4.0 candidate), whose tree the reviewer found identical to that manifest (701 hashes and the manifest itself) | An acceptance review against the finite list of `audit/response_round9.md`, Sect. 10. The decision to read one calculation per file was accepted. The four cases of round 9 were found corrected or refused, every workflow row and every named control passed, and the changes to earlier tests were read one by one and found reasonable but for one, which hid a regression. Decision: hold. Three new Class A cases in edited copies of the stored log of C (Sect. 5.7, ninth step), and Class B points on boundaries, the pair, row checks and wording. |
-| 10, response and corrections | this revision: changes on `1135093`, version number kept at 0.4.0, identified by `audit/evidence/round11/end_state.txt` and frozen as a local commit (not pushed) | The first author and the reviewer agreed to stabilise 0.4.0: correct the three Class A cases only and defer the rest to 0.4.1 (`audit/BACKLOG_0.4.1.md`). The three repeated on an untouched copy of `1135093` (`audit/checks/chk11.py`); 38 tests written first and run against that copy, then the software changes; the weakened earlier test restored (`audit/response_round10.md`). No electronic-structure calculation. |
-| 11, final acceptance review | pending | By the reviewer, on the frozen commit, against the list frozen in `audit/response_round10.md`, Sect. 7 (M26 added, M22 and M23 extended). |
+| 10, response and corrections | changes on `1135093`, version number kept at 0.4.0, identified by `audit/evidence/round11/end_state.txt` and frozen as the local commit `090e890` (not pushed) | The first author and the reviewer agreed to stabilise 0.4.0: correct the three Class A cases only and defer the rest to 0.4.1 (`audit/BACKLOG_0.4.1.md`). The three repeated on an untouched copy of `1135093` (`audit/checks/chk11.py`); 38 tests written first and run against that copy, then the software changes; the weakened earlier test restored (`audit/response_round10.md`). No electronic-structure calculation. |
+| 11, final acceptance review | commit `090e890`, whose tree the reviewer found identical to that manifest (730 hashes and the manifest itself) | By the reviewer, against the list frozen in `audit/response_round10.md`, Sect. 7 (M26 added, M22 and M23 extended). Decision: accept 0.4.0, release without another correction cycle. The three cases of round 10 corrected or refused on the reviewer's files and on holdouts of its own (among them 100 coordinate-frame controls made without any file of this work); the workflow rows confirmed (955 tests under both thread settings, 924 and 31 skipped on the committed files; two regeneration passes under each setting; 593 values against the parent and 0.3.0; six real entries and 76 scans; defaults and inertia definitions unchanged); no earlier control weakened. Non-blocking: the backlog was incomplete for three Class D points, and three statements in the documents were worded too broadly. |
+| 11, closing | the release commit tagged `v0.4.0`: documentation only on top of `090e890` | The acceptance recorded; the backlog completed and the three statements qualified; release notes and a closing record written (`CHANGELOG.md`, `audit/acceptance_round11.md`). No source, test, data or script changed (`audit/evidence/release_0.4.0/`). Not reviewed by the reviewer. |
 
 A commit number does not identify the versions reviewed in rounds 3 and
 4, which were uncommitted states between `41b1f09` (version 0.2.0) and
@@ -2623,7 +2639,8 @@ are reported in this text as the reviewer's.
   most of it was confirmed, and three new cases were not caught. The step
   after round 6 (the second candidate) was retested in round 7: its named
   controls passed, and three further cases were not caught. The step after
-  round 7 has not been retested by the reviewer.
+  round 7 was retested in round 8, and so on to the step after round 10,
+  which was retested and accepted in round 11 (Sect. 9.2).
 * **One addition to the package.** `hr1d` offers, under a separate name, a
   two-axis estimate that approximates the two equilibrium values in the
   paper's Fig. 7b (Sect. 3.5; `hr1d inertia --two-axis`, or
@@ -2726,29 +2743,29 @@ yet compared the figure panels, the conventions and a sample of the
 residuals directly, and the reviewer recommends that one does, with the
 person's name, the date, what was compared and any disagreement recorded.
 
-The reviewer's assessment after ten rounds, in its two parts. The
+The reviewer's final assessment, after eleven rounds, in its two parts. The
 reproduction: a substantial partial reproduction of the 2007 paper under
 the reviewer's original criteria, which it has not changed; the stored
 example and the sampled energies can be reported within the limits of
 Sects. 3 and 7; a claim of full reproduction would exceed the evidence;
 the software versions since 0.3.0 supplied no new evidence about the
-calculation choices of 2007. The software, as of the fifth 0.4.0
-candidate (commit `1135093`): the archived workflow passes (the tests
-under both thread settings, the regeneration, the value comparisons), and
-so does every named control of the finite acceptance list; the rule of
-one calculation per file is accepted; a claim of general reliability is
-not supported; and the candidate was not accepted for release, because
-outside the named controls three cases in edited copies of a real
-Gaussian log still gave a verified record on evidence from the wrong part
-of the file (Sect. 9.2). The corrections in this revision answer those
-three and are untested by the reviewer. A
+calculation choices of 2007. The software, as of the sixth 0.4.0
+candidate (commit `090e890`): accepted for release. The archived workflow
+passes (the tests under both thread settings, the regeneration, the value
+comparisons), and so does every named control of the frozen acceptance
+list; the three cases that held the fifth candidate are resolved; no
+further blocking case was found in a supported workflow, which here means
+one Gaussian calculation per file as `hr1d` prepares it, or Psi4 records
+written by `hr1d`. The acceptance is not a claim of general reliability:
+real `Freq=HPModes` logs, MP2 logs and other Gaussian versions were not
+tested, and the limits in `audit/BACKLOG_0.4.1.md` stand. A
 passing test suite does not establish general reliability, and has eight
 times in this review been followed by new counterexamples; from the fifth
 time on the suite included the agreed acceptance list. The stopping
-rule is finite and stays in force (`audit/response_round10.md`, Sect. 7), and the list is frozen for 0.4.0:
+rule was finite (`audit/response_round10.md`, Sect. 7), with the list frozen for 0.4.0:
 a named list of controls, the distinction between a named test passing
 and a general condition holding, and what remains outside the list stated
 as limitations. The number of blocking cases per round was three, three,
-one, four and three in the last five rounds; that is a count, not a measure of what
+one, four, three and none in the last six rounds; that is a count, not a measure of what
 is left, and each of them was in code written or revised during the
 review.

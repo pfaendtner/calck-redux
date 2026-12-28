@@ -351,3 +351,25 @@ The six constrained transition-state geometries and the historical
 questions that need the 2007 records are not reopened. Do not design the
 first author's user trial.
 ```
+
+## Note added on 28 December 2026, after the reviewer's eleventh round
+
+The text above is as the reviewer read it. The reviewer accepted the
+candidate and qualified three statements of this response; they are
+corrected here and not above.
+
+- Sect. 6 says the backlog holds every Class B and D point with a
+  rationale, a limitation and a test. It did not: three Class D points
+  (general selection among several jobs, mixed levels, expanded
+  stereochemical matching) were only named in a closing paragraph, and
+  two sub-cases of items 2 and 3 had no test. The backlog now has them
+  (items 16 to 18, and the tests of items 2 and 3).
+- Sect. 2, A1, says lines of a closed archive entry are never read. More
+  exactly: they are never read as the statement of charge, multiplicity
+  or symmetry number. An archive entry that holds calculation output (a
+  geometry table, an energy, a statement on a line of its own) is not
+  ignored; the file is refused by a check that was there before.
+- Sects. 2 and 5 describe output after the frequency section as part of
+  another calculation. That is the likely case, not an established one:
+  such output is a ground for refusal, and the reader cannot tell where
+  it came from.

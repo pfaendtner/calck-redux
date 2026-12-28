@@ -161,6 +161,10 @@ the repository at commit `5ead24c`. They read `data/`, `results/tables/`,
   `chk10.py`. Outputs: for an untouched copy of `1135093`
   `../evidence/round11/chk11_before.out`, for the corrected tree
   `chk11_after.out`.
+
+The files in `../evidence/round11/` are the state the reviewer accepted
+and are kept as they were. `../evidence/release_0.4.0/` holds the checks
+of the release commit (documentation only on top of the accepted one).
 - `ts_reopt_extract.py` (finding F6): copies, from the local Psi4 output of
   the six re-optimised transition-state points, where the one Hessian sits
   in each run and what its lowest modes are. It needs `qm/runs/`, which is

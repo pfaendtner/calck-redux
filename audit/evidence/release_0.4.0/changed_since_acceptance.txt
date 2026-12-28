@@ -1,0 +1,32 @@
+Files of the 0.4.0 release commit that differ from the independently accepted state
+(commit 090e8906ca002896071fb96b723e2e318b7e9a1c; audit/evidence/round11/end_state.txt, SHA-256
+ 3ffd56ffd8273c32b8bc682de7da47ee2866bcbcfe3337d9419d774f8dd79643, which is itself unchanged: True).
+Compared by SHA-256 of every file. play/ left out. This file and release_manifest.txt are new and not listed below.
+
+files in the accepted manifest: 730; unchanged: 720; changed: 10; new: 3; removed: 0
+
+changed (documentation and citation metadata):
+  AUDIT.md
+  CITATION.cff
+  CLAUDE.md
+  MANUSCRIPT.md
+  PROGRESS.md
+  PROVENANCE.md
+  README.md
+  audit/BACKLOG_0.4.1.md
+  audit/checks/README.md
+  audit/response_round10.md
+
+new:
+  CHANGELOG.md
+  audit/acceptance_round11.md
+  audit/evidence/release_0.4.0/release_checks.txt
+
+removed:
+  (none)
+
+changed, new or removed under src/, tests/, data/, examples/, results/, reproduce/, qm/, experiments/, resources/,
+audit/evidence/round*/, scripts in audit/checks/, or pyproject.toml, environment.yml, environment.lock.yml, LICENSE, .gitignore:
+  (none)
+
+CITATION.cff: only the line date-released (2026-12-26 -> 2026-12-28).

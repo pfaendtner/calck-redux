@@ -1,0 +1,61 @@
+Release checks for hr1d 0.4.0 (the release commit: documentation only on top of the accepted commit 090e890).
+Run on 28 December 2026 on the working tree that became the release commit. python 3.11.18, numpy 2.4.6, scipy 1.17.1, macOS arm64.
+
+## 1. Files that differ from the accepted commit (git status --short; git diff --stat 090e890)
+ M AUDIT.md
+ M CITATION.cff
+ M CLAUDE.md
+ M MANUSCRIPT.md
+ M PROGRESS.md
+ M PROVENANCE.md
+ M README.md
+ M audit/BACKLOG_0.4.1.md
+ M audit/checks/README.md
+ M audit/response_round10.md
+?? CHANGELOG.md
+?? audit/acceptance_round11.md
+?? audit/evidence/release_0.4.0/
+ AUDIT.md                  | 31 ++++++++++++------
+ CITATION.cff              |  2 +-
+ CLAUDE.md                 | 55 ++++++++++++++++----------------
+ MANUSCRIPT.md             | 81 ++++++++++++++++++++++++++++-------------------
+ PROGRESS.md               | 26 +++++++++++++++
+ PROVENANCE.md             |  4 ++-
+ README.md                 | 52 +++++++++++++++---------------
+ audit/BACKLOG_0.4.1.md    | 28 +++++++++-------
+ audit/checks/README.md    |  4 +++
+ audit/response_round10.md | 22 +++++++++++++
+ 10 files changed, 199 insertions(+), 106 deletions(-)
+
+## 2. Executable implementation, tests, data and scripts against the accepted commit
+git status --short -- src tests data examples results reproduce qm experiments resources pyproject.toml environment.yml environment.lock.yml LICENSE .gitignore audit/checks/*.py audit/checks/*.sh audit/evidence/round11  (empty = identical):
+(end)
+accepted manifest, SHA-256: 3ffd56ffd8273c32b8bc682de7da47ee2866bcbcfe3337d9419d774f8dd79643
+
+## 3. Gaussian output, checkpoint files and PDFs among the tracked files
+tracked files under data/g16 that are logs or checkpoints: 0
+tracked files containing the banner 'Entering Gaussian System', outside tests/ and audit/: 1 (src/hr1d/gaussian.py, where the reader names the banner; no Gaussian output)
+  (files under tests/ and audit/ that contain it are made-up test input or check scripts: audit/BACKLOG_0.4.1.md audit/checks/chk9.py tests/fake_g16.py tests/test_review_round10.py tests/test_review_round9.py )
+tracked *.log files: 38, all under experiments/paper-pair/claude (run logs of this work's Psi4 jobs, in the repository since that experiment; not Gaussian output)
+tracked PDFs: 0; tracked files under paper/: 0
+
+## 4. Caches, temporary and machine-specific files among the tracked files
+matches for __pycache__, .pyc, .DS_Store, egg-info, checkpoints, editor backups, .claude/, .vscode/, .idea/: 0
+tracked files under play/: 0
+
+## 5. Local names, paths, addresses and credentials in every tracked text file
+pattern 1 (local user names, home paths, the university mail domain, temporary paths, the cluster name), case-insensitive: 0 matches
+pattern 2 (any e-mail address other than noreply): 0 matches
+pattern 3 (api key, secret, password, token assignment, private key block, GitHub token): 0 matches
+(the new files of this commit were searched with the same patterns: 0 matches, apart from line "pattern 3" of this file, which names the words it searches for)
+
+## 6. Version, licence and citation
+pyproject.toml: version = "0.4.0"; src/hr1d/__init__.py: __version__ = "0.4.0"; CITATION.cff: version: 0.4.0, date-released: 2026-12-28
+LICENSE first line: MIT License; pyproject licence: license = {text = "MIT"}
+required files present: README.md LICENSE CITATION.cff CHANGELOG.md pyproject.toml environment.yml environment.lock.yml AUDIT.md MANUSCRIPT.md PROVENANCE.md PROGRESS.md RESOURCES.md CLAUDE.md audit/acceptance_round11.md audit/BACKLOG_0.4.1.md 
+
+## 7. Links between documents (markdown links to files, and anchors within README.md)
+39 markdown files; 29 internal links; broken: 0
+
+## 8. Tests (python -m pytest -q tests), this checkout with the local Gaussian logs, default threads
+955 passed in 154.20s (0:02:34)

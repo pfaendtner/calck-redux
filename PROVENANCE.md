@@ -219,7 +219,9 @@ change had hidden a regression. The whole
 suite is 955 tests; in a clone, where the Gaussian logs are absent,
 924 run and 31 are skipped. The tests cover the cases
 they name; eight times during the review a passing suite was followed by
-new counterexamples.
+new counterexamples. The reviewer ran the suite on commit `090e890` in
+its eleventh round with the same counts and accepted version 0.4.0
+(`audit/acceptance_round11.md`); the release commit changes no test.
 The first fourteen are described next. Most are negative controls: they check that
 invalid input is refused or flagged (missing electronic energy, invalid
 symmetry numbers, scans that do not close or cannot determine the fit, a

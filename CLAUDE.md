@@ -100,30 +100,30 @@ starting that.
   inconsistency between Tables 2 and 3, are unexplained. Report what is
   established and stop there; do not present a guess about the cause as a
   finding.
-- The work is under independent review (OpenAI Codex, from 2026-12-26; not
-  finished). `AUDIT.md` records the findings, who checked what, what was
-  corrected and what is still open; `audit/` holds the responses, the
-  checks and the evidence behind them. The reviewer's assessment after
-  ten rounds has two parts, and they should be kept apart in any answer.
-  The reproduction: a substantial partial reproduction of the paper. The
-  software: the archived workflow passes (tests, regeneration, value
-  comparisons) and the named acceptance controls passed; not shown to be
-  generally reliable; and none of the five 0.4.0 candidates was
-  accepted for release. After round 9 the first author had the Gaussian
-  reader narrowed to one calculation per file (27 December 2026); the
-  reviewer accepted that in round 10. The fifth candidate (commit
-  `1135093`, not pushed) was held in round 10 for three cases in edited
-  copies of the real log of C: charge, multiplicity or symmetry number
-  read from the title of a job (consent bypassed; S 90.42 in place of
-  93.18 cal/mol/K); a fragment of another calculation after the
-  frequencies lending a termination, a state or a symmetry number; and
-  the two orientation tables reversed, which put the geometry in another
-  frame than the normal modes (S 100.24, verified). The corrections of
-  those three keep the version number 0.4.0 (a local commit, not pushed)
-  and have not been retested. Everything else from round 10 is deferred:
-  `audit/BACKLOG_0.4.1.md`. Do not present a backlog item as done. Do not describe the paper as fully reproduced or the software
-  as generally validated, and do not describe a correction as verified by
-  the reviewer unless `AUDIT.md` says it was retested.
+- The work was reviewed independently (OpenAI Codex, eleven rounds,
+  26 to 28 December 2026). `AUDIT.md` records the findings, who checked
+  what and what was corrected; `audit/` holds the responses, the checks
+  and the evidence; `audit/acceptance_round11.md` is the closing record.
+  The reviewer's final assessment has two parts, and they should be kept
+  apart in any answer. The reproduction: a substantial partial
+  reproduction of the paper. The software: version 0.4.0 at commit
+  `090e890` was accepted for release in round 11 against a frozen list of
+  named controls; five earlier 0.4.0 candidates had been held. Accepted
+  does not mean shown to be generally reliable: the controls are named
+  cases in the supported workflows (one Gaussian calculation per file as
+  `hr1d` prepares it; Psi4 records written by `hr1d`), and real
+  `Freq=HPModes` logs, MP2 logs and other Gaussian versions were not
+  tested. The release commit tagged `v0.4.0` adds documentation only to
+  `090e890`; that documentation (`CHANGELOG.md`, the closing record, the
+  completed backlog, this paragraph) was not reviewed. Three people or
+  systems did three different things: the first author set the task and
+  made the scientific and scope decisions (among them narrowing the
+  Gaussian reader to one calculation per file, 27 December 2026); Claude
+  wrote the code, the corrections, the tests and the text; Codex reviewed
+  and decided on acceptance. What was deferred is in
+  `audit/BACKLOG_0.4.1.md`; nothing there is implemented. Do not present
+  a backlog item as done. Do not describe the paper as fully reproduced
+  or the software as generally validated or proven correct.
 - `MANUSCRIPT.md` Sect. 9 describes the review process; Sect. 5.7 lists
   what the software refuses, what it only warns about, which behaviour
   changed during the review, and what is still not checked. The tests
@@ -204,7 +204,8 @@ starting that.
   the final geometry agree, and every row of the normal modes names the
   atom at its place. After the tenth round the charge, multiplicity and
   symmetry number are read only from the lines where Gaussian prints
-  them (never from a title or an archive entry), and a geometry, energy
+  them (never from a title or an archive entry; an archive entry that
+  holds calculation output is refused, not ignored), and a geometry, energy
   or contradicting state after the frequency section is refused. Bonds that fit the SMILES only under another distance
   criterion, or a missing RDKit, make the entry unverified, not refused.
   The software shows this
@@ -249,8 +250,8 @@ starting that.
   refusal; no statement of charge and multiplicity makes a library entry
   unverified and is refused by `hr1d g16`. The one thing taken from the
   optimisation is the name of the level, under the conditions in the
-  README section "Gaussian log files and SMILES input". Refused: any
-  other file with several jobs (appended runs, hand-chained jobs, three
+  README section "Gaussian log files and SMILES input". Refused: other
+  files with several jobs (appended runs, hand-chained jobs, three
   or more jobs; the message says `one calculation per file`, and the fix
   is one log per calculation), a second route section in a job (also a
   title that starts with `#`), a route that is not closed, two
