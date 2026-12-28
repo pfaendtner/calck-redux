@@ -9,6 +9,23 @@ doi:10.1007/s00214-007-0376-5. The repository is the work of an AI model
 (Claude Fable 5.2, in Claude Code) directed by Jim Pfaendtner; see the
 notice at the top of [README.md](README.md).
 
+## After 0.4.0 (on `main`, not released, not reviewed)
+
+- **Installation defect in `v0.4.0`, corrected on `main`.** The last line
+  of `environment.yml` (`-e . --no-deps`) is not a valid pip requirement,
+  so `conda env create -f environment.yml` stopped with `ERROR: Invalid
+  requirement` after installing everything except `hr1d` itself. The line
+  dates from the first version of the file (29 November 2026); the
+  environment used for the work was never created from it, and a fresh
+  installation was outside the independent review. Found by the first
+  author on 28 December 2026 in a new clone of `v0.4.0` with a new
+  environment. Workaround on the tag: `conda activate hr1d`, then `pip
+  install -e . --no-deps`. Correction: the line is now `-e .`; pip accepts
+  it in a dry run (`Would install hr1d-0.4.0`), and a complete fresh
+  installation with the corrected file has not been repeated.
+- No change to `src/`, `tests/`, `data/`, `results/` or `pyproject.toml`.
+  The tag `v0.4.0` is not moved.
+
 ## 0.4.0 (28 December 2026)
 
 Version 0.4.0 is the first version accepted for release by the

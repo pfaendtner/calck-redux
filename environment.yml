@@ -16,4 +16,5 @@ dependencies:
   - geometric=1.1.1
   - pip
   - pip:
-      - -e . --no-deps
+      # hr1d itself, from this clone; its dependencies (numpy, scipy) are installed above
+      - -e .

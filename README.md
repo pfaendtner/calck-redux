@@ -106,6 +106,17 @@ Psi4 1.11, with the environment above (`environment.lock.yml` is the exact
 export). Installation on Linux or Windows has not been tested here, and a
 fresh installation was not part of the independent review.
 
+**If you cloned the tag `v0.4.0`:** `conda env create` ends with
+`ERROR: Invalid requirement: -e . --no-deps`. The environment is complete
+except for `hr1d` itself. Activate it and run `pip install -e . --no-deps`
+in the clone; nothing else is affected. The first author found this on
+28 December 2026 in the first fresh installation of the release (a new
+clone and a new environment on the platform above); after that one
+command the test suite, the stored example, the regeneration and the
+Psi4 example reaction of this section ran as described. `environment.yml`
+on `main` is corrected; a fresh installation with the corrected file has
+not been repeated yet.
+
 ### Which program does the quantum chemistry?
 
 `hr1d` needs an optimised structure with frequencies and one relaxed

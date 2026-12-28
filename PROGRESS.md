@@ -896,3 +896,25 @@ the paper. "Finding" marks something learned about the paper itself.
 - The documentation written today was not reviewed. No calculation was
   run. Committed locally and tagged `v0.4.0`; not pushed.
 - The development cycle of 0.4.0 is closed. 0.4.1 is not started.
+
+### First fresh installation of v0.4.0; `environment.yml` corrected
+- The first author ran a fresh-install test written for him by this
+  session: new clone of `v0.4.0` (`b893894`), new conda environment, then
+  version check, test suite, stored reaction B, `reproduce/run_all.sh`,
+  `hr1d rxn --plan`, the Psi4 example reaction, and a repeat from the
+  library. macOS arm64, his own terminal.
+- Result: `conda env create -f environment.yml` failed at its last step,
+  `ERROR: Invalid requirement: -e . --no-deps`. Conda packages were all
+  installed (checked here: Psi4 1.11, RDKit, NumPy, SciPy importable);
+  `hr1d` was not. After `pip install -e . --no-deps` by hand he reported
+  that every remaining step worked. His outputs were not saved, so the
+  repository holds no evidence file for this run.
+- Cause: the pip line in `environment.yml`. It has been there since the
+  file was first written on 2026-11-29; the working environment was never
+  built from it. pip 26.2.2 rejects it as well, so it is not a change in
+  pip.
+- Correction: the line is `-e .`. Checked with `pip install --dry-run -r`
+  on a file holding that line (`Would install hr1d-0.4.0`). Not checked:
+  a complete `conda env create` with the corrected file.
+- README (note for people on the tag), CHANGELOG (section "After 0.4.0").
+  No code, test or data change; version stays 0.4.0; tag not moved.
