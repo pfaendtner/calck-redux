@@ -931,3 +931,16 @@ the paper. "Finding" marks something learned about the paper itself.
 - This commit adds the DOI to `README.md` and `CITATION.cff`. It comes
   after the tag; the tag and the archive are unchanged and still say the
   repository has no DOI.
+
+### Addendum: the fresh-installation check written down
+- `examples/05_fresh_install_check.md`: the sequence the first author ran
+  on 28 December, as a file, at his request; a pointer in the README.
+  An addendum for clarity, not reviewed.
+- The first author reports that a fresh installation with the corrected
+  `environment.yml` works. No output was kept; the README sentence that
+  said this had not been repeated is changed accordingly.
+- Checked here in the existing environment: the version line and the
+  stored reaction B at 298.15 K (ΔH −18.634, ΔS −39.072, ΔG −6.985), the
+  values quoted in the file. The test count is the one in
+  `audit/evidence/round11/tests_after.txt`. Nothing else was run; no
+  code, test or data change.

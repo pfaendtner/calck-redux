@@ -114,8 +114,10 @@ in the clone; nothing else is affected. The first author found this on
 clone and a new environment on the platform above); after that one
 command the test suite, the stored example, the regeneration and the
 Psi4 example reaction of this section ran as described. `environment.yml`
-on `main` is corrected; a fresh installation with the corrected file has
-not been repeated yet.
+on `main` is corrected, and the first author reports that a fresh
+installation with the corrected file works (his output was not kept).
+The steps he ran are in `examples/05_fresh_install_check.md`, an addendum
+added for clarity.
 
 ### Which program does the quantum chemistry?
 
