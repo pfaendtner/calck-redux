@@ -918,3 +918,16 @@ the paper. "Finding" marks something learned about the paper itself.
   a complete `conda env create` with the corrected file.
 - README (note for people on the tag), CHANGELOG (section "After 0.4.0").
   No code, test or data change; version stays 0.4.0; tag not moved.
+
+## 2026-12-28: version 0.4.0 published and archived
+
+- GitHub release `v0.4.0` published (the tag at commit `b893894`), after
+  the reviewer's check of the release commit.
+- The first author decided to archive the release on Zenodo, with himself
+  as creator: he conceived and directed the project; the record's
+  description says that the code and text were produced by Claude
+  Fable 5.2 and reviewed by OpenAI Codex. DOI 10.5281/zenodo.25714681.
+  The archived file is the tree of the tag, made with `git archive`.
+- This commit adds the DOI to `README.md` and `CITATION.cff`. It comes
+  after the tag; the tag and the archive are unchanged and still say the
+  repository has no DOI.

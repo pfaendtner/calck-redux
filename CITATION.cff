@@ -6,6 +6,7 @@ authors:
   - family-names: Pfaendtner
     given-names: Jim
 version: 0.4.0
+doi: 10.5281/zenodo.25714681
 date-released: 2026-12-28
 preferred-citation:
   type: article
